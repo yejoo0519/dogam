@@ -76534,9 +76534,9 @@
       "canLevelUp": true,
       "codeAvailability": "Yes",
       "tier": {
-        "value": 5.95,
+        "value": 6.4,
         "status": "listed",
-        "source": "키갈(방어형 7.0) 기준 20레벨 비밸 비교 추정"
+        "source": "팁&공략 게시글 (20렙 체405 공82 방114, 방어6 부족)"
       },
       "stats": {
         "regular": {

@@ -1,5 +1,6 @@
 /* 정령 계산/배분 — [정령 배분] 모드: 보유 정령을 하나씩 계산해 가장 잘 맞는 타입(버프+버프)에 귀속시킨다.
  * [타입 고정]이면 고른 타입 하나로만 계산해 그 타입에 귀속시킨다.
+ * [타입 분할]에서 [제외할 타입]으로 고른 타입은 계산·귀속 대상에서 뺀다 (최소 1타입은 남김).
  * 등급·버프 설정·추천 기준은 [정령 계산] 모드의 설정 패널 값을 그대로 쓰고, 장비는 내 스펙 보유분 기준
  * (정령마다 따로 계산 — 정령 계산 모드에서 그 정령 하나를 돌린 결과와 같다).
  * 보유 정령 목록은 이 페이지 저장값(S)에만 들어간다. */
@@ -28,7 +29,10 @@
     S.spxFold=!!S.spxFold;
     if(S.spxSplit!=='fix')S.spxSplit='split';
     if(!DTYPES.includes(S.spxFixType))S.spxFixType=DTYPES[0];
+    S.spxExcl=DTYPES.filter(dt=>Array.isArray(S.spxExcl)&&S.spxExcl.includes(dt));
+    if(S.spxExcl.length>=DTYPES.length)S.spxExcl=[];
   }
+  const splitTypes=()=>DTYPES.filter(dt=>!S.spxExcl.includes(dt));
   function save(){if(typeof qSave==='function')qSave();}
 
   // ── 정령 ────────────────────────────────────────────────
@@ -145,10 +149,13 @@
     const fix=S.spxSplit==='fix';
     host.innerHTML=`<div><div class="cfg-lbl">배분 방식</div>
         <div class="sp-priority" role="group" aria-label="배분 방식"><button type="button" data-spx-split="split" aria-pressed="${!fix}">타입 분할</button><button type="button" data-spx-split="fix" aria-pressed="${fix}">타입 고정</button></div></div>
-      ${fix?`<div><div class="cfg-lbl">고정할 타입</div><div class="btn-grp spx-types">${DTYPES.map(dt=>`<button type="button" data-spx-type="${esc(dt)}" class="${dt===S.spxFixType?'active':''}">${esc(dt)}</button>`).join('')}</div></div>`:''}
+      ${fix?`<div><div class="cfg-lbl">고정할 타입</div><div class="btn-grp spx-types">${DTYPES.map(dt=>`<button type="button" data-spx-type="${esc(dt)}" class="${dt===S.spxFixType?'active':''}">${esc(dt)}</button>`).join('')}</div></div>`
+        :`<div><div class="cfg-lbl">제외할 타입</div><div class="btn-grp spx-types">${DTYPES.map(dt=>{const ex=S.spxExcl.includes(dt);return `<button type="button" data-spx-excl="${esc(dt)}" class="${ex?'excl':''}" aria-pressed="${ex}">${esc(dt)}</button>`;}).join('')}</div></div>`}
       <p class="sp-help" style="margin:0">${fix
         ?`모든 정령을 <b style="color:${DCOLORS[S.spxFixType]}">${esc(S.spxFixType)}</b>에만 귀속시켜서 미리 보여줘요. 버프는 아래 버프 설정(버프 최적화 0·1·2버프 / 버프 직접 지정)대로 계산해요.`
-        :'입력한 정령마다 아래 등급·버프 설정으로 6타입을 모두 계산해서, 추천 기준이 가장 높은 타입(버프+버프)에 귀속시켜요.'}</p>
+        :S.spxExcl.length
+          ?`제외: ${S.spxExcl.map(esc).join(', ')}<br>입력한 정령마다 남은 ${splitTypes().length}타입만 계산해서 추천 기준이 가장 높은 타입(버프+버프)에 귀속시켜요.`
+          :'입력한 정령마다 아래 등급·버프 설정으로 6타입을 모두 계산해서, 추천 기준이 가장 높은 타입(버프+버프)에 귀속시켜요.'}</p>
       ${warns.length?`<div class="spx-warn">${warns.map(esc).join('<br>')}</div>`:''}`;
   }
 
@@ -169,9 +176,14 @@
   }
   function onCfgClick(e){
     if(busy)return;
-    const sb=e.target.closest('[data-spx-split]'),tb=e.target.closest('[data-spx-type]');
+    const sb=e.target.closest('[data-spx-split]'),tb=e.target.closest('[data-spx-type]'),xb=e.target.closest('[data-spx-excl]');
     if(sb){const v=sb.dataset.spxSplit==='fix'?'fix':'split';if(S.spxSplit===v)return;S.spxSplit=v;}
     else if(tb&&DTYPES.includes(tb.dataset.spxType)){if(S.spxFixType===tb.dataset.spxType)return;S.spxFixType=tb.dataset.spxType;}
+    else if(xb&&DTYPES.includes(xb.dataset.spxExcl)){
+      const dt=xb.dataset.spxExcl,on=S.spxExcl.includes(dt);
+      if(!on&&S.spxExcl.length>=DTYPES.length-1){rsvToast('타입은 최소 1개는 남겨야 해요.');return;}
+      S.spxExcl=on?S.spxExcl.filter(t=>t!==dt):DTYPES.filter(t=>t===dt||S.spxExcl.includes(t));
+    }
     else return;
     save();renderCfg();markDirty();
   }
@@ -207,8 +219,9 @@
     lock.forEach(el=>el.disabled=true);
     const prog=p=>{if(btn)btn.textContent='배분 중 '+Math.max(0,Math.min(99,Math.floor(p)))+'%';};
     const fixT=S.spxSplit==='fix'?S.spxFixType:null;
-    const types=fixT?[fixT]:DTYPES;
-    say(fixT?`정령마다 ${fixT}로 계산하고 있어요.`:'정령마다 6타입을 계산하고 있어요.');prog(0);
+    const types=fixT?[fixT]:splitTypes();
+    const excl=fixT?[]:S.spxExcl.slice();
+    say(fixT?`정령마다 ${fixT}로 계산하고 있어요.`:excl.length?`정령마다 ${types.length}타입을 계산하고 있어요.`:'정령마다 6타입을 계산하고 있어요.');prog(0);
     try{
       await yieldNow();
       // 정령 계산 모드와 같은 입력: 등급·젬 풀·펜던트·컬렉션·인챈트
@@ -257,7 +270,7 @@
         perType.sort((a,b)=>b.score-a.score||b.bv-a.bv);
         rows.push({j:s.j,x:JSON.parse(JSON.stringify(s.x)),best:perType[0],perType});
       }
-      last={rows,grade,pri,fix:fixT,labels:buffs.map(b=>b.label)};
+      last={rows,grade,pri,fix:fixT,excl,labels:buffs.map(b=>b.label)};
       renderResult();
       say(fixT?`배분 완료. 모든 정령을 ${fixT}에 고정해서 보여줘요.`:'배분 완료. 정령마다 가장 잘 맞는 타입(버프+버프)을 보여줘요.');
     }catch(e){console.error(e);say('계산하지 못했어요: '+e.message);}
@@ -333,7 +346,7 @@
       </section>`;
     }).join('');
     sec.innerHTML=`<header class="sp-workspace-head"><div><h2>정령 배분 결과</h2>
-        <p>${last.fix?`<b style="color:${DCOLORS[last.fix]}">${esc(last.fix)} 고정</b> · `:''}${esc(last.grade)} 등급 · ${last.pri==='tar'?'TAR':'비밸'} 기준 · 정령 ${last.rows.length}개 · 줄을 누르면 장비와 스탯이 보여요</p></div></header>
+        <p>${last.fix?`<b style="color:${DCOLORS[last.fix]}">${esc(last.fix)} 고정</b> · `:''}${last.excl&&last.excl.length?`${last.excl.map(esc).join('·')} 제외 · `:''}${esc(last.grade)} 등급 · ${last.pri==='tar'?'TAR':'비밸'} 기준 · 정령 ${last.rows.length}개 · 줄을 누르면 장비와 스탯이 보여요</p></div></header>
       <div class="spx-cols"><span>정령</span><span>옵션</span><span>버프</span><span>비밸(백만)</span><span>TAR</span></div>
       ${blocks}`;
     sec.hidden=false;if(empty)empty.hidden=true;

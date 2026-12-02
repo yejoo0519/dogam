@@ -34,6 +34,7 @@
   document.querySelectorAll('[data-panel]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
   document.querySelectorAll('[data-input-panel]').forEach(p=>p.hidden=p.dataset.inputPanel!==button.dataset.panel);
  });
+ const penN=()=>Math.max(1,Math.min(10,Math.trunc(n('penHits'))||4)),penM=()=>Math.max(0,Math.min(5,Math.trunc(Number(v('penGuards')))||0));
  const equipMode=()=>v('mode')==='equip';
  // 현재 모드의 보유 드래곤 목록: 귀속 = units({id,spirit}), 해제 = freeUnits({id}). 해제는 20마리 초과 가능(안내).
  const curList=()=>equipMode()?units:freeUnits,MAX_UNITS=()=>equipMode()?20:40;
@@ -49,7 +50,7 @@
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(v('mode')===b.dataset.mode)return;$('mode').value=b.dataset.mode;modeView();changed()});
  function changed(){dirty=true;save();if(!$('results').hidden)$('status').textContent='설정이 변경되었습니다. 아래 결과는 이전 조건입니다. 다시 계산해 주세요.';}
  $('config').addEventListener('change',e=>{if(e.target.closest('#picker'))return;changed()});
- ['col-hp','col-atk','col-def'].forEach(id=>$(id).addEventListener('input',changed));
+ ['col-hp','col-atk','col-def','penHits','penGuards'].forEach(id=>$(id).addEventListener('input',changed));
 
  /* ---------- board ---------- */
  // 관통 자리는 잠식된 요르문간드에서만 사용합니다.
@@ -175,7 +176,7 @@
  $('accClear').onclick=()=>{accStock={};renderAccList();changed();};
 
  /* ---------- save ---------- */
- const SAVED=['boss','mode','grade','gemMode','gem','enchant','potion','col-hp','col-atk','col-def'];
+ const SAVED=['boss','mode','penHits','penGuards','grade','gemMode','gem','enchant','potion','col-hp','col-atk','col-def'];
  function save(){if(restoring)return;try{localStorage.setItem(STORE,JSON.stringify({v:1,fields:Object.fromEntries(SAVED.map(id=>[id,id==='grade'&&$('grade').disabled&&normalGrade?normalGrade:v(id)])),slots,spirits,units,freeUnits,gemStock,pendItems,accStock}))}catch(_){}globalThis.CalcCloud?.push(STORE);}
  function restore(){
   let s=null;try{s=JSON.parse(localStorage.getItem(STORE)||'null')}catch(_){}
@@ -201,7 +202,7 @@
  /* ---------- run ---------- */
  function config(){
   return {boss:v('boss'),grade:v('boss')==='corrupted'?'9.0':v('grade'),gem:v('gemMode')==='stock'?FALLBACK_GEM:v('gem'),gemStock:v('gemMode')==='stock'?gemStock:null,enchant:v('enchant'),potion:n('potion'),collection:Object.fromEntries(['hp','atk','def'].map(k=>[k,n('col-'+k)])),
-   pen:!penOn()?null:{reference:true},hits:4,mode:v('mode'),
+   pen:!penOn()?null:{reference:true},hits:penN(),guards:penM(),mode:v('mode'),
    units:(equipMode()?units:freeUnits).map(u=>{const d=byId.get(u.id);return d?{dragon:{id:d.id,type:d.type,light:d.element==='빛',dark:d.element==='어둠'},spirit:u.spirit}:null}).filter(Boolean),
    slots:slots.map(id=>{const d=byId.get(id);return d?{id:d.id,type:d.type,light:d.element==='빛',dark:d.element==='어둠'}:null}),spirits,
    pendants:pendItems.length?{mode:'list',items:pendItems}:null,
@@ -228,29 +229,30 @@
 
  /* ---------- results ---------- */
  // 층 버프 추천: 결과 세팅은 그대로 두고 1~3층 버프(공30 / 공28+체2 / 공28+방2)를 최종 능력치에 곱해
- // 뒷라인이 버티는지만 비교합니다. 관통 칸 = 정타 4 + 가드 1, 딜러 칸 = 정타 2 + 가드 1. 딜은 크리 반영 기대 피해.
+ // 뒷라인이 버티는지만 비교합니다. 관통 칸 = 설정한 정타 n + 가드 m, 딜러 칸 = 정타 2 + 가드 1. 딜은 크리 반영 기대 피해.
  const BUFF_SETS=[{name:'공 30%',hp:0,atk:30,def:0},{name:'공 28% + 체 2%',hp:2,atk:28,def:0},{name:'공 28% + 방 2%',hp:0,atk:28,def:2}];
  function buffAdvice(result){const pen=result.pen;if(!pen)return null;const atk=pen.bossAtk,fl=v=>Math.floor(v+1e-9);
   const back=result.results.filter(x=>x.row&&x.pos>=10);
   return BUFF_SETS.map(b=>{let penOk=0,penN=0,dOk=0,dN=0,dealt=0;
    for(const x of back){const st=x.row.stats,hp=fl(st.hp*(1+b.hp/100)),def=fl(st.def*(1+b.def/100)),at=fl(st.atk*(1+b.atk/100)),K=x.dragon.light?20:16;
     const n1=fl(44*atk*16/(def*K+352)),gd=fl(44*atk*16/(def*K*3+352));
-    if(x.role==='pen'){penN++;if(hp>4*n1+gd)penOk++;}else{dN++;if(hp>2*n1+gd)dOk++;}
+    if(x.role==='pen'){penN++;if(hp>pen.hits*n1+pen.guards*gd)penOk++;}else{dN++;if(hp>2*n1+gd)dOk++;}
     const dk=x.dragon.dark?1.25:1,p=(x.row.probability&&x.row.probability.kind==='crit')?x.row.probability.final/100:0;
     dealt+=fl(44*fl(at*dk)/297)*(1-p)+fl(44*fl(at*2*dk)/297)*p;}
    return {...b,penOk,penN,dOk,dN,dealt};});}
  function buffAdviceHTML(o){if(!o)return '';const base=o[0];let best=0;
   o.forEach((x,i)=>{if(!i)return;const b=o[best],sx=x.penOk*100+x.dOk,sb=b.penOk*100+b.dOk;if(sx>sb||(sx===sb&&best&&x.dealt>b.dealt))best=i;});
   const head=best===0?'<b>공 30% 그대로</b> · 체력·방어 2%를 먹어도 더 버티는 칸 없음':`<b>${o[best].name} 추천</b> · 관통 ${base.penOk}→${o[best].penOk}칸, 딜러 ${base.dOk}→${o[best].dOk}칸 생존`;
-  return `<div class="jp-buff-advice"><div>${head}</div><ul>${o.map((x,i)=>`<li class="${i===best?'on':''}"><span>${x.name}</span><span>관통 4+1 ${x.penOk}/${x.penN}</span><span>딜러 2+1 ${x.dOk}/${x.dN}</span><span>뒷라인 딜 ${fmt(Math.round(x.dealt))}</span></li>`).join('')}</ul><small>지금 세팅 그대로 1~3층 버프만 바꿔 계산합니다. 관통 칸은 정타 4 + 가드 1, 딜러 칸은 정타 2 + 가드 1을 버티는지 봅니다.</small></div>`;}
+  return `<div class="jp-buff-advice"><div>${head}</div><ul>${o.map((x,i)=>`<li class="${i===best?'on':''}"><span>${x.name}</span><span>관통 ${NM()} ${x.penOk}/${x.penN}</span><span>딜러 2+1 ${x.dOk}/${x.dN}</span><span>뒷라인 딜 ${fmt(Math.round(x.dealt))}</span></li>`).join('')}</ul><small>지금 세팅 그대로 1~3층 버프만 바꿔 계산합니다. 관통 칸은 정타 ${lastResult&&lastResult.result.pen?lastResult.result.pen.hits:4} + 가드 ${lastResult&&lastResult.result.pen?lastResult.result.pen.guards:1}, 딜러 칸은 정타 2 + 가드 1을 버티는지 봅니다.</small></div>`;}
  // 속성 보정: 어둠 = 공격 ×1.25(보스에게 줄 때), 빛 = 방어 ×1.25(잠식에게 맞을 때). 표시는 +증가분, 피해 수치는 이미 적용된 값.
  function attrBonus(x,k,v){const c=lastResult&&lastResult.config;if(!c||c.boss!=='corrupted')return null;
   if(k==='atk'&&x.dragon.dark)return {v:Math.floor(v*1.25+1e-9)-v,label:'어둠 버프'};
   if(k==='def'&&x.dragon.light)return {v:Math.floor(v*1.25+1e-9)-v,label:'빛 버프'};return null;}
  // 보스(방어 275)에게 크리 1타: floor(44 × floor(공격 × 2 × 어둠보정) ÷ 297)
  const critHit=(x,r)=>{const dk=x.dragon.dark?1.25:1;return Math.floor(44*Math.floor(r.stats.atk*2*dk+1e-9)/297+1e-9);};
+ const NM=()=>{const p=lastResult&&lastResult.result.pen;return p?`${p.hits}+${p.guards}`:'4+1';};
  function penState(r,hits,pen){if(!r||r.penHits==null)return {cls:'',text:'',short:''};
-  if(r.penLeft>0)return {cls:'ok',text:'4+1 OK',short:'OK'};return {cls:'bad',text:`부족 · ${fmt(-r.penLeft+1)}`,short:'부족'};}
+  if(r.penLeft>0)return {cls:'ok',text:`${NM()} OK`,short:'OK'};return {cls:'bad',text:`부족 · ${fmt(-r.penLeft+1)}`,short:'부족'};}
  function metricOf(x,hits,pen){const r=x.row;if(!r)return '—';if(x.role==='front')return fmt(Math.round(r.score));if(x.role==='pen')return penState(r,hits,pen).short;return fmt(Math.round(r.dealt));}
  function spiritHTML(s){if(!s)return '<b>정령 없음</b>';return `<div class="j-spirit-result">${s.opts.map((o,j)=>`<span class="${o.stat}"><small>${j+1}옵</small>${optText(o,j)}</span>`).join('')}</div><div class="${s.bonus}">부가옵 · ${names[s.bonus]||'없음'}</div>`;}
  const gemText=list=>{const m=new Map();list.forEach(g=>m.set(g,(m.get(g)||0)+1));return [...m].map(([g,n])=>`${D.gemNames[g]}×${n}`).join(' ');};
@@ -288,9 +290,9 @@
    const can=(left)=>left>0?Math.floor((left-1)/n1):-1; // 남은 체력으로 더 버티는 정타 수
    const pure=can(st.hp),withG=can(st.hp-gd);
    const gTxt=withG<0?'가드 1회만으로 사망':withG+1>pure?`정타 ${withG} + 가드 1 · <b class="ok">가드 시 1대 더</b>`:`정타 ${withG} + 가드 1 · 가드해도 추가 없음`;
-   const left41=st.hp-4*n1-gd;
+   const H=pen.hits,G=pen.guards,left41=st.hp-H*n1-G*gd;
    h+=`<div class="jp-hits"><div class="jp-hits-head"><b>관통 피격</b> <span>정타 ${fmt(n1)} · 크리 ${fmt(cr)} · 가드 ${fmt(gd)}</span></div>
-    <div class="jp-survive"><div><small>정타만</small><strong>${pure}대</strong></div><div><small>가드 1회 섞이면</small><strong>${withG<0?'—':withG+1+'대'}</strong><em>${gTxt}</em></div><div><small>정타 4 + 가드 1 후 남은 체력</small><strong class="${left41>0?'':'bad'}">${fmt(left41)}</strong><em>${left41>0?'생존':'사망'}</em></div></div></div>`;}
+    <div class="jp-survive"><div><small>정타만</small><strong>${pure}대</strong></div><div><small>가드 1회 섞이면</small><strong>${withG<0?'—':withG+1+'대'}</strong><em>${gTxt}</em></div><div><small>정타 ${H} + 가드 ${G} 후 남은 체력</small><strong class="${left41>0?'':'bad'}">${fmt(left41)}</strong><em>${left41>0?'생존':'사망'}</em></div></div></div>`;}
   return h;}
  // 결과 배치판에서 누른 칸의 셋팅을 아래에 표시합니다.
  $('resultBoard').onclick=e=>{const b=e.target.closest('[data-pos]');if(!b||b.classList.contains('empty'))return;resultPos=Number(b.dataset.pos);renderResults();};

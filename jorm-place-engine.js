@@ -90,19 +90,31 @@
       if(role==='pen')return r.pass?W_PASS+r.dealt:r.penHits*1e-3;
       return r.dealt;};
     // rows = 칸(해제) 또는 드래곤(장착), cols = 정령(해제) 또는 자리(장착)
-    // 역할 정하기(규칙): 탱커형(체력·방어·체방) 중 탱커 점수 상위 10 → 앞라인, 나머지 중 딜 상위 6 → 딜러,
-    // 남은 드래곤 → 관통(정타 4 + 가드 1 셋팅). 관통 자리가 없으면(잠식 아님) 뒷라인 10마리 모두 딜러.
+    // 역할 정하기: 탱커형(체력·방어·체방) 중 탱커 점수 상위 10 → 앞라인. 뒷라인은 splitBack(딜러 + 관통 딜 합 최대).
     const TANK_TYPES=['체력형','방어형','체방형'];let benched=[];
     const dealtOf=(d,k)=>{const r=evaluate({role:'dealer',dragon:d},k);return r?r.dealt:-Infinity;};
     const frontOf=(d,k)=>{const r=evaluate({role:'front',dragon:d},k);return r?r.score:-Infinity;};
+    // 뒷라인 나누기: 후보 중 딜러 nDeal칸 + 관통 4칸의 기대 피해 합이 최대가 되게 한 번에 배정(관통은 n+m 통과 우선).
+    // 관통에 섰을 때 딜 손해가 적은 드래곤(공방·체공·빛 등)이 자연히 관통으로 갑니다. 남는 후보는 제외.
+    function splitBack(cands,dOf,kOf){
+      const nDeal=pen?6:10,nPen=pen?4:0,cols=[...Array(nDeal).fill('dealer'),...Array(nPen).fill('pen')];
+      while(cols.length<cands.length)cols.push('bench');
+      const W=1e9,cost=cands.map(i=>cols.map(c=>{
+        if(c==='bench')return 0;
+        if(c==='dealer'){const v=dealtOf(dOf(i),kOf(i));return -(W+v);}
+        const r=evaluate({role:'pen',dragon:dOf(i)},kOf(i));return -(r&&r.pass?2*W+r.dealt:W*0.5+(r?(r.penLeft??0)*1e-6:0));}));
+      if(!cands.length)return {dealers:[],pens:[],bench:[]};
+      const pick=hungarian(cost),out={dealers:[],pens:[],bench:[]};
+      cands.forEach((i,ri)=>{const c=cols[pick[ri]];(c==='dealer'?out.dealers:c==='pen'?out.pens:out.bench).push(i);});
+      return out;
+    }
     if(equip){
       const left=unitsIn.map((u,i)=>i),take=(list,n,score)=>list.sort((a,b)=>score(b)-score(a)).slice(0,n);
       const tanks=left.filter(i=>TANK_TYPES.includes(unitsIn[i].dragon.type));
       let front=take(tanks,10,i=>frontOf(unitsIn[i].dragon,unitsIn[i].sp.key));
       if(front.length<10)front=front.concat(take(left.filter(i=>!front.includes(i)),10-front.length,i=>frontOf(unitsIn[i].dragon,unitsIn[i].sp.key)));
       const rest=left.filter(i=>!front.includes(i));
-      // 딜이 같으면 빛(방어 보정 → 관통에 유리)이 아닌 쪽을 딜러로.
-      const dealers=pen?rest.slice().sort((a,b)=>dealtOf(unitsIn[b].dragon,unitsIn[b].sp.key)-dealtOf(unitsIn[a].dragon,unitsIn[a].sp.key)||!!unitsIn[a].dragon.light-!!unitsIn[b].dragon.light).slice(0,6):rest;
+      const {dealers}=splitBack(rest,i=>unitsIn[i].dragon,i=>unitsIn[i].sp.key);
       unitsIn.forEach((u,i)=>{u.fixedRole=front.includes(i)?'front':dealers.includes(i)?'dealer':'pen';});
     }else if(freeUnits){
       // 해제 모드(보유 드래곤): 정령 없이 평가해 앞라인 10(탱커형 우선) → 딜러 6 → 관통 4(4+1 통과 > 딜). 남는 드래곤은 제외.
@@ -110,12 +122,8 @@
       const fr=i=>frontOf(freeUnits[i],noSpirit.key),dl=i=>dealtOf(freeUnits[i],noSpirit.key);
       let front=left.filter(i=>TANK_TYPES.includes(freeUnits[i].type)).sort(by(fr)).slice(0,10);
       if(front.length<10)front=front.concat(left.filter(i=>!front.includes(i)).sort(by(fr)).slice(0,10-front.length));
-      let rest=left.filter(i=>!front.includes(i));
-      const nDeal=pen?6:10;
-      const dealers=rest.slice().sort((a,b)=>dl(b)-dl(a)||!!freeUnits[a].light-!!freeUnits[b].light).slice(0,nDeal);
-      rest=rest.filter(i=>!dealers.includes(i));
-      const penEval=i=>evaluate({role:'pen',dragon:freeUnits[i]},noSpirit.key);
-      const pens=pen?rest.slice().sort((a,b)=>{const ra=penEval(a),rb=penEval(b);return (!!(rb&&rb.pass))-(!!(ra&&ra.pass))||((rb?rb.dealt:0)-(ra?ra.dealt:0));}).slice(0,4):[];
+      const rest=left.filter(i=>!front.includes(i));
+      const {dealers,pens}=splitBack(rest,i=>freeUnits[i],()=>noSpirit.key);
       const POS={front:[0,1,2,3,4,5,6,7,8,9],dealer:pen?[10,11,12,17,18,19]:[10,11,12,13,14,15,16,17,18,19],pen:[13,14,15,16]};
       front.forEach((i,j)=>slots.push({pos:POS.front[j],dragon:freeUnits[i],role:'front'}));
       dealers.forEach((i,j)=>slots.push({pos:POS.dealer[j],dragon:freeUnits[i],role:'dealer'}));
@@ -134,6 +142,37 @@
     const roleAt=(i,j)=>equip?cols[j].role:rows[i].role;
     // rowPid[i] = i번째 칸(해제) 또는 드래곤(장착)에 낀 펜던트 종류. 펜던트를 입력하지 않으면 '' (제한 없이 최적화).
     function assign(rowPid,rowAid){
+    // 해제 모드: 정령은 '강한 칸부터 하나씩' 배분합니다. 앞라인 → 딜러 → 관통 순서로, 남은 드래곤×남은 정령 중
+    // 가장 강해지는 조합(앞라인=생존 점수, 딜러=기대 피해, 관통=4+1 통과 후 기대 피해)을 먼저 확정합니다.
+    if(!equip){
+      const avail=new Map();units.forEach(k=>avail.set(k,(avail.get(k)||0)+1));
+      const res=new Array(rows.length),at=(i,k)=>evaluate(rows[i],k,rowPid[i],rowAid[i]);
+      const tankish=k=>{const sp=kinds.get(k);return !!sp&&(sp.opts||[]).filter(o=>o.stat==='hp'||o.stat==='def').length>=2;};
+      const val={front:r=>r.score,dealer:r=>r.dealt,pen:r=>r.pass?1e9+r.dealt:(r.penLeft??r.penHits)};
+      for(const role of ['front']){
+        const left=new Set(rows.map((_,i)=>i).filter(i=>rows[i].role===role));
+        while(left.size){let best=null;
+          // 앞라인은 탱 정령(체·방 옵션이 2개 이상)만 씁니다. 공격 위주 정령은 뒷라인 딜에 남겨 둡니다.
+          for(const i of left)for(const k of [noSpirit.key,...[...avail.keys()].filter(k=>avail.get(k)>0&&tankish(k))]){
+            const r=at(i,k);if(!r)continue;const v=val[role](r);
+            if(!best||v>best.v+1e-9)best={i,k,r,v};}
+          if(!best)break;
+          res[best.i]={k:best.k,r:best.r};left.delete(best.i);if(best.k!==noSpirit.key)avail.set(best.k,avail.get(best.k)-1);
+        }
+      }
+      // 뒷라인(딜러·관통): 남은 정령을 기대 피해 합이 최대가 되게 한 번에 배분(관통은 n+m 통과 우선).
+      const back=rows.map((_,i)=>i).filter(i=>rows[i].role!=='front');
+      if(back.length){
+        const pool=[];for(const [k,c] of avail)for(let t=0;t<c;t++)pool.push(k);
+        const cols=[...pool,...back.map(()=>noSpirit.key)],W=1e9;
+        const cost=back.map(i=>cols.map(k=>{const r=at(i,k);if(!r)return 1e13;
+          return rows[i].role==='pen'?-(r.pass?2*W+r.dealt:(r.penLeft??0)*1e-6):-(W+r.dealt);}));
+        const pick=hungarian(cost);
+        back.forEach((i,bi)=>{const k=cols[pick[bi]];res[i]={k,r:at(i,k)};});
+      }
+      return rows.map((x,i)=>{const k=res[i]?res[i].k:noSpirit.key,r=res[i]?res[i].r:at(i,noSpirit.key);
+        return {ri:i,pos:x.pos,role:x.role,dragon:x.dragon,spirit:k===noSpirit.key?null:kinds.get(k),row:r&&{...r},pid:rowPid[i],aid:rowAid[i]};});
+    }
     const table=equip?unitsIn.map((u,i)=>{const byRole=new Map(rolesUsed.map(role=>[role,evaluate({role,dragon:u.dragon},u.sp.key,rowPid[i],rowAid[i])]));return positions.map(x=>byRole.get(x.role));})
       :slots.map((sl,i)=>{const byKind=new Map();for(const k of kinds.keys())byKind.set(k,evaluate(sl,k,rowPid[i],rowAid[i]));return cols.map(k=>byKind.get(k));});
     function solve(T){
@@ -154,6 +193,24 @@
     // 펜던트 입력 시: 모든 칸에 기본 펜던트를 낀 상태로 정령(자리)을 배분 → 보유 펜던트 배분 →
     // 그 펜던트로 정령(자리) 배분을 다시 계산. 펜던트 배치가 더 바뀌지 않을 때까지 반복합니다(최대 5회).
     let rowPid=rows.map(()=>pk?pk.def:''),rowAid=rows.map(()=>ak?ak.def:''),results=assign(rowPid,rowAid);
+    // (해제 모드·보유 드래곤) 정령까지 나눈 뒤, 관통↔딜러 칸 드래곤 교환과 제외된 드래곤 투입을 시험해
+    // 목표(관통 통과 > 앞라인 > 뒷라인 딜 합)가 좋아지면 바꿉니다. 더 좋아지지 않을 때까지 반복(최대 20회).
+    if(freeUnits&&pen){
+      const backI=rows.map((_,i)=>i).filter(i=>rows[i].role!=='front');
+      let cur=objective(results);
+      for(let it=0;it<20;it++){let best=null;
+        const tryIt=(apply,undo,tag)=>{apply();const r=assign(rowPid,rowAid),o=objective(r);undo();if(cmpObj(o,best?best.o:cur)>0)best={r,o,tag};};
+        for(const i of backI)for(const j of backI){if(i>=j||rows[i].role===rows[j].role)continue;
+          const a=rows[i].dragon,b=rows[j].dragon;if(a.type===b.type&&!!a.light===!!b.light&&!!a.dark===!!b.dark)continue;
+          tryIt(()=>{rows[i].dragon=b;rows[j].dragon=a;},()=>{rows[i].dragon=a;rows[j].dragon=b;},{k:'swap',i,j});}
+        for(const i of backI)benched.forEach((d,bi)=>{const a=rows[i].dragon;if(a.type===d.type&&!!a.light===!!d.light&&!!a.dark===!!d.dark)return;
+          tryIt(()=>{rows[i].dragon=d;},()=>{rows[i].dragon=a;},{k:'bench',i,bi});});
+        if(!best)break;
+        if(best.tag.k==='swap'){const {i,j}=best.tag,a=rows[i].dragon;rows[i].dragon=rows[j].dragon;rows[j].dragon=a;}
+        else{const {i,bi}=best.tag,a=rows[i].dragon;rows[i].dragon=benched[bi];benched[bi]=a;}
+        results=best.r;cur=best.o;
+      }
+    }
     // 보유 펜던트·장신구: 칸마다 나눠 준 뒤 그 장비로 정령(자리) 배분을 다시 계산. 바뀌지 않을 때까지 반복(최대 5회).
     const spk=x=>x.spirit?x.spirit.key:noSpirit.key;
     if(pk||ak)for(let it=0;it<5;it++){
@@ -212,13 +269,15 @@
     return {kinds,stock,def,owned:Object.values(stock).reduce((a,b)=>a+b,0)};
   }
   // 4번째 항: 체·공·방 곱(tankBV)의 합. 앞의 목표가 같으면 스탯이 오르는 쪽을 골라, 이득이 없는 칸에도 남는 펜던트를 끼웁니다.
-  const objective=list=>{let passes=0,min=Infinity,sum=0,bv=0;
+  // 목표: 관통 통과 수 > 앞라인 점수를 높은 순으로 줄 세워 앞에서부터 비교(가장 강한 칸이 먼저) > 뒷라인 기대 피해 합 > 체·공·방 곱.
+  const objective=list=>{let passes=0,bv=0;const f=[],d=[];
     for(const x of list){const r=x.row;if(!r)continue;bv+=r.tankBV||0;
-      if(x.role==='front'){min=Math.min(min,r.score);sum+=r.score*1e-3;}
-      else if(x.role==='pen'){if(r.pass){passes++;sum+=r.dealt;}else sum+=(r.penLeft??r.penHits)*1e-6;}
-      else sum+=r.dealt;}
-    return [passes,min,sum,bv];};
-  const cmpObj=(a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3];
+      if(x.role==='front')f.push(r.score);
+      else if(x.role==='pen'){if(r.pass){passes++;d.push(r.dealt);}else d.push((r.penLeft??r.penHits)*1e-6);}
+      else d.push(r.dealt);}
+    f.sort((a,b)=>b-a);return {passes,f,d:d.reduce((a,b)=>a+b,0),bv};};
+  const lex=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]??-Infinity,y=b[i]??-Infinity;if(Math.abs(x-y)>1e-9)return x-y;}return 0;};
+  const cmpObj=(a,b)=>(a.passes-b.passes)||lex(a.f,b.f)||((a.d-b.d)>1e-9||(b.d-a.d)>1e-9?a.d-b.d:0)||(a.bv-b.bv);
   // 보유 펜던트 배분: 펜던트 하나를 어느 칸에 끼우거나 바꿔 끼울 때(뺀 것은 다시 보유로) 목표
   // (관통 통과 수 > 앞라인 최저 점수 > 딜 합 + 앞라인 합)가 가장 좋아지는 수를 반복합니다.
   // 목표가 매번 엄격히 좋아져야 하므로 반드시 끝납니다. 칸의 장신구·젬 등은 그 펜던트 기준으로 다시 고릅니다.

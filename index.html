@@ -432,6 +432,7 @@
     <button class="tab" onclick="switchTab('guide', this)">공략 &amp; 가이드</button>
     <button class="tab" onclick="switchTab('calculator', this)">계산기</button>
     <button class="tab" onclick="switchTab('convenience', this)">편의성</button>
+    <button class="tab" id="tab-sim" onclick="switchTab('sim', this)" style="display:none">시뮬레이션</button>
     <button class="tab" id="tab-admin" onclick="switchTab('admin', this)" style="display:none">⚙️ 어드민</button>
   </nav>
 
@@ -515,6 +516,16 @@
           </div></div>
           <div class="calc-group"><h4 class="cat-sub">육성</h4><div class="cards">
           <a href="./essence.html" class="card"><span class="icon-tile emerald">정수</span><div class="card-body"><div class="card-title">트스 정수량</div><div class="card-desc">SS → SSS 진화 필요 정수 · 본체·재료 등급 반영</div></div></a>
+          </div></div>
+        </div>
+      </section>
+
+      <section class="category" id="cat-sim">
+        <div class="cat-head"><h3>시뮬레이션</h3><span class="meta">· 2개 메뉴</span></div>
+        <div class="calc-groups" data-layout="row">
+          <div class="calc-group"><h4 class="cat-sub">정령</h4><div class="cards">
+          <a href="./spirit-draw.html" class="card"><span class="icon-tile violet">뽑기</span><div class="card-body"><div class="card-title">정령 뽑기 시뮬</div><div class="card-desc">일반 · 고급 · 최고급 · 6성 확률업 · 옵션 랜덤 · 소모 재화</div></div></a>
+          <a href="./spirit-evo.html" class="card"><span class="icon-tile sky">합성</span><div class="card-body"><div class="card-title">정령 합성 시뮬</div><div class="card-desc">보유 옵션으로 합성 확률 · 원하는 옵션 재료 역산</div></div></a>
           </div></div>
         </div>
       </section>
@@ -682,6 +693,8 @@
       if(user.is_admin){
         const t=document.getElementById('tab-admin');
         if(t) t.style.display='';
+        const ts=document.getElementById('tab-sim');
+        if(ts) ts.style.display='';
         loadAdminMembers();
       }
     }else{

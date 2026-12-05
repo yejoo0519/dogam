@@ -1,0 +1,153 @@
+/* spirit-data.js — 정령 뽑기/진화 시뮬 공통 데이터
+   확률 출처: 공식 공지 dragonvillage.net/notice/20833 · 20836 (26.11.12 기준) */
+(function (w) {
+  'use strict';
+
+  // 속성 순서 = 공지 순서 = assets/spirits/{1..6}
+  var ELEMENTS = [
+    { id: 1, key: 'earth', name: '땅',   color: '#c9954a' },
+    { id: 2, key: 'fire',  name: '불',   color: '#f07a4a' },
+    { id: 3, key: 'water', name: '물',   color: '#4ab4f0' },
+    { id: 4, key: 'wind',  name: '바람', color: '#4ad08a' },
+    { id: 5, key: 'dark',  name: '어둠', color: '#a070f0' },
+    { id: 6, key: 'light', name: '빛',   color: '#f0d04a' }
+  ];
+
+  // [속성 index][등급] → 외형 목록 { file, name }
+  var NAMES = {
+    1: ['노리', '이피', '엘디니', '실프', '셰이몽', '윌로우'],
+    2: ['노미', '이그티', '엘파인', '실피온', '샤모이', '윌리아'],
+    3: ['노딘', '이퓨리스', '엘피넨', '실로인', '스피니', '이슐린'],
+    4: ['노비크', '샐리건', '에르단', '실라게르', '아리칸', '일레니아'],
+    5: [['노드슈렌', '노드카이저', '노다이나'], ['이그니토', '샐레이드', '이프릭션'],
+        ['에시오닉', '엘시오드', '엘로네스'], ['시르케온', '시라이자', '실리바인'],
+        ['셰미온', '스프리온', '아카이랄'], ['이오닉스', '이스틴', '일슈타인']],
+    6: [['노에스', '노에아넨', '노아스'], ['이그니스', '샐리맨더', '이프리트'],
+        ['엔다이론', '엘레스트라', '엘라임'], ['실라이론', '실레스틴', '실피드'],
+        ['셰이드', '스프라이트', '아르카네'], ['잭오랜턴', '위스프', '이시리스']]
+  };
+
+  function looks(elemIdx, grade) {
+    var el = ELEMENTS[elemIdx];
+    if (grade <= 4) {
+      return [{ grade: grade, elem: el, name: NAMES[grade][elemIdx], img: './assets/spirits/' + el.id + '/' + grade + '.png' }];
+    }
+    return NAMES[grade][elemIdx].map(function (n, i) {
+      return { grade: grade, elem: el, name: n, img: './assets/spirits/' + el.id + '/' + grade + '-' + (i + 1) + '.png' };
+    });
+  }
+
+  // 능력치 6종
+  var STATS = [
+    { id: 'atk%', base: 'atk', kind: '%', label: '공%' },
+    { id: 'atk+', base: 'atk', kind: '+', label: '공+' },
+    { id: 'def%', base: 'def', kind: '%', label: '방%' },
+    { id: 'def+', base: 'def', kind: '+', label: '방+' },
+    { id: 'hp%',  base: 'hp',  kind: '%', label: '체%' },
+    { id: 'hp+',  base: 'hp',  kind: '+', label: '체+' }
+  ];
+  var STAT_BY_ID = {};
+  STATS.forEach(function (s) { STAT_BY_ID[s.id] = s; });
+  var ICON = { atk: './assets/spirits/icon_atk_stat.png', def: './assets/spirits/icon_def_stat.png', hp: './assets/spirits/icon_hp_stat.png' };
+
+  // 등급별 슬롯 수치 (+0 기준). [%값, +값(공·방)]
+  var SLOT_VALUES = {
+    1: [[2, 9]],
+    2: [[6, 15]],
+    3: [[6, 15], [10, 21]],
+    4: [[10, 21], [14, 27]],
+    5: [[10, 21], [14, 27], [18, 33]],
+    6: [[10, 21], [14, 27], [18, 33], [22, 52]]
+  };
+  var HP_FLAT_MULT = 4; // 체력 + 수치 = 공·방 + 수치 × 4 (인게임 실측 역산)
+
+  function slotValue(grade, slot, statId) {
+    var s = STAT_BY_ID[statId], v = SLOT_VALUES[grade][slot];
+    if (s.kind === '%') return '+' + v[0] + '%';
+    return '+' + (s.base === 'hp' ? v[1] * HP_FLAT_MULT : v[1]);
+  }
+
+  // ── 뽑기 ──────────────────────────────────────────────
+  // 등급 확률 (정확한 분수)
+  var DRAW = {
+    normal:  { label: '일반',   grades: [[1, 250 / 306], [2, 50 / 306], [3, 5 / 306], [4, 1 / 306]] },
+    high:    { label: '고급',   grades: [[3, 10 / 11], [4, 1 / 11]] },
+    premium: { label: '최고급', grades: [[4, 0.80], [5, 0.15], [6, 0.05]] }
+  };
+  var PREMIUM_6UP = [[4, 0.77], [5, 0.15], [6, 0.08]];
+
+  // 뽑기 능력치 종류 확률: 6성 4번 슬롯만 % 17/96, + 15/96, 나머지 균등 1/6
+  function drawStatWeights(grade, slot) {
+    if (grade === 6 && slot === 3) {
+      return STATS.map(function (s) { return s.kind === '%' ? 17 / 96 : 15 / 96; });
+    }
+    return STATS.map(function () { return 1 / 6; });
+  }
+
+  // ── 진화 ──────────────────────────────────────────────
+  // 6성 4번 슬롯: 재료 6개 중 % 개수 → % 확률
+  var SIX_SLOT4_PCT = [0, 1 / 6, 1 / 3, 1 / 2, 32 / 45, 17 / 18, 1];
+
+  function slotCount(grade) { return SLOT_VALUES[grade].length; }
+
+  // 결과 슬롯별 능력치 확률 분포 (statId → p)
+  // mats: 재료 두 마리 능력치 id 배열을 합친 것
+  function evoSlotDist(resultGrade, slot, mats) {
+    var dist = {}, n = mats.length;
+    if (resultGrade === 6 && slot === 3) {
+      var pct = mats.filter(function (id) { return STAT_BY_ID[id].kind === '%'; });
+      var pls = mats.filter(function (id) { return STAT_BY_ID[id].kind === '+'; });
+      var pPct = SIX_SLOT4_PCT[pct.length];
+      pct.forEach(function (id) { dist[id] = (dist[id] || 0) + pPct / pct.length; });
+      pls.forEach(function (id) { dist[id] = (dist[id] || 0) + (1 - pPct) / pls.length; });
+      return dist;
+    }
+    mats.forEach(function (id) { dist[id] = (dist[id] || 0) + 1 / n; });
+    return dist;
+  }
+
+  function pick(weights, r) {
+    var acc = 0;
+    for (var i = 0; i < weights.length; i++) { acc += weights[i]; if (r < acc) return i; }
+    return weights.length - 1;
+  }
+
+  // ── 공통 렌더 ─────────────────────────────────────────
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function statPill(id, extra) {
+    var s = STAT_BY_ID[id];
+    return '<span class="sp-statpill ' + (s.kind === '%' ? 'pct' : 'flat') + '"><img src="' + ICON[s.base] + '" alt="">' +
+      esc(s.label) + (extra ? ' ' + esc(extra) : '') + '</span>';
+  }
+  function stars(n) { return '<span class="sp-stars">' + '★'.repeat(n) + '</span>'; }
+  // sp: { look, stats:[id...] }
+  function card(sp) {
+    var lk = sp.look, g = lk.grade;
+    var opts = sp.stats.map(function (id, i) {
+      return '<span class="sp-opt"><img src="' + ICON[STAT_BY_ID[id].base] + '" alt="">' + esc(slotValue(g, i, id)) + '</span>';
+    }).join('');
+    return '<div class="sp-card g' + g + '"><div class="sp-card-top"><img src="' + lk.img + '" alt="" loading="lazy">' +
+      '<div><div class="sp-card-nm">' + esc(lk.name) + '</div>' + stars(g) +
+      ' <span class="sp-elem" style="color:' + lk.elem.color + '">' + esc(lk.elem.name) + '</span></div></div>' +
+      '<div class="sp-opts">' + opts + '</div></div>';
+  }
+  function fmtPct(p, d) {
+    if (p <= 0) return '0%';
+    var v = p * 100;
+    if (d == null) d = v < 0.01 ? 6 : v < 1 ? 4 : 2;
+    return v.toFixed(d).replace(/\.?0+$/, '') + '%';
+  }
+
+  w.SPIRIT = {
+    esc: esc, statPill: statPill, stars: stars, card: card, fmtPct: fmtPct,
+    ELEMENTS: ELEMENTS, STATS: STATS, STAT_BY_ID: STAT_BY_ID, ICON: ICON,
+    SLOT_VALUES: SLOT_VALUES, HP_FLAT_MULT: HP_FLAT_MULT,
+    DRAW: DRAW, PREMIUM_6UP: PREMIUM_6UP, SIX_SLOT4_PCT: SIX_SLOT4_PCT,
+    looks: looks, slotValue: slotValue, slotCount: slotCount,
+    drawStatWeights: drawStatWeights, evoSlotDist: evoSlotDist, pick: pick
+  };
+})(window);

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>정령 뽑기 시뮬</title>
+<link id="theme-css" rel="stylesheet" href="./theme-dark.css">
+<link rel="stylesheet" href="./ui.css">
+<link rel="stylesheet" href="./spirit-sim.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<script src="./sb_config.js?v=20261126c"></script>
+<script src="./cham-access.js"></script>
+</head>
+<body class="u">
+<div class="u-app">
+<main class="u-wrap">
+  <div class="u-page-t"><h1>정령 뽑기 시뮬</h1><span class="s">공식 확률 공지(26.11.12) 기준</span></div>
+
+  <div class="sp-noaccess" id="sp-noaccess" hidden>관리자만 볼 수 있는 페이지입니다.</div>
+
+  <div id="sp-main" hidden>
+  <section class="u-sec">
+    <div class="u-sec-hd">뽑기 설정</div>
+    <div class="u-sec-bd u-stack">
+      <div>
+        <div class="u-lbl">뽑기 종류</div>
+        <div class="u-seg solid" id="dr-type">
+          <button class="u-chip on" data-v="normal">일반</button>
+          <button class="u-chip" data-v="high">고급</button>
+          <button class="u-chip" data-v="premium">최고급</button>
+        </div>
+      </div>
+      <label class="u-row" id="dr-up-wrap" hidden><input type="checkbox" id="dr-up6"><span style="font-size:13px;font-weight:600">6성 확률업 (4성 77% · 5성 15% · 6성 8%)</span></label>
+      <div class="u-tbl-wrap"><table class="u-tbl" id="dr-rate"></table></div>
+      <div>
+        <div class="u-lbl">횟수</div>
+        <div class="u-row">
+          <div class="u-seg" id="dr-n">
+            <button class="u-chip" data-v="1">1회</button>
+            <button class="u-chip on" data-v="10">10회</button>
+            <button class="u-chip" data-v="100">100회</button>
+            <button class="u-chip" data-v="1000">1000회</button>
+          </div>
+          <input type="number" id="dr-n-custom" min="1" max="1000000" placeholder="직접 입력" style="width:130px" inputmode="numeric">
+        </div>
+      </div>
+      <button class="u-btn-run" id="dr-run">뽑기</button>
+    </div>
+  </section>
+
+  <section class="u-sec">
+    <div class="u-sec-hd">소모 재화 <span class="u-note" style="font-weight:500">1회당 비용 입력 · 이 기기에 저장</span></div>
+    <div class="u-sec-bd" id="dr-cost"></div>
+  </section>
+
+  <section class="u-sec">
+    <div class="u-sec-hd">누적 통계 <button class="u-btn sm" id="dr-reset">초기화</button></div>
+    <div class="u-sec-bd" id="dr-stats"></div>
+  </section>
+
+  <section class="u-sec">
+    <div class="u-sec-hd">이번 결과</div>
+    <div class="u-sec-bd" id="dr-last"><p class="u-note">뽑기를 누르면 결과가 나옵니다.</p></div>
+  </section>
+  </div>
+</main>
+</div>
+<script src="./spirit-data.js"></script>
+<script src="./spirit-draw.js"></script>
+<script src="./ui.js"></script>
+<script>UI.shell({page:'spirit-draw',title:'정령 뽑기 시뮬',sub:'관리자 전용'});</script>
+</body>
+</html>

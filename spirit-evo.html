@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>정령 합성 시뮬</title>
+<link id="theme-css" rel="stylesheet" href="./theme-dark.css">
+<link rel="stylesheet" href="./ui.css">
+<link rel="stylesheet" href="./spirit-sim.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<script src="./sb_config.js?v=20261126c"></script>
+<script src="./cham-access.js"></script>
+</head>
+<body class="u">
+<div class="u-app">
+<main class="u-wrap">
+  <div class="u-page-t"><h1>정령 합성 시뮬</h1><span class="s">정령 진화 · 공식 확률 공지(26.11.12) 기준</span></div>
+
+  <div class="sp-noaccess" id="sp-noaccess" hidden>관리자만 볼 수 있는 페이지입니다.</div>
+
+  <div id="sp-main" hidden>
+  <div class="u-tabs" id="ev-mode" style="margin-bottom:16px">
+    <button class="u-tab on" data-v="own">보유 옵션으로 합성</button>
+    <button class="u-tab" data-v="want">원하는 옵션 역산</button>
+  </div>
+
+  <!-- 보유 옵션 -->
+  <div id="ev-own">
+    <section class="u-sec">
+      <div class="u-sec-hd">합성 설정</div>
+      <div class="u-sec-bd u-stack">
+        <div>
+          <div class="u-lbl">속성</div>
+          <div class="u-seg" id="ev-elem"></div>
+        </div>
+        <div>
+          <div class="u-lbl">결과 등급</div>
+          <div class="u-seg solid" id="ev-grade"></div>
+        </div>
+        <div class="sp-grid c2" id="ev-mats"></div>
+      </div>
+    </section>
+    <section class="u-sec">
+      <div class="u-sec-hd">외형 확률</div>
+      <div class="u-sec-bd"><div class="sp-looks" id="ev-looks"></div></div>
+    </section>
+    <section class="u-sec">
+      <div class="u-sec-hd">슬롯별 옵션 확률</div>
+      <div class="u-sec-bd"><div class="u-tbl-wrap" id="ev-slots"></div></div>
+    </section>
+    <section class="u-sec">
+      <div class="u-sec-hd">결과 조합 확률 <span class="u-note" style="font-weight:500">상위 15개</span></div>
+      <div class="u-sec-bd"><div class="u-tbl-wrap" id="ev-combos"></div></div>
+    </section>
+    <section class="u-sec">
+      <div class="u-sec-hd">합성해보기
+        <span class="u-row" style="gap:6px"><button class="u-btn sm" data-try="1">1회</button><button class="u-btn sm" data-try="10">10회</button></span>
+      </div>
+      <div class="u-sec-bd"><div class="sp-cards" id="ev-try"></div></div>
+    </section>
+  </div>
+
+  <!-- 원하는 옵션 -->
+  <div id="ev-want" hidden>
+    <section class="u-sec">
+      <div class="u-sec-hd">원하는 결과</div>
+      <div class="u-sec-bd u-stack">
+        <div>
+          <div class="u-lbl">결과 등급</div>
+          <div class="u-seg solid" id="wt-grade"></div>
+        </div>
+        <div id="wt-slots"></div>
+      </div>
+    </section>
+    <section class="u-sec">
+      <div class="u-sec-hd">필요한 재료 옵션 구성 <span class="u-note" style="font-weight:500" id="wt-meta"></span></div>
+      <div class="u-sec-bd"><div class="u-tbl-wrap" id="wt-list"></div>
+        <p class="u-tbl-note">재료 두 마리 옵션을 합친 구성입니다. 같은 구성이면 어느 재료에 어떤 옵션이 있든 확률은 같습니다.</p>
+      </div>
+    </section>
+  </div>
+
+  <p class="u-tbl-note">6성 4번 슬롯은 공지 표 확률로 %/+를 먼저 정하고, 재료에 있는 그 타입 옵션 중에서 균등하게 고른다고 가정했습니다. 체력 + 수치는 공·방 + 수치의 4배로 표시합니다.</p>
+  </div>
+</main>
+</div>
+<script src="./spirit-data.js"></script>
+<script src="./spirit-evo.js"></script>
+<script src="./ui.js"></script>
+<script>UI.shell({page:'spirit-evo',title:'정령 합성 시뮬',sub:'관리자 전용'});</script>
+</body>
+</html>

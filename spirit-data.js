@@ -33,9 +33,14 @@
       return [{ grade: grade, elem: el, name: NAMES[grade][elemIdx], img: './assets/spirits/' + el.id + '/' + grade + '.png' }];
     }
     return NAMES[grade][elemIdx].map(function (n, i) {
-      return { grade: grade, elem: el, name: n, img: './assets/spirits/' + el.id + '/' + grade + '-' + (i + 1) + '.png' };
+      return { grade: grade, elem: el, name: n, img: './assets/spirits/' + el.id + '/' + grade + '-' + (i + 1) + '.png',
+        bonus: { base: BONUS_BASE[i], v: BONUS_VAL[grade][BONUS_BASE[i]] } };
     });
   }
+
+  // 부가옵: 5·6성 외형마다 고정 (인게임 정령 도감). 외형 1번 체력 / 2번 공격 / 3번 방어
+  var BONUS_BASE = ['hp', 'atk', 'def'];
+  var BONUS_VAL = { 5: { hp: 20, atk: 5, def: 5 }, 6: { hp: 40, atk: 10, def: 10 } };
 
   // 능력치 6종
   var STATS = [
@@ -133,8 +138,10 @@
     return '<div class="sp-card g' + g + '"><div class="sp-card-top">' + (noImg ? '' : '<img src="' + lk.img + '" alt="" loading="lazy">') +
       '<div><div class="sp-card-nm">' + esc(lk.name) + '</div>' + stars(g) +
       ' <span class="sp-elem" style="color:' + lk.elem.color + '">' + esc(lk.elem.name) + '</span></div></div>' +
+      (lk.bonus ? '<div class="sp-bonus"><span>부가</span><img src="' + ICON[lk.bonus.base] + '" alt="">+' + lk.bonus.v + ' ▲</div>' : '') +
       '<div class="sp-opts">' + opts + '</div></div>';
   }
+  function bonusText(lk) { return lk.bonus ? { hp: '체', atk: '공', def: '방' }[lk.bonus.base] + ' +' + lk.bonus.v : ''; }
   function fmtPct(p, d) {
     if (p <= 0) return '0%';
     var v = p * 100;
@@ -143,7 +150,7 @@
   }
 
   w.SPIRIT = {
-    esc: esc, statPill: statPill, stars: stars, card: card, fmtPct: fmtPct,
+    esc: esc, statPill: statPill, bonusText: bonusText, stars: stars, card: card, fmtPct: fmtPct,
     ELEMENTS: ELEMENTS, STATS: STATS, STAT_BY_ID: STAT_BY_ID, ICON: ICON,
     SLOT_VALUES: SLOT_VALUES, HP_FLAT_MULT: HP_FLAT_MULT,
     DRAW: DRAW, PREMIUM_6UP: PREMIUM_6UP, SIX_SLOT4_PCT: SIX_SLOT4_PCT,

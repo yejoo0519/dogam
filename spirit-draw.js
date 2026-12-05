@@ -115,6 +115,7 @@
     return '<div class="pl-bc"><img class="pl-bc-bg" src="./assets/spirit-pull/' + (g >= 5 ? 'big_card_high' : 'big_card_normal') + '.png" alt="">' +
       '<div class="pl-bc-stars">' + stars + '</div>' +
       '<img class="pl-bc-sp" src="' + lk.img + '" alt="">' + elemBadge(lk, 'pl-bc-el') +
+      (lk.bonus ? '<div class="pl-bc-bn"><img src="' + S.ICON[lk.bonus.base] + '" alt="">+' + lk.bonus.v + ' ▲</div>' : '') +
       '<div class="pl-bc-nm">' + esc(lk.name) + '</div>' + opts + '</div>';
   }
 

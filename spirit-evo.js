@@ -57,7 +57,8 @@
     // 외형
     var ls = S.looks(own.elem, g);
     $('ev-looks').innerHTML = ls.map(function (l) {
-      return '<div class="sp-look"><img src="' + l.img + '" alt="">' + esc(l.name) + '<b>' + S.fmtPct(1 / ls.length) + '</b></div>';
+      return '<div class="sp-look"><img src="' + l.img + '" alt="">' + esc(l.name) +
+        (l.bonus ? '<span class="sp-dim">부가 ' + esc(S.bonusText(l)) + '</span>' : '') + '<b>' + S.fmtPct(1 / ls.length) + '</b></div>';
     }).join('');
     // 슬롯별
     var ds = slotDists(g, mats);

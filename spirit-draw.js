@@ -74,7 +74,6 @@
     }
     used[btn.cost[0]] = (used[btn.cost[0]] || 0) + btn.cost[1];
     lastBtn = btn;
-    res.sort(function (x, y) { return y.look.grade - x.look.grade; });
     renderLastList(res);
     play(res);
     renderCur(); renderStats();
@@ -87,8 +86,8 @@
     $('pl-result').hidden = true;
     $('pl-detail').hidden = true;
     st.classList.add('drawing');
-    // 최고 등급 연출 색: 6성 노랑 / 5성 하늘 / 4성 이하 하얀 회색
-    var top = res.reduce(function (m, sp) { return Math.max(m, sp.look.grade); }, 0);
+    // 연출 색은 첫 번째로 나온 정령 등급 기준: 6성 노랑 / 5성 하늘 / 4성 이하 하얀 회색
+    var top = res[0].look.grade;
     fx.style.background = top >= 6 ? '#ffe14a' : top === 5 ? '#00ffff' : '#e8ebef';
     setTimeout(function () { fx.classList.add('on'); }, 300);
     setTimeout(function () {

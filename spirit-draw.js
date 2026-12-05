@@ -6,31 +6,9 @@
   var A = './assets/spirit-pull/';
 
   var CUR = {
-    divine:  { icon: 'divine_stone' },
-    nticket: { icon: 'normal_ticket' },
-    dia:     { icon: 'dia' },
-    hticket: { icon: 'high_ticket' },
     gold:    { icon: 'gold_dia' }
   };
   var TYPES = {
-    normal: {
-      deco: { img: 'back_gacha_0', l: 196, t: 203, w: 604, h: 160 },
-      title: { img: 'title_gacha_0_kr', w: 226, h: 88 }, stars: [1, 4], cur: ['divine'],
-      btns: [
-        { n: 1,   cost: ['divine', 500],    img: 'bt_1gacha', l: 208, w: 168, h: 87, st: '28,59,89',  label: '1회 뽑기' },
-        { n: 10,  cost: ['divine', 5000],   img: 'bt_2gacha', l: 399, w: 168, h: 87, st: '97,64,33',  label: '10회 뽑기' },
-        { n: 100, cost: ['divine', 50000],  img: 'bt_3gacha', l: 589, w: 169, h: 88, st: '92,38,38',  label: '100회 뽑기' }
-      ]
-    },
-    high: {
-      deco: { img: 'back_gacha_1', l: 179.3, t: 212.3, w: 621, h: 163 },
-      title: { img: 'title_gacha_1_kr', w: 226, h: 89 }, stars: [3, 4], cur: ['dia'],
-      btns: [
-        { n: 1,   cost: ['dia', 30],     img: 'bt_1gacha', l: 208, w: 168, h: 87, st: '15,56,94', label: '1회 뽑기' },
-        { n: 10,  cost: ['dia', 300],    img: 'bt_2gacha', l: 399, w: 168, h: 87, st: '64,26,0',  label: '10회 뽑기' },
-        { n: 100, cost: ['dia', 3000],   img: 'bt_3gacha', l: 589, w: 169, h: 88, st: '56,5,0',   label: '100회 뽑기' }
-      ]
-    },
     premium: {
       deco: { img: 'back_gacha_2', l: 179.5, t: 181, w: 621, h: 212 },
       title: { img: 'title_gacha_2_kr', w: 273, h: 87 }, stars: [4, 6], cur: ['gold'],
@@ -44,6 +22,7 @@
   var state = { type: 'premium', up6: false };
   var acc = {};   // key → { draws, grades }
   var used = {};  // 재화 → 사용량
+  var tot = { n: 0, g: { 4: 0, 5: 0, 6: 0 } }; // 요약 (확률업 ON/OFF 합산)
   var lastBtn = null, busy = false, lastRes = [];
   // 우리 속성 순서(땅 불 물 바람 어둠 빛) → 인게임 elemen_N 번호(땅1 물2 불3 바람4 빛5 어둠6)
   var ELEM_ICON = { 1: 1, 2: 3, 3: 2, 4: 4, 5: 6, 6: 5 };
@@ -70,6 +49,7 @@
     for (var i = 0; i < btn.n; i++) {
       var sp = drawOne(table);
       a.draws++; a.grades[sp.look.grade]++; rg[sp.look.grade]++;
+      tot.n++; tot.g[sp.look.grade]++;
       res.push(sp);
     }
     used[btn.cost[0]] = (used[btn.cost[0]] || 0) + btn.cost[1];
@@ -194,7 +174,18 @@
     }).join('');
   }
 
+  function renderSum() {
+    var cell = function (g, cls) {
+      return '<div class="dr-tile ' + cls + '"><span>' + S.stars(g) + ' ' + g + '성</span><b>' + tot.g[g].toLocaleString() + '</b></div>';
+    };
+    $('dr-sum').innerHTML =
+      '<div class="dr-sum-row c2"><div class="dr-tile"><span>뽑기 횟수</span><b>' + tot.n.toLocaleString() + '회</b></div>' +
+      '<div class="dr-tile"><span><img src="' + icon('gold') + '" alt=""> 사용 황금 다이아</span><b>' + (used.gold || 0).toLocaleString() + '개</b></div></div>' +
+      '<div class="dr-sum-row c3">' + cell(6, 'g6') + cell(5, 'g5') + cell(4, 'g4') + '</div>';
+  }
+
   function renderStats() {
+    renderSum();
     var keys = Object.keys(acc);
     if (!keys.length) { $('dr-stats').innerHTML = '<p class="u-note">아직 뽑은 기록이 없습니다.</p>'; return; }
     var html = '<div class="u-lbl">총 소모</div><div class="u-row" style="gap:16px">' + Object.keys(used).map(function (c) {
@@ -250,7 +241,7 @@
       if (!e.target.closest('.pl-bc')) $('pl-detail').hidden = true;
     });
     $('dr-reset').addEventListener('click', function () {
-      acc = {}; used = {}; renderCur(); renderStats();
+      acc = {}; used = {}; tot = { n: 0, g: { 4: 0, 5: 0, 6: 0 } }; renderCur(); renderStats();
       $('dr-last').innerHTML = '<p class="u-note">뽑기를 하면 나온 정령과 옵션이 여기에 정리됩니다.</p>';
     });
     fit();

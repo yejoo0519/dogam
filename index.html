@@ -432,7 +432,7 @@
     <button class="tab" onclick="switchTab('guide', this)">공략 &amp; 가이드</button>
     <button class="tab" onclick="switchTab('calculator', this)">계산기</button>
     <button class="tab" onclick="switchTab('convenience', this)">편의성</button>
-    <button class="tab" id="tab-sim" onclick="switchTab('sim', this)" style="display:none">시뮬레이션</button>
+    <button class="tab" id="tab-sim" onclick="switchTab('sim', this)">시뮬레이션</button>
     <button class="tab" id="tab-admin" onclick="switchTab('admin', this)" style="display:none">⚙️ 어드민</button>
   </nav>
 
@@ -692,8 +692,6 @@
       if(user.is_admin){
         const t=document.getElementById('tab-admin');
         if(t) t.style.display='';
-        const ts=document.getElementById('tab-sim');
-        if(ts) ts.style.display='';
         loadAdminMembers();
       }
     }else{

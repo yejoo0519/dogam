@@ -221,11 +221,6 @@
     fitWant(); renderWantSlots(); renderWant();
   }
 
-  (async function () {
-    var ok = false;
-    try { ok = !!(typeof getUser === 'function' && getUser()) && await ChamAccess.isAdmin(); } catch (_) {}
-    if (!ok) { $('sp-noaccess').hidden = false; return; }
-    $('sp-main').hidden = false;
-    init();
-  })();
+  $('sp-main').hidden = false;
+  init();
 })();

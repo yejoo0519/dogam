@@ -27,6 +27,7 @@
 
         <div class="pl-cur" id="pl-cur"></div>
 
+        <div id="pl-ui">
         <button class="pl-help" id="pl-help" type="button"><span class="pl-help-pill">확률 정보</span><img src="./assets/spirit-pull/bt_help.png" alt=""></button>
 
         <img class="pl-hl" id="pl-hl" src="./assets/spirit-pull/tab_selectline.png" alt="">
@@ -37,6 +38,14 @@
         <div id="pl-body"></div>
 
         <label class="pl-up" id="pl-up" hidden><span>6성 확률업</span><i class="pl-check" id="pl-up-box"></i><input type="checkbox" id="pl-up6" hidden></label>
+        </div>
+
+        <div class="pl-result" id="pl-result" hidden>
+          <div id="pl-result-in"></div>
+          <button class="pl-retry" id="pl-retry" type="button"><img src="./assets/spirit-pull/btn_blue.png" alt=""><span>다시 뽑기</span></button>
+          <button class="pl-x" id="pl-x" type="button" aria-label="닫기">✕</button>
+        </div>
+        <div class="pl-fx" id="pl-fx"></div>
 
         <div class="pl-pop" id="pl-rate" hidden>
           <div class="pl-pop-box sm">
@@ -46,13 +55,6 @@
           </div>
         </div>
 
-        <div class="pl-pop" id="pl-res" hidden>
-          <div class="pl-pop-box">
-            <div class="pl-pop-hd" id="pl-res-t"></div>
-            <div class="pl-pop-bd"><div class="sp-cards pl-cards" id="pl-res-cards"></div></div>
-            <button class="pl-ok" data-close="pl-res">확인</button>
-          </div>
-        </div>
       </div>
     </div>
 

@@ -44,6 +44,10 @@
   var state = { type: 'premium', up6: false };
   var acc = {};   // key → { draws, grades }
   var used = {};  // 재화 → 사용량
+  var lastBtn = null, busy = false;
+  // 우리 속성 순서(땅 불 물 바람 어둠 빛) → 인게임 elemen_N 번호(땅1 물2 불3 바람4 빛5 어둠6)
+  var ELEM_ICON = { 1: 1, 2: 3, 3: 2, 4: 4, 5: 6, 6: 5 };
+  var SPI = './assets/spirits/';
 
   function gradeTable() { return state.type === 'premium' && state.up6 ? S.PREMIUM_6UP : S.DRAW[state.type].grades; }
   function accKey() { return state.type === 'premium' && state.up6 ? 'premium6' : state.type; }
@@ -69,13 +73,75 @@
       res.push(sp);
     }
     used[btn.cost[0]] = (used[btn.cost[0]] || 0) + btn.cost[1];
-    res.sort(function (x, y) { return y.look.grade - x.look.grade; });
-    $('pl-res-t').textContent = btn.label.replace(' 뽑기', '') + ' 결과 — ' +
-      [6, 5, 4, 3, 2, 1].filter(function (g) { return rg[g]; }).map(function (g) { return g + '성 ' + rg[g]; }).join(' · ');
-    $('pl-res-cards').innerHTML = res.map(function (sp) { return S.card(sp, true); }).join('');
-    $('pl-res').hidden = false;
-    $('pl-res').querySelector('.pl-pop-bd').scrollTop = 0;
+    lastBtn = btn;
+    play(res);
     renderCur(); renderStats();
+  }
+
+  // ── 결과 연출 (UI 숨김 → 배경 어둡게 → 하늘색 번쩍 → 결과) ──
+  function play(res) {
+    busy = true;
+    var st = $('pl-stage'), fx = $('pl-fx');
+    $('pl-result').hidden = true;
+    st.classList.add('drawing');
+    setTimeout(function () { fx.classList.add('on'); }, 300);
+    setTimeout(function () {
+      renderResult(res);
+      $('pl-result').hidden = false;
+      fx.classList.remove('on');
+      busy = false;
+    }, 300 + 350 + 200);
+  }
+  function closeResult() {
+    $('pl-result').hidden = true;
+    $('pl-stage').classList.remove('drawing');
+  }
+
+  function elemBadge(lk, cls) {
+    return '<img class="' + cls + '" src="./assets/spirit-pull/elem_' + ELEM_ICON[lk.elem.id] + '.png" alt="">';
+  }
+  function optText(g, i, id) { return S.slotValue(g, i, id).replace('+', '+ '); }
+
+  function bigCard(sp) {
+    var lk = sp.look, g = lk.grade;
+    var stars = '';
+    for (var i = 0; i < g; i++) stars += '<img src="./assets/spirit-pull/icon_star.png" alt="">';
+    var opts = '';
+    for (var k = 0; k < 4; k++) {
+      var id = sp.stats[k];
+      opts += '<div class="pl-bc-opt" style="left:' + (k % 2 ? 128 : 17) + 'px;top:' + (k < 2 ? 270 : 298) + 'px">' +
+        (id ? '<img src="' + S.ICON[S.STAT_BY_ID[id].base] + '" alt=""><span>' + esc(optText(g, k, id)) + '</span>' : '') + '</div>';
+    }
+    return '<div class="pl-bc"><img class="pl-bc-bg" src="./assets/spirit-pull/' + (g >= 5 ? 'big_card_high' : 'big_card_normal') + '.png" alt="">' +
+      '<div class="pl-bc-stars">' + stars + '</div>' +
+      '<img class="pl-bc-sp" src="' + lk.img + '" alt="">' + elemBadge(lk, 'pl-bc-el') +
+      '<div class="pl-bc-nm">' + esc(lk.name) + '</div>' + opts + '</div>';
+  }
+
+  function hexTile(sp, x, y) {
+    var lk = sp.look;
+    var opts = sp.stats.map(function (id) {
+      var s = S.STAT_BY_ID[id];
+      return '<span><img src="' + S.ICON[s.base] + '" alt=""><img src="' + SPI + (s.kind === '%' ? 'icon_percent' : 'icon_plus') + '.png" alt=""></span>';
+    }).join('');
+    return '<div class="pl-hx" style="left:' + x + 'px;top:' + y + 'px"><img class="pl-hx-bg" src="./assets/spirit-pull/big_element_select.png" alt="">' +
+      '<img class="pl-hx-sp" src="' + lk.img + '" alt="">' + elemBadge(lk, 'pl-hx-el') + '<div class="pl-hx-op">' + opts + '</div></div>';
+  }
+
+  function renderResult(res) {
+    var html;
+    if (res.length === 1) {
+      html = bigCard(res[0]);
+    } else if (res.length <= 11) {
+      // 인게임 10+1 배치: 위 5개, 아래 나머지
+      var top = res.slice(0, 5), bot = res.slice(5), W = 125;
+      html = top.map(function (sp, i) { return hexTile(sp, 400 - (top.length - 1) * W / 2 + i * W - 56, 116); }).join('') +
+        bot.map(function (sp, i) { return hexTile(sp, 400 - (bot.length - 1) * W / 2 + i * W - 56, 232); }).join('');
+    } else {
+      html = '<div class="pl-grid">' + res.map(function (sp) { return hexTile(sp, 0, 0); }).join('') + '</div>';
+    }
+    $('pl-result-in').innerHTML = html;
+    $('pl-result').classList.toggle('many', res.length > 11);
   }
 
   // ── 화면 ──────────────────────────────────────────────
@@ -146,7 +212,7 @@
     });
     $('pl-body').addEventListener('click', function (e) {
       var b = e.target.closest('.pl-btn');
-      if (b) run(TYPES[state.type].btns[+b.dataset.i]);
+      if (b && !busy) run(TYPES[state.type].btns[+b.dataset.i]);
     });
     $('pl-up').addEventListener('click', function (e) {
       e.preventDefault();
@@ -158,6 +224,8 @@
       var c = e.target.closest('[data-close]');
       if (c) $(c.dataset.close).hidden = true;
     });
+    $('pl-retry').addEventListener('click', function () { if (lastBtn && !busy) run(lastBtn); });
+    $('pl-x').addEventListener('click', closeResult);
     $('dr-reset').addEventListener('click', function () { acc = {}; used = {}; renderCur(); renderStats(); });
     fit();
     if (window.ResizeObserver) new ResizeObserver(fit).observe($('pl-wrap'));

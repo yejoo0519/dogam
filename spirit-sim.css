@@ -44,3 +44,66 @@
 .sp-cost-row>span{font-size:13px;font-weight:600}
 .u-tbl th:last-child,.u-tbl td:last-child{padding-right:8px}
 .sp-combo{display:flex;flex-wrap:wrap;gap:4px}
+
+/* ── 인게임 정령 뽑기 화면 (800×480 무대, 폭에 맞춰 축소) ── */
+@font-face{font-family:GodoB;src:url(https://yejoo0519.github.io/img/ui/fonts/GodoB.ttf);font-display:swap}
+.pl-wrap{position:relative;width:100%;aspect-ratio:800/480;overflow:hidden;border-radius:10px;background:#000}
+.pl-stage{position:absolute;left:0;top:0;width:800px;height:480px;transform-origin:0 0;
+  font-family:GodoB,var(--u-sans,sans-serif);color:#fff;user-select:none}
+.pl-stage button{position:absolute;padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit}
+.pl-stage img{display:block}
+.pl-bg{position:absolute;inset:0;width:800px;height:480px;object-fit:cover}
+.pl-abs{position:absolute;pointer-events:none}
+.pl-out{text-shadow:-1.5px -1.5px 0 var(--st,#000),1.5px -1.5px 0 var(--st,#000),-1.5px 1.5px 0 var(--st,#000),1.5px 1.5px 0 var(--st,#000),0 2px 0 var(--st,#000)}
+
+.pl-cur{position:absolute;left:4px;top:4px;display:flex;flex-direction:column;gap:6px}
+.pl-cur-bar{position:relative;width:196px;height:38px;border:3px solid #d9cdb2;border-radius:10px;
+  background:#211a14;box-shadow:inset 0 2px 0 rgba(0,0,0,.6),0 2px 0 #6b5a43}
+.pl-cur-bar img{position:absolute;left:4px;top:50%;height:34px;transform:translateY(-50%)}
+.pl-cur-bar b{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:18px;font-weight:400}
+
+.pl-hl{position:absolute;left:7px;width:182px;height:89px;pointer-events:none;transition:top .15s}
+.pl-tab{left:16px;width:164px;height:71px}
+.pl-tab img{width:100%;height:100%}
+.pl-tab span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;
+  --st:#2b2b3a}
+.pl-tab span{text-shadow:-1.5px -1.5px 0 #2b2b3a,1.5px -1.5px 0 #2b2b3a,-1.5px 1.5px 0 #2b2b3a,1.5px 1.5px 0 #2b2b3a,0 2px 0 #2b2b3a}
+
+.pl-star{position:absolute;width:42px;height:42px;pointer-events:none}
+.pl-star img{width:100%;height:100%}
+.pl-star b{position:absolute;inset:4px 0 0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:400;color:#3a2600}
+.pl-tilde{position:absolute;font-size:24px;color:#3a2600;pointer-events:none}
+
+.pl-btn img{width:100%;height:100%}
+.pl-btn:active{transform:scale(.97)}
+.pl-price{position:absolute;left:30px;right:30px;top:4px;height:30px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:17px}
+.pl-price img{height:24px;width:auto}
+.pl-lbl{position:absolute;left:0;right:0;bottom:2px;height:52px;display:flex;align-items:center;justify-content:center;font-size:20px;
+  text-shadow:-1.8px -1.8px 0 var(--st),1.8px -1.8px 0 var(--st),-1.8px 1.8px 0 var(--st),1.8px 1.8px 0 var(--st),0 2px 0 var(--st)}
+
+.pl-help{left:615px;top:4px;width:130px;height:51px}
+.pl-help img{position:absolute;left:0;top:0;width:50px;height:50px}
+.pl-help-pill{position:absolute;left:20px;top:10px;width:106px;height:30px;padding-left:20px;border-radius:15px;background:#111;
+  display:flex;align-items:center;justify-content:center;font-size:16px}
+
+.pl-up{position:absolute;left:676px;top:163px;width:118px;height:30px;border-radius:8px;background:rgba(17,17,17,.85);
+  display:flex;align-items:center;gap:6px;padding:0 6px 0 8px;font-size:15px;cursor:pointer}
+.pl-up[hidden]{display:none}
+.pl-check{position:relative;width:22px;height:22px;margin-left:auto;border:2px solid #555;border-radius:3px;background:#1a1a1a}
+.pl-check.on::after{content:'';position:absolute;left:5px;top:0;width:7px;height:13px;border:solid #4ade3a;border-width:0 4px 4px 0;transform:rotate(45deg)}
+
+.pl-pop{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:5}
+.pl-pop[hidden]{display:none}
+.pl-pop-box{width:720px;height:440px;border:3px solid #d9cdb2;border-radius:14px;background:#1d2432;display:flex;flex-direction:column;
+  font-family:var(--u-sans,sans-serif)}
+.pl-pop-box.sm{width:320px;height:auto}
+.pl-pop-hd{padding:10px 16px;font-family:GodoB,sans-serif;font-size:18px;border-bottom:1px solid #3a4558}
+.pl-pop-bd{flex:1;overflow:auto;padding:12px}
+.pl-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pl-ok{position:relative!important;align-self:center;margin:8px 0 12px;width:140px;height:40px;border-radius:8px!important;
+  background:#2f6fd6!important;font-family:GodoB,sans-serif!important;font-size:17px!important}
+.pl-rate{width:100%;border-collapse:collapse;font-size:15px}
+.pl-rate td{padding:8px 4px;border-bottom:1px solid #3a4558}
+.pl-rate td:last-child{text-align:right;font-family:var(--u-mono)}
+.pl-used{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:700}
+.pl-used img{height:22px}

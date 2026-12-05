@@ -1,142 +1,168 @@
-/* spirit-draw.js — 정령 뽑기 시뮬 */
+/* spirit-draw.js — 정령 뽑기 시뮬 (인게임 정령 뽑기 화면 배치: RenewalSpiritMain/SpiritPullLayer, 800×480) */
 (function () {
   'use strict';
   var S = window.SPIRIT, esc = S.esc;
   var $ = function (id) { return document.getElementById(id); };
-  var COST_KEY = 'spirit-draw-cost';
-  var SHOW_MAX = 120;
+  var A = './assets/spirit-pull/';
 
-  var state = { type: 'normal', up6: false, n: 10 };
-  var acc = {};          // key → { label, draws, grades:{1..6} }
-  var cost = loadCost();
+  var CUR = {
+    divine:  { icon: 'divine_stone' },
+    nticket: { icon: 'normal_ticket' },
+    dia:     { icon: 'dia' },
+    hticket: { icon: 'high_ticket' },
+    gold:    { icon: 'gold_dia' }
+  };
+  var TYPES = {
+    normal: {
+      deco: { img: 'back_gacha_0', l: 196, t: 203, w: 604, h: 160 },
+      title: { img: 'title_gacha_0_kr', w: 226, h: 88 }, stars: [1, 4], cur: ['divine', 'nticket'],
+      btns: [
+        { n: 1,   cost: ['nticket', 1],     img: 'bt_1gacha', l: 208, w: 168, h: 87, st: '28,59,89',  label: '1회 뽑기' },
+        { n: 10,  cost: ['divine', 5000],   img: 'bt_2gacha', l: 399, w: 168, h: 87, st: '97,64,33',  label: '10회 뽑기' },
+        { n: 100, cost: ['divine', 50000],  img: 'bt_3gacha', l: 589, w: 169, h: 88, st: '92,38,38',  label: '100회 뽑기' }
+      ]
+    },
+    high: {
+      deco: { img: 'back_gacha_1', l: 179.3, t: 212.3, w: 621, h: 163 },
+      title: { img: 'title_gacha_1_kr', w: 226, h: 89 }, stars: [3, 4], cur: ['dia', 'hticket'],
+      btns: [
+        { n: 1,   cost: ['hticket', 1],  img: 'bt_1gacha', l: 208, w: 168, h: 87, st: '15,56,94', label: '1회 뽑기' },
+        { n: 10,  cost: ['dia', 300],    img: 'bt_2gacha', l: 399, w: 168, h: 87, st: '64,26,0',  label: '10회 뽑기' },
+        { n: 100, cost: ['dia', 3000],   img: 'bt_3gacha', l: 589, w: 169, h: 88, st: '56,5,0',   label: '100회 뽑기' }
+      ]
+    },
+    premium: {
+      deco: { img: 'back_gacha_2', l: 179.5, t: 181, w: 621, h: 212 },
+      title: { img: 'title_gacha_2_kr', w: 273, h: 87 }, stars: [4, 6], cur: ['gold'],
+      btns: [
+        { n: 1,  cost: ['gold', 100],  img: 'bt_2gacha', l: 280, w: 168, h: 87, st: '64,26,0', label: '1회 뽑기' },
+        { n: 11, cost: ['gold', 1000], img: 'bt_3gacha', l: 514, w: 169, h: 88, st: '56,5,0',  label: '10+1회 뽑기' }
+      ]
+    }
+  };
 
-  function loadCost() {
-    var d = { normal: { name: '', v: '' }, high: { name: '', v: '' }, premium: { name: '', v: '' } };
-    try { var o = JSON.parse(localStorage.getItem(COST_KEY) || '{}'); Object.keys(d).forEach(function (k) { if (o[k]) d[k] = o[k]; }); } catch (_) {}
-    return d;
-  }
-  function saveCost() { try { localStorage.setItem(COST_KEY, JSON.stringify(cost)); } catch (_) {} }
+  var state = { type: 'premium', up6: false };
+  var acc = {};   // key → { draws, grades }
+  var used = {};  // 재화 → 사용량
 
-  function gradeTable(type, up6) {
-    return type === 'premium' && up6 ? S.PREMIUM_6UP : S.DRAW[type].grades;
-  }
+  function gradeTable() { return state.type === 'premium' && state.up6 ? S.PREMIUM_6UP : S.DRAW[state.type].grades; }
   function accKey() { return state.type === 'premium' && state.up6 ? 'premium6' : state.type; }
   function accLabel(k) { return k === 'premium6' ? '최고급 (6성 확률업)' : S.DRAW[k].label; }
+  function icon(c) { return A + CUR[c].icon + '.png'; }
 
   function drawOne(table) {
     var g = table[S.pick(table.map(function (x) { return x[1]; }), Math.random())][0];
-    var elemIdx = Math.floor(Math.random() * 6);
-    var ls = S.looks(elemIdx, g);
+    var ls = S.looks(Math.floor(Math.random() * 6), g);
     var look = ls[Math.floor(Math.random() * ls.length)];
     var stats = [];
-    for (var i = 0; i < S.slotCount(g); i++) {
-      stats.push(S.STATS[S.pick(S.drawStatWeights(g, i), Math.random())].id);
-    }
+    for (var i = 0; i < S.slotCount(g); i++) stats.push(S.STATS[S.pick(S.drawStatWeights(g, i), Math.random())].id);
     return { look: look, stats: stats };
   }
 
-  function run() {
-    var n = state.n;
-    if (!(n >= 1)) return;
-    var table = gradeTable(state.type, state.up6);
-    var k = accKey();
+  function run(btn) {
+    var table = gradeTable(), k = accKey();
     var a = acc[k] || (acc[k] = { draws: 0, grades: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 } });
-    var res = [], runGrades = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
-    for (var i = 0; i < n; i++) {
-      var sp = drawOne(table), g = sp.look.grade;
-      a.draws++; a.grades[g]++; runGrades[g]++;
+    var res = [], rg = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    for (var i = 0; i < btn.n; i++) {
+      var sp = drawOne(table);
+      a.draws++; a.grades[sp.look.grade]++; rg[sp.look.grade]++;
       res.push(sp);
     }
-    renderLast(res, runGrades);
-    renderStats();
+    used[btn.cost[0]] = (used[btn.cost[0]] || 0) + btn.cost[1];
+    res.sort(function (x, y) { return y.look.grade - x.look.grade; });
+    $('pl-res-t').textContent = btn.label.replace(' 뽑기', '') + ' 결과 — ' +
+      [6, 5, 4, 3, 2, 1].filter(function (g) { return rg[g]; }).map(function (g) { return g + '성 ' + rg[g]; }).join(' · ');
+    $('pl-res-cards').innerHTML = res.map(function (sp) { return S.card(sp, true); }).join('');
+    $('pl-res').hidden = false;
+    $('pl-res').querySelector('.pl-pop-bd').scrollTop = 0;
+    renderCur(); renderStats();
+  }
+
+  // ── 화면 ──────────────────────────────────────────────
+  function renderBody() {
+    var T = TYPES[state.type], d = T.deco, ti = T.title;
+    var html = '<img class="pl-abs" src="' + A + d.img + '.png" style="left:' + d.l + 'px;top:' + d.t + 'px;width:' + d.w + 'px;height:' + d.h + 'px" alt="">' +
+      '<img class="pl-abs" src="' + A + ti.img + '.png" style="left:' + (485 - ti.w / 2) + 'px;top:132px;width:' + ti.w + 'px;height:' + ti.h + 'px" alt="">' +
+      '<div class="pl-star" style="left:426px;top:226px"><img src="' + A + 'icon_star.png" alt=""><b>' + T.stars[0] + '</b></div>' +
+      '<div class="pl-tilde" style="left:470px;top:232px">~</div>' +
+      '<div class="pl-star" style="left:495px;top:226px"><img src="' + A + 'icon_star.png" alt=""><b>' + T.stars[1] + '</b></div>';
+    T.btns.forEach(function (b, i) {
+      html += '<button class="pl-btn" data-i="' + i + '" style="left:' + b.l + 'px;top:' + (480 - 23 - b.h) + 'px;width:' + b.w + 'px;height:' + b.h + 'px">' +
+        '<img src="' + A + b.img + '.png" alt="">' +
+        '<span class="pl-price"><img src="' + icon(b.cost[0]) + '" alt="">x' + b.cost[1] + '</span>' +
+        '<span class="pl-lbl" style="--st:rgb(' + b.st + ')">' + esc(b.label) + '</span></button>';
+    });
+    $('pl-body').innerHTML = html;
+    document.querySelectorAll('.pl-tab').forEach(function (t) {
+      var on = t.dataset.type === state.type;
+      t.classList.toggle('on', on);
+      if (on) $('pl-hl').style.top = (parseFloat(t.style.top) + 35.5 - 44.5) + 'px';
+    });
+    $('pl-up').hidden = state.type !== 'premium';
+    renderCur();
+  }
+
+  function renderCur() {
+    $('pl-cur').innerHTML = TYPES[state.type].cur.map(function (c) {
+      return '<div class="pl-cur-bar"><img src="' + icon(c) + '" alt=""><b>' + (used[c] || 0).toLocaleString() + '</b></div>';
+    }).join('');
   }
 
   function renderRate() {
-    var t = gradeTable(state.type, state.up6);
-    $('dr-rate').innerHTML = '<thead><tr><th class="l">등급</th>' + t.map(function (x) { return '<th>' + x[0] + '성</th>'; }).join('') +
-      '</tr></thead><tbody><tr><td class="l">공지 확률</td>' + t.map(function (x) { return '<td class="sp-pct">' + S.fmtPct(x[1]) + '</td>'; }).join('') + '</tr></tbody>';
-    $('dr-up-wrap').hidden = state.type !== 'premium';
-  }
-
-  function renderLast(res, rg) {
-    res.sort(function (a, b) { return b.look.grade - a.look.grade; });
-    var sum = [6, 5, 4, 3, 2, 1].filter(function (g) { return rg[g]; }).map(function (g) { return g + '성 ' + rg[g].toLocaleString(); }).join(' · ');
-    var shown = res.slice(0, SHOW_MAX);
-    $('dr-last').innerHTML = '<p class="u-note" style="margin-bottom:10px">' + res.length.toLocaleString() + '회 — ' + sum + '</p>' +
-      '<div class="sp-cards">' + shown.map(function (sp) { return S.card(sp, true); }).join('') + '</div>' +
-      (res.length > SHOW_MAX ? '<div class="sp-more">높은 등급순 ' + SHOW_MAX + '마리만 표시 (외 ' + (res.length - SHOW_MAX).toLocaleString() + '마리)</div>' : '');
+    var t = gradeTable();
+    $('pl-rate-t').textContent = accLabel(accKey()) + ' 확률';
+    $('pl-rate-tbl').innerHTML = t.map(function (x) {
+      return '<tr><td>' + S.stars(x[0]) + '</td><td>' + S.fmtPct(x[1]) + '</td></tr>';
+    }).join('');
   }
 
   function renderStats() {
     var keys = Object.keys(acc);
     if (!keys.length) { $('dr-stats').innerHTML = '<p class="u-note">아직 뽑은 기록이 없습니다.</p>'; return; }
-    var html = '';
-    var totals = {}; // 재화 이름 → 합계
+    var html = '<div class="u-lbl">총 소모</div><div class="u-row" style="gap:16px">' + Object.keys(used).map(function (c) {
+      return '<span class="pl-used"><img src="' + icon(c) + '" alt=""><span class="sp-pct">' + used[c].toLocaleString() + '</span></span>';
+    }).join('') + '</div>';
     keys.forEach(function (k) {
       var a = acc[k], t = k === 'premium6' ? S.PREMIUM_6UP : S.DRAW[k].grades;
-      html += '<div class="u-lbl" style="margin-top:14px">' + esc(accLabel(k)) + ' · ' + a.draws.toLocaleString() + '회</div>' +
+      html += '<div class="u-lbl" style="margin-top:14px">' + esc(accLabel(k)) + ' · ' + a.draws.toLocaleString() + '마리</div>' +
         '<div class="u-tbl-wrap"><table class="u-tbl"><thead><tr><th class="l">등급</th><th>개수</th><th>실제 비율</th><th>공지 확률</th></tr></thead><tbody>' +
         t.map(function (x) {
           var c = a.grades[x[0]];
           return '<tr><td class="l">' + S.stars(x[0]) + '</td><td class="sp-pct">' + c.toLocaleString() + '</td><td class="sp-pct">' +
             S.fmtPct(c / a.draws) + '</td><td class="sp-pct sp-dim">' + S.fmtPct(x[1]) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
-      var ck = k === 'premium6' ? 'premium' : k, cv = parseFloat(cost[ck].v);
-      if (cv > 0) {
-        var nm = cost[ck].name || '재화';
-        totals[nm] = (totals[nm] || 0) + cv * a.draws;
-      }
     });
-    var tn = Object.keys(totals);
-    if (tn.length) {
-      html = '<div class="u-lbl">총 소모</div><div class="u-row" style="gap:14px">' + tn.map(function (nm) {
-        return '<span style="font-size:15px;font-weight:700">' + esc(nm) + ' <span class="sp-pct" style="color:var(--gold)">' + totals[nm].toLocaleString() + '</span></span>';
-      }).join('') + '</div>' + html;
-    }
     $('dr-stats').innerHTML = html;
   }
 
-  function renderCost() {
-    $('dr-cost').innerHTML = ['normal', 'high', 'premium'].map(function (k) {
-      return '<div class="sp-cost-row"><span>' + S.DRAW[k].label + '</span>' +
-        '<input type="text" data-k="' + k + '" data-f="name" placeholder="재화 이름 (예: 다이아)" value="' + esc(cost[k].name) + '">' +
-        '<input type="number" class="u-num" data-k="' + k + '" data-f="v" min="0" placeholder="1회 비용" value="' + esc(cost[k].v) + '" inputmode="numeric"></div>';
-    }).join('');
-    $('dr-cost').addEventListener('input', function (e) {
-      var el = e.target, k = el.dataset.k;
-      if (!k) return;
-      cost[k][el.dataset.f] = el.value;
-      saveCost(); renderStats();
-    });
-  }
-
-  function seg(id, fn) {
-    $(id).addEventListener('click', function (e) {
-      var b = e.target.closest('.u-chip');
-      if (!b) return;
-      $(id).querySelectorAll('.u-chip').forEach(function (x) { x.classList.toggle('on', x === b); });
-      fn(b.dataset.v);
-    });
+  function fit() {
+    var w = $('pl-wrap').clientWidth;
+    $('pl-stage').style.transform = 'scale(' + (w / 800) + ')';
   }
 
   function init() {
-    seg('dr-type', function (v) { state.type = v; renderRate(); });
-    seg('dr-n', function (v) { state.n = +v; $('dr-n-custom').value = ''; });
-    $('dr-n-custom').addEventListener('input', function () {
-      var v = Math.floor(+this.value);
-      if (v >= 1) {
-        state.n = Math.min(v, 1000000);
-        $('dr-n').querySelectorAll('.u-chip').forEach(function (x) { x.classList.remove('on'); });
-      }
+    document.querySelectorAll('.pl-tab').forEach(function (t) {
+      t.addEventListener('click', function () { state.type = t.dataset.type; renderBody(); });
     });
-    $('dr-up6').addEventListener('change', function () { state.up6 = this.checked; renderRate(); });
-    $('dr-run').addEventListener('click', run);
-    $('dr-reset').addEventListener('click', function () {
-      acc = {};
-      renderStats();
-      $('dr-last').innerHTML = '<p class="u-note">뽑기를 누르면 결과가 나옵니다.</p>';
+    $('pl-body').addEventListener('click', function (e) {
+      var b = e.target.closest('.pl-btn');
+      if (b) run(TYPES[state.type].btns[+b.dataset.i]);
     });
-    renderRate(); renderCost(); renderStats();
+    $('pl-up').addEventListener('click', function (e) {
+      e.preventDefault();
+      state.up6 = !state.up6;
+      $('pl-up-box').classList.toggle('on', state.up6);
+    });
+    $('pl-help').addEventListener('click', function () { renderRate(); $('pl-rate').hidden = false; });
+    $('pl-stage').addEventListener('click', function (e) {
+      var c = e.target.closest('[data-close]');
+      if (c) $(c.dataset.close).hidden = true;
+    });
+    $('dr-reset').addEventListener('click', function () { acc = {}; used = {}; renderCur(); renderStats(); });
+    fit();
+    if (window.ResizeObserver) new ResizeObserver(fit).observe($('pl-wrap'));
+    else window.addEventListener('resize', fit);
+    renderBody(); renderStats();
   }
 
   (async function () {

@@ -125,7 +125,7 @@
   }
   function statPill(id, extra) {
     var s = STAT_BY_ID[id];
-    return '<span class="sp-statpill ' + (s.kind === '%' ? 'pct' : 'flat') + '"><img src="' + ICON[s.base] + '" alt="">' +
+    return '<span class="sp-statpill ' + s.base + '"><img src="' + ICON[s.base] + '" alt="">' +
       esc(s.label) + (extra ? ' ' + esc(extra) : '') + '</span>';
   }
   function stars(n) { return '<span class="sp-stars">' + '★'.repeat(n) + '</span>'; }

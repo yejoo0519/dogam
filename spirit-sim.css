@@ -155,3 +155,8 @@
 .sp-bonus img{width:14px;height:14px;object-fit:contain}
 .pl-bc-bn{left:84px;top:205px;width:86px;height:22px;border-radius:5px;background:rgba(40,48,66,.85);display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px}
 .pl-bc-bn img{width:16px;height:16px;object-fit:contain}
+
+.pl-hx[data-idx]{cursor:pointer}
+.pl-hx[data-idx]:hover .pl-hx-bg{filter:brightness(1.25)}
+.pl-detail{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.6)}
+.pl-detail[hidden]{display:none}

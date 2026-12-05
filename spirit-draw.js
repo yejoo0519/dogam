@@ -44,7 +44,7 @@
   var state = { type: 'premium', up6: false };
   var acc = {};   // key → { draws, grades }
   var used = {};  // 재화 → 사용량
-  var lastBtn = null, busy = false;
+  var lastBtn = null, busy = false, lastRes = [];
   // 우리 속성 순서(땅 불 물 바람 어둠 빛) → 인게임 elemen_N 번호(땅1 물2 불3 바람4 빛5 어둠6)
   var ELEM_ICON = { 1: 1, 2: 3, 3: 2, 4: 4, 5: 6, 6: 5 };
   var SPI = './assets/spirits/';
@@ -74,6 +74,7 @@
     }
     used[btn.cost[0]] = (used[btn.cost[0]] || 0) + btn.cost[1];
     lastBtn = btn;
+    res.sort(function (x, y) { return y.look.grade - x.look.grade; });
     renderLastList(res);
     play(res);
     renderCur(); renderStats();
@@ -84,6 +85,7 @@
     busy = true;
     var st = $('pl-stage'), fx = $('pl-fx');
     $('pl-result').hidden = true;
+    $('pl-detail').hidden = true;
     st.classList.add('drawing');
     // 최고 등급 연출 색: 6성 노랑 / 5성 하늘 / 4성 이하 하얀 회색
     var top = res.reduce(function (m, sp) { return Math.max(m, sp.look.grade); }, 0);
@@ -123,25 +125,26 @@
       '<div class="pl-bc-nm">' + esc(lk.name) + '</div>' + opts + '</div>';
   }
 
-  function hexTile(sp, x, y) {
+  function hexTile(sp, x, y, idx) {
     var lk = sp.look;
     var opts = sp.stats.map(function (id) {
       var s = S.STAT_BY_ID[id];
       return '<span><img src="' + S.ICON[s.base] + '" alt=""><img src="' + SPI + (s.kind === '%' ? 'icon_percent' : 'icon_plus') + '.png" alt=""></span>';
     }).join('');
-    return '<div class="pl-hx" style="left:' + x + 'px;top:' + y + 'px"><img class="pl-hx-bg" src="./assets/spirit-pull/big_element_select.png" alt="">' +
+    return '<div class="pl-hx" data-idx="' + idx + '" style="left:' + x + 'px;top:' + y + 'px"><img class="pl-hx-bg" src="./assets/spirit-pull/big_element_select.png" alt="">' +
       '<img class="pl-hx-sp" src="' + lk.img + '" alt="">' + elemBadge(lk, 'pl-hx-el') + '<div class="pl-hx-op">' + opts + '</div></div>';
   }
 
   function renderResult(res) {
+    lastRes = res;
     var html;
     if (res.length === 1) {
       html = bigCard(res[0]);
     } else if (res.length <= 11) {
       // 인게임 10+1 배치: 위 5개, 아래 나머지
       var top = res.slice(0, 5), bot = res.slice(5), W = 125;
-      html = top.map(function (sp, i) { return hexTile(sp, 400 - (top.length - 1) * W / 2 + i * W - 56, 116); }).join('') +
-        bot.map(function (sp, i) { return hexTile(sp, 400 - (bot.length - 1) * W / 2 + i * W - 56, 232); }).join('');
+      html = top.map(function (sp, i) { return hexTile(sp, 400 - (top.length - 1) * W / 2 + i * W - 56, 116, i); }).join('') +
+        bot.map(function (sp, i) { return hexTile(sp, 400 - (bot.length - 1) * W / 2 + i * W - 56, 232, 5 + i); }).join('');
     } else {
       html = '<div class="pl-list"><div class="sp-cards">' + res.map(function (sp) { return S.card(sp, true); }).join('') + '</div></div>';
     }
@@ -236,6 +239,14 @@
     });
     $('pl-retry').addEventListener('click', function () { if (lastBtn && !busy) run(lastBtn); });
     $('pl-x').addEventListener('click', closeResult);
+    // 10회·10+1회 결과에서 정령을 누르면 상세 카드
+    $('pl-result-in').addEventListener('click', function (e) {
+      var t = e.target.closest('.pl-hx[data-idx]');
+      if (!t) return;
+      $('pl-detail-in').innerHTML = bigCard(lastRes[+t.dataset.idx]);
+      $('pl-detail').hidden = false;
+    });
+    $('pl-detail-close').addEventListener('click', function () { $('pl-detail').hidden = true; });
     $('dr-reset').addEventListener('click', function () {
       acc = {}; used = {}; renderCur(); renderStats();
       $('dr-last').innerHTML = '<p class="u-note">뽑기를 하면 나온 정령과 옵션이 여기에 정리됩니다.</p>';

@@ -4,13 +4,14 @@
   'use strict';
 
   // 속성 순서 = 공지 순서 = assets/spirits/{1..6}
+  // icon: 인게임 속성 아이콘 (elemen_N 번호: 땅1 물2 불3 바람4 빛5 어둠6)
   var ELEMENTS = [
-    { id: 1, key: 'earth', name: '땅',   color: '#c9954a' },
-    { id: 2, key: 'fire',  name: '불',   color: '#f07a4a' },
-    { id: 3, key: 'water', name: '물',   color: '#4ab4f0' },
-    { id: 4, key: 'wind',  name: '바람', color: '#4ad08a' },
-    { id: 5, key: 'dark',  name: '어둠', color: '#a070f0' },
-    { id: 6, key: 'light', name: '빛',   color: '#f0d04a' }
+    { id: 1, key: 'earth', name: '땅',   color: '#c9954a', icon: './assets/spirit-pull/elem_1.png' },
+    { id: 2, key: 'fire',  name: '불',   color: '#f07a4a', icon: './assets/spirit-pull/elem_3.png' },
+    { id: 3, key: 'water', name: '물',   color: '#4ab4f0', icon: './assets/spirit-pull/elem_2.png' },
+    { id: 4, key: 'wind',  name: '바람', color: '#4ad08a', icon: './assets/spirit-pull/elem_4.png' },
+    { id: 5, key: 'dark',  name: '어둠', color: '#a070f0', icon: './assets/spirit-pull/elem_6.png' },
+    { id: 6, key: 'light', name: '빛',   color: '#f0d04a', icon: './assets/spirit-pull/elem_5.png' }
   ];
 
   // [속성 index][등급] → 외형 목록 { file, name }

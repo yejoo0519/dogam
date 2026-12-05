@@ -182,3 +182,6 @@
 .sp-nav{margin-bottom:16px}
 .sp-nav{max-width:360px}
 .sp-nav .u-chip{text-decoration:none;display:flex;font-size:14px;padding:10px 14px}
+
+.sp-elchip{display:inline-flex;align-items:center;gap:6px;padding-left:9px}
+.sp-elchip img{width:20px;height:22px;object-fit:contain}

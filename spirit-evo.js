@@ -154,7 +154,7 @@
 
   function init() {
     $('ev-elem').innerHTML = S.ELEMENTS.map(function (e, i) {
-      return '<button class="u-chip' + (i === 0 ? ' on' : '') + '" data-v="' + i + '" style="color:' + e.color + '">' + e.name + '</button>';
+      return '<button class="u-chip sp-elchip' + (i === 0 ? ' on' : '') + '" data-v="' + i + '" style="color:' + e.color + '"><img src="' + e.icon + '" alt="">' + e.name + '</button>';
     }).join('');
     gradeSeg('ev-grade', own.grade); gradeSeg('wt-grade', want.grade);
 

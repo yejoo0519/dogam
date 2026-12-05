@@ -1,0 +1,56 @@
+/* sim-luck.css — Luckbox 이식 초안: 원본 클래스명을 디비룡 다크 테마로 */
+.lb-nav{max-width:520px}
+.lb-draft{margin:0 0 14px;padding:10px 14px;border:1px dashed var(--accent-border);border-radius:8px;font-size:12.5px;color:var(--dim);line-height:1.6}
+.lb-tabs{margin-bottom:16px}
+.lb{max-width:640px}
+.lb .tab-content{display:none}
+.lb .tab-content.active{display:block}
+.lb .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.lb .stat-card{background:var(--sf);border:1px solid var(--bd2);border-radius:10px;padding:12px 14px}
+.lb .stat-label{font-size:12px;color:var(--dim);margin-bottom:4px;font-weight:600}
+.lb .stat-value{font-size:20px;font-weight:700;color:var(--text);font-family:var(--u-mono)}
+.lb .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.lb .box-btn{width:100%;padding:14px;font-size:16px;font-weight:700;color:#fff;border:none;border-radius:10px;cursor:pointer;transition:filter .15s,transform .1s}
+.lb .box-btn.one{background:#3b4252}
+.lb .box-btn.ten{background:#3a3a8a}
+.lb .box-btn:hover{filter:brightness(1.15)}
+.lb .box-btn:active{transform:scale(.97)}
+.lb .box-btn:disabled{cursor:not-allowed}
+.lb .special-counter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.lb .counter-badge{background:var(--sf);border:1px solid var(--bd2);border-radius:8px;padding:5px 10px;font-size:11px;color:var(--dim);display:flex;align-items:center;gap:5px}
+.lb .counter-badge .badge-name{color:var(--text2);font-weight:600}
+.lb .counter-badge .badge-count{color:#fbbf24;font-weight:700;font-size:13px}
+.lb .special-notice{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.4);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:none}
+.lb .special-notice .special-title{font-size:13px;font-weight:700;color:#fbbf24;margin-bottom:4px}
+.lb .special-notice .special-body{font-size:13px;color:var(--text2)}
+.lb .pickup-notice{background:rgba(192,132,252,.08);border:1px solid rgba(192,132,252,.4);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:none}
+.lb .pickup-notice .pickup-title{font-size:13px;font-weight:700;color:#c084fc;margin-bottom:4px}
+.lb .pickup-notice .pickup-body{font-size:13px;color:var(--text2)}
+.lb .result-area{min-height:80px;max-height:300px;overflow-y:auto;background:var(--sf);border:1px solid var(--bd2);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.lb .result-item-name{font-size:17px;font-weight:700;color:var(--text)}
+.lb .result-prob{font-size:12px;color:var(--dimmer);margin-top:2px}
+.lb .result-item-qty{font-size:13px;color:var(--dim);margin-top:3px}
+.lb .result-empty{font-size:14px;color:var(--dimmer)}
+.lb .history-title{font-size:13px;color:var(--dim);margin-bottom:8px;font-weight:600}
+.lb .history-list{display:flex;flex-direction:column;max-height:220px;overflow-y:auto;background:var(--sf);border:1px solid var(--bd2);border-radius:10px}
+.lb .history-item{font-size:13px;color:var(--text2);padding:8px 12px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between}
+.lb .history-item:last-child{border-bottom:none}
+.lb .history-item .num{color:var(--dimmer);margin-right:6px}
+.lb .reset-btn{margin-top:12px;font-size:13px;color:var(--dim);background:none;border:1px solid var(--bd2);border-radius:8px;padding:6px 14px;cursor:pointer}
+.lb .reset-btn:hover{color:var(--text)}
+.lb .toggle-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.lb .toggle-label{font-size:13px;color:var(--text2);font-weight:600}
+.lb .toggle-wrap{display:flex;background:var(--sf);border-radius:8px;overflow:hidden;border:1px solid var(--bd2)}
+.lb .toggle-opt{padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--dim)}
+.lb .toggle-opt.active{background:var(--gold);color:var(--bg);border-radius:7px}
+.lb .mode-badge{font-size:11px;padding:3px 8px;border-radius:6px;font-weight:600}
+.lb .mode-badge.pickup{background:rgba(192,132,252,.15);color:#c084fc}
+.lb .mode-badge.normal{background:rgba(96,165,250,.15);color:#60a5fa}
+/* 원본이 인라인으로 흰 배경을 쓴 칸들 */
+.lb [style*="background:#fff"]{background:var(--sf)!important;border-color:var(--bd2)!important}
+.lb #pd-name{color:var(--text2)!important}
+.lb .opt-pill{border-radius:8px;padding:5px 8px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px}
+.lb .opt-pill.atk{background:#f871711f;color:#f87171}
+.lb .opt-pill.def{background:#60a5fa1f;color:#60a5fa}
+.lb .opt-pill.hp{background:#fbbf241f;color:#fbbf24}
+@media (max-width:560px){.lb-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.lb-tabs .u-chip{text-align:center;padding:8px 6px}}

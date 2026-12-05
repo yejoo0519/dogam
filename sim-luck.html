@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>종합 확률 시뮬 (초안)</title>
+<link id="theme-css" rel="stylesheet" href="./theme-dark.css">
+<link rel="stylesheet" href="./ui.css">
+<link rel="stylesheet" href="./spirit-sim.css?v=20261206o">
+<link rel="stylesheet" href="./sim-luck.css?v=20261206a">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<script src="./sb_config.js?v=20261126c"></script>
+<script src="./cham-access.js"></script>
+</head>
+<body class="u">
+<div class="u-app">
+<main class="u-wrap">
+  <div class="u-page-t"><h1>종합 확률 시뮬</h1><span class="s">초안 · 관리자 전용 · 기존 Luckbox 이식</span></div>
+
+  <nav class="u-seg solid sp-nav lb-nav">
+    <a class="u-chip" href="./spirit-draw.html">정령 뽑기</a>
+    <a class="u-chip" href="./spirit-evo.html">정령 합성</a>
+    <a class="u-chip on" href="./sim-luck.html">기타 뽑기</a>
+  </nav>
+
+  <div class="sp-noaccess" id="sp-noaccess" hidden>관리자만 볼 수 있는 페이지입니다.</div>
+
+  <div id="lb-main" class="lb" hidden>
+  <p class="lb-draft">초안: 기존 Luckbox 사이트 기능·확률을 그대로 옮겨온 상태입니다. 화면은 디비룡 테마로만 맞췄고, 인게임 화면 재현·확률 재검증은 아직 안 했습니다.</p>
+  <div class="u-seg lb-tabs">
+    <button class="u-chip on" data-tab="box" onclick="switchTab('box')">행운의 상자</button>
+    <button class="u-chip" data-tab="pickup" onclick="switchTab('pickup')">픽업 뽑기</button>
+    <button class="u-chip" data-tab="guild" onclick="switchTab('guild')">길드 뽑기</button>
+    <button class="u-chip" data-tab="pendant" onclick="switchTab('pendant')">펜던트</button>
+    <button class="u-chip" data-tab="event" onclick="switchTab('event')">이벤트</button>
+  </div>
+
+  <div class="tab-content active" id="tab-box">
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label">뽑기 횟수</div><div class="stat-value" id="b-count">0회</div></div>
+      <div class="stat-card"><div class="stat-label">사용 금액</div><div class="stat-value" id="b-cost">0원</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="box-btn one" onclick="bDrawOne()">상자 열기 (1회)</button>
+      <button class="box-btn ten" onclick="bDrawTen()">상자 열기 (10회)</button>
+    </div>
+    <div class="special-counter" id="b-special-counter" style="display:none;"></div>
+    <div class="special-notice" id="b-special-notice">
+      <div class="special-title">✨ 희귀 아이템 획득!</div>
+      <div class="special-body" id="b-special-body"></div>
+    </div>
+    <div class="result-area" id="b-result-area"><span class="result-empty">상자를 눌러 아이템을 뽑아보세요</span></div>
+    <div class="history-title">최근 뽑기 기록</div>
+    <div class="history-list" id="b-history"></div>
+    <button class="reset-btn" onclick="bReset()">초기화</button>
+  </div>
+
+  <!-- 탭2: 픽업 뽑기 -->
+  <div class="tab-content" id="tab-pickup">
+    <div class="toggle-row">
+      <span class="toggle-label">뽑기 모드</span>
+      <div class="toggle-wrap">
+        <button class="toggle-opt active" id="toggle-pickup" onclick="setMode('pickup')">픽업</button>
+        <button class="toggle-opt" id="toggle-normal" onclick="setMode('normal')">일반</button>
+      </div>
+      <span class="mode-badge pickup" id="mode-badge">픽업 ON</span>
+    </div>
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label">뽑기 횟수</div><div class="stat-value" id="p-count">0회</div></div>
+      <div class="stat-card"><div class="stat-label">사용 황금 다이아</div><div class="stat-value" id="p-cost">0개</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="box-btn one" onclick="pDrawOne()">뽑기 (1회)</button>
+      <button class="box-btn ten" onclick="pDrawTen()">뽑기 (10회)</button>
+    </div>
+    <div class="special-notice" id="p-special-notice">
+      <div class="special-title">✨ SS 등급 획득!</div>
+      <div class="special-body" id="p-special-body"></div>
+    </div>
+    <div class="pickup-notice" id="p-pickup-notice">
+      <div class="pickup-title">🐉 픽업 드래곤 획득!</div>
+      <div class="pickup-body" id="p-pickup-body"></div>
+    </div>
+    <div class="result-area" id="p-result-area"><span class="result-empty">뽑기 버튼을 눌러보세요</span></div>
+    <div class="history-title">최근 뽑기 기록</div>
+    <div class="history-list" id="p-history"></div>
+    <button class="reset-btn" onclick="pReset()">초기화</button>
+  </div>
+
+  <!-- 탭3: 길드뽑기 -->
+  <div class="tab-content" id="tab-guild">
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label">뽑기 횟수</div><div class="stat-value" id="g-count">0회</div></div>
+      <div class="stat-card"><div class="stat-label">사용 길드 메달</div><div class="stat-value" id="g-cost">0개</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="box-btn one" onclick="gDrawOne()">뽑기 (1회)</button>
+      <button class="box-btn ten" onclick="gDrawTen()">뽑기 (10회)</button>
+    </div>
+    <div class="special-counter" id="g-special-counter" style="display:none;"></div>
+    <div class="special-notice" id="g-special-notice">
+      <div class="special-title">⚔️ 희귀 아이템 획득!</div>
+      <div class="special-body" id="g-special-body"></div>
+    </div>
+    <div class="result-area" id="g-result-area"><span class="result-empty">뽑기 버튼을 눌러보세요</span></div>
+    <div class="history-title">최근 뽑기 기록</div>
+    <div class="history-list" id="g-history"></div>
+    <button class="reset-btn" onclick="gReset()">초기화</button>
+  </div>
+
+  <!-- 탭4: 정령 뽑기 -->
+  <!-- 탭5: 펜던트 -->
+  <div class="tab-content" id="tab-pendant">
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label">재련 횟수</div><div class="stat-value" id="pd-count">0회</div></div>
+      <div class="stat-card"><div class="stat-label">사용 카닐</div><div class="stat-value" id="pd-cost">0개</div></div>
+    </div>
+    <!-- 펜던트 선택 -->
+    <div class="toggle-row" style="margin-bottom:1rem;">
+      <span class="toggle-label">펜던트</span>
+      <div class="toggle-wrap">
+        <button class="toggle-opt active" id="pd-btn-star" onclick="pdSelect('star')">⭐ 별</button>
+        <button class="toggle-opt" id="pd-btn-moon" onclick="pdSelect('moon')">🌙 달</button>
+        <button class="toggle-opt" id="pd-btn-sun" onclick="pdSelect('sun')">☀️ 태양</button>
+      </div>
+    </div>
+    <!-- 펜던트 이미지 + 이름 -->
+    <div style="text-align:center;margin-bottom:1rem;">
+      <img id="pd-img" src="" style="width:90px;height:90px;object-fit:contain;border-radius:12px;">
+      <div id="pd-name" style="font-size:14px;font-weight:600;color:#555;margin-top:6px;"></div>
+    </div>
+    <!-- 옵션 카드 -->
+    <div id="pd-options" style="display:flex;flex-direction:column;gap:8px;margin-bottom:1rem;"></div>
+    <!-- 비용 안내 -->
+    <div id="pd-cost-info" style="font-size:12px;color:#888;margin-bottom:0.75rem;text-align:center;"></div>
+    <button class="box-btn one" style="margin-bottom:1rem;" onclick="pdRoll()">🔄 재련하기</button>
+    <button class="reset-btn" onclick="pdReset()">초기화</button>
+  </div>
+
+  <!-- 탭6: 이벤트 -->
+  <div class="tab-content" id="tab-event">
+    <!-- 이벤트 메인 토글 -->
+    <div class="toggle-row" style="margin-bottom:1rem;">
+      <span class="toggle-label">이벤트</span>
+      <div class="toggle-wrap">
+        <button class="toggle-opt active" id="ev-main-bag" onclick="setEvMain('bag')">확정깡(구슬,상자)</button>
+        <button class="toggle-opt" id="ev-main-luck" onclick="setEvMain('luck')">확률깡(펑주,포춘)</button>
+      </div>
+    </div>
+
+    <!-- 구슬깡 영역 -->
+    <div id="ev-bag-section">
+      <!-- 구슬/상자 토글 -->
+      <div class="toggle-row" style="margin-bottom:1rem;">
+        <span class="toggle-label">종류</span>
+        <div class="toggle-wrap">
+          <button class="toggle-opt active" id="ev-type-marble" onclick="setEvType('marble')">구슬</button>
+          <button class="toggle-opt" id="ev-type-box" onclick="setEvType('box')">상자</button>
+        </div>
+      </div>
+
+      <!-- 구슬 섹션 -->
+      <div id="ev-marble-section">
+        <div class="toggle-row" style="margin-bottom:1rem;">
+          <span class="toggle-label">GM 모드</span>
+          <div class="toggle-wrap">
+            <button class="toggle-opt active" id="ev-gm-off" onclick="setGmMode(false)">OFF</button>
+            <button class="toggle-opt" id="ev-gm-on" onclick="setGmMode(true)">ON</button>
+          </div>
+          <span class="mode-badge normal" id="ev-gm-badge">일반 모드</span>
+        </div>
+        <div class="stats">
+          <div class="stat-card"><div class="stat-label">사용 구슬</div><div class="stat-value" id="ev-normal-cnt">0개</div></div>
+          <div class="stat-card"><div class="stat-label">보유 고급 구슬</div><div class="stat-value" id="ev-high-cnt">0개</div></div>
+        </div>
+        <div class="stats">
+          <div class="stat-card"><div class="stat-label">보유 최고급 구슬</div><div class="stat-value" id="ev-best-cnt">0개</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1rem;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <img src="" id="ev-img-normal" style="width:64px;height:64px;object-fit:contain;cursor:pointer;transition:transform 0.15s;" onclick="evOpen('normal')" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+            <button class="box-btn one" style="font-size:12px;padding:0.5rem;" onclick="evOpen('normal')">일반 구슬</button>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <img src="" id="ev-img-high" style="width:64px;height:64px;object-fit:contain;cursor:pointer;transition:transform 0.15s;opacity:0.4;" onclick="evOpen('high')" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+            <button class="box-btn ten" id="ev-btn-high" style="font-size:12px;padding:0.5rem;opacity:0.4;" onclick="evOpen('high')" disabled>고급 구슬</button>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <img src="" id="ev-img-best" style="width:64px;height:64px;object-fit:contain;cursor:pointer;transition:transform 0.15s;opacity:0.4;" onclick="evOpen('best')" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+            <button class="box-btn one" id="ev-btn-best" style="font-size:12px;padding:0.5rem;opacity:0.4;background:#8a6a00;" onclick="evOpen('best')" disabled>최고급 구슬</button>
+          </div>
+        </div>
+        <div class="result-area" id="ev-result-area"><span class="result-empty">구슬을 사용해보세요</span></div>
+        <button class="reset-btn" onclick="evReset()">초기화</button>
+      </div>
+
+      <!-- 상자 섹션 -->
+      <div id="ev-box-section" style="display:none;">
+        <div class="toggle-row" style="margin-bottom:1rem;">
+          <span class="toggle-label">GM 모드</span>
+          <div class="toggle-wrap">
+            <button class="toggle-opt active" id="evb-gm-off" onclick="setGmBoxMode(false)">OFF</button>
+            <button class="toggle-opt" id="evb-gm-on" onclick="setGmBoxMode(true)">ON</button>
+          </div>
+          <span class="mode-badge normal" id="evb-gm-badge">일반 모드</span>
+        </div>
+        <div class="stats">
+          <div class="stat-card"><div class="stat-label">사용 상자</div><div class="stat-value" id="evb-normal-cnt">0개</div></div>
+          <div class="stat-card"><div class="stat-label">보유 고급 상자</div><div class="stat-value" id="evb-high-cnt">0개</div></div>
+        </div>
+        <div class="stats">
+          <div class="stat-card"><div class="stat-label">보유 최고급 상자</div><div class="stat-value" id="evb-best-cnt">0개</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1rem;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <img id="evb-img-normal" src="" style="width:64px;height:64px;object-fit:contain;cursor:pointer;transition:transform 0.15s;" onclick="evbOpen('normal')" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+            <button class="box-btn one" style="font-size:12px;padding:0.5rem;" onclick="evbOpen('normal')">선물 상자</button>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <img id="evb-img-high" src="" style="width:64px;height:64px;object-fit:contain;cursor:pointer;transition:transform 0.15s;opacity:0.4;" onclick="evbOpen('high')" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+            <button class="box-btn ten" id="evb-btn-high" style="font-size:12px;padding:0.5rem;opacity:0.4;" onclick="evbOpen('high')" disabled>고급 선물 상자</button>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <img id="evb-img-best" src="" style="width:64px;height:64px;object-fit:contain;cursor:pointer;transition:transform 0.15s;opacity:0.4;" onclick="evbOpen('best')" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+            <button class="box-btn one" id="evb-btn-best" style="font-size:12px;padding:0.5rem;opacity:0.4;background:#8a6a00;" onclick="evbOpen('best')" disabled>최고급 선물 상자</button>
+          </div>
+        </div>
+        <div class="result-area" id="evb-result-area"><span class="result-empty">상자를 사용해보세요</span></div>
+        <button class="reset-btn" onclick="evbReset()">초기화</button>
+      </div>
+    </div>
+
+    <!-- 복주머니 영역 -->
+    <div id="ev-luck-section" style="display:none;">
+      <div class="toggle-row" style="margin-bottom:1rem;">
+        <span class="toggle-label">종류</span>
+        <div class="toggle-wrap">
+          <button class="toggle-opt active" id="lk-btn-fortune" onclick="setLuckType('fortune')">포춘</button>
+          <button class="toggle-opt" id="lk-btn-pouch" onclick="setLuckType('pouch')">복주머니</button>
+        </div>
+      </div>
+      <div class="toggle-row" style="margin-bottom:1rem;">
+        <span class="toggle-label">10단계만</span>
+        <div class="toggle-wrap">
+          <button class="toggle-opt active" id="lk-btn-all" onclick="setLkMode('all')">전체</button>
+          <button class="toggle-opt" id="lk-btn-10only" onclick="setLkMode('10only')">10단계만</button>
+        </div>
+      </div>
+      <!-- 단계 표시 -->
+      <div class="stats">
+        <div class="stat-card" style="text-align:center;">
+          <div class="stat-label">현재 단계</div>
+          <div class="stat-value" id="lk-level" style="color:#cc9900;">Lv.0</div>
+        </div>
+        <div class="stat-card" style="text-align:center;">
+          <div class="stat-label">도전 횟수</div>
+          <div class="stat-value" id="lk-tries">0회</div>
+        </div>
+      </div>
+      <!-- 다음 단계 성공 확률 표시 -->
+      <div id="lk-prob-info" style="text-align:center;font-size:13px;color:#888;margin-bottom:0.75rem;"></div>
+      <!-- 누적 아이템 -->
+      <div style="font-size:13px;color:#888;font-weight:600;margin-bottom:6px;">누적 아이템</div>
+      <div id="lk-items" style="height:160px;overflow-y:auto;background:#fff;border:1px solid #e0e0d8;border-radius:10px;padding:0.75rem 1rem;margin-bottom:0.75rem;display:flex;flex-direction:column;gap:4px;"><span style="font-size:13px;color:#bbb;">아직 아이템이 없어요</span></div>
+      <!-- 결과 메시지 고정 높이 -->
+      <div style="height:64px;margin-bottom:0.75rem;">
+        <div class="special-notice" id="lk-notice" style="display:none;margin-bottom:0;">
+          <div class="special-title" id="lk-notice-title"></div>
+          <div class="special-body" id="lk-notice-body"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="box-btn one" id="lk-btn-try" onclick="lkTry()">열기</button>
+        <button class="box-btn ten" onclick="lkCollect()">중단</button>
+      </div>
+      <button class="reset-btn" onclick="lkReset()">초기화</button>
+    </div>
+  </div>
+  </div>
+</main>
+</div>
+<script src="./sim-luck.js?v=20261206a"></script>
+<script>
+(async function () {
+  var ok = false;
+  try { ok = !!(typeof getUser === 'function' && getUser()) && await ChamAccess.isAdmin(); } catch (_) {}
+  if (!ok) { document.getElementById('sp-noaccess').hidden = false; return; }
+  document.getElementById('lb-main').hidden = false;
+})();
+</script>
+<script src="./ui.js"></script>
+<script>UI.shell({page:'sim-luck',title:'종합 확률 시뮬',sub:'초안 · 관리자 전용'});</script>
+</body>
+</html>

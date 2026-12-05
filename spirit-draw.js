@@ -149,10 +149,7 @@
   function renderBody() {
     var T = TYPES[state.type], d = T.deco, ti = T.title;
     var html = '<img class="pl-abs" src="' + A + d.img + '.png" style="left:' + d.l + 'px;top:' + d.t + 'px;width:' + d.w + 'px;height:' + d.h + 'px" alt="">' +
-      '<img class="pl-abs" src="' + A + ti.img + '.png" style="left:' + (485 - ti.w / 2) + 'px;top:132px;width:' + ti.w + 'px;height:' + ti.h + 'px" alt="">' +
-      '<div class="pl-star" style="left:426px;top:226px"><img src="' + A + 'icon_star.png" alt=""><b>' + T.stars[0] + '</b></div>' +
-      '<div class="pl-tilde" style="left:470px;top:232px">~</div>' +
-      '<div class="pl-star" style="left:495px;top:226px"><img src="' + A + 'icon_star.png" alt=""><b>' + T.stars[1] + '</b></div>';
+      '<img class="pl-abs" src="' + A + ti.img + '.png" style="left:' + (485 - ti.w / 2) + 'px;top:132px;width:' + ti.w + 'px;height:' + ti.h + 'px" alt="">' ;
     T.btns.forEach(function (b, i) {
       html += '<button class="pl-btn" data-i="' + i + '" style="left:' + b.l + 'px;top:' + (480 - 23 - b.h) + 'px;width:' + b.w + 'px;height:' + b.h + 'px">' +
         '<img src="' + A + b.img + '.png" alt="">' +

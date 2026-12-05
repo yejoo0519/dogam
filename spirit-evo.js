@@ -8,10 +8,26 @@
   var own = { elem: 0, grade: 6, mats: [[], []] };
   var want = { grade: 6, slots: [] };
 
-  function statOptions(sel, withAny) {
-    return (withAny ? '<option value=""' + (sel ? '' : ' selected') + '>무관</option>' : '') +
-      S.STATS.map(function (s) { return '<option value="' + s.id + '"' + (s.id === sel ? ' selected' : '') + '>' + s.label + '</option>'; }).join('');
+  // 옵션 칩 (누르면 선택) — withAny: '무관' 칩 포함
+  function statChips(sel, withAny, attrs) {
+    return '<div class="sp-chips" ' + attrs + '>' +
+      (withAny ? '<button type="button" class="sp-chip any' + (sel ? '' : ' on') + '" data-id="">무관</button>' : '') +
+      S.STATS.map(function (s) {
+        return '<button type="button" class="sp-chip ' + s.base + (s.id === sel ? ' on' : '') + '" data-id="' + s.id + '">' +
+          '<img src="' + S.ICON[s.base] + '" alt="">' + s.label + '</button>';
+      }).join('') + '</div>';
   }
+  // 같은 확률끼리 묶기
+  function groupByP(rows) {
+    var out = [], idx = {};
+    rows.forEach(function (r) {
+      var k = Math.round(r.p * 1e12);
+      if (idx[k] == null) { idx[k] = out.length; out.push({ p: r.p, items: [] }); }
+      out[idx[k]].items.push(r);
+    });
+    return out;
+  }
+
   function gradeSeg(id, cur) {
     $(id).innerHTML = GRADES.map(function (g) { return '<button class="u-chip' + (g === cur ? ' on' : '') + '" data-v="' + g + '">' + g + '성</button>'; }).join('');
   }
@@ -46,8 +62,8 @@
     $('ev-mats').innerHTML = own.mats.map(function (arr, mi) {
       return '<div class="sp-mat"><div class="sp-mat-hd">재료 ' + (mi + 1) + ' · ' + S.stars(mg) + '</div>' +
         arr.map(function (id, si) {
-          return '<div class="sp-slot-row"><span>' + (si + 1) + '번</span><select data-m="' + mi + '" data-s="' + si + '">' + statOptions(id) + '</select>' +
-            '<span class="sp-dim" style="width:auto;font-family:var(--u-mono)">' + esc(S.slotValue(mg, si, id)) + '</span></div>';
+          return '<div class="sp-slot-row"><span>' + (si + 1) + '번 <em>' + esc(S.slotValue(mg, si, id)) + '</em></span>' +
+            statChips(id, false, 'data-m="' + mi + '" data-s="' + si + '"') + '</div>';
         }).join('') + '</div>';
     }).join('');
   }
@@ -82,12 +98,16 @@
       combos = next;
     });
     combos.sort(function (a, b) { return b.p - a.p; });
-    $('ev-combos').innerHTML = '<table class="u-tbl"><thead><tr><th class="rk">#</th><th class="l">결과 옵션 (1번 → ' + ds.length + '번)</th><th>확률</th></tr></thead><tbody>' +
-      combos.slice(0, 15).map(function (c, i) {
-        return '<tr' + (i === 0 ? ' class="top"' : '') + '><td class="rk">' + (i + 1) + '</td><td class="l"><span class="sp-combo">' +
-          c.ids.map(function (id, si) { return S.statPill(id, S.slotValue(g, si, id)); }).join('') + '</span></td><td class="sp-pct">' + S.fmtPct(c.p) + '</td></tr>';
+    var cg = groupByP(combos);
+    $('ev-combos').innerHTML = '<table class="u-tbl"><thead><tr><th class="rk">#</th><th class="l">결과 옵션 (1번 → ' + ds.length + '번)</th><th>각 확률</th></tr></thead><tbody>' +
+      cg.slice(0, 15).map(function (grp, i) {
+        return '<tr' + (i === 0 ? ' class="top"' : '') + '><td class="rk">' + (i + 1) + '</td><td class="l"><div class="sp-grp">' +
+          grp.items.map(function (c) {
+            return '<span class="sp-combo">' + c.ids.map(function (id, si) { return S.statPill(id, S.slotValue(g, si, id)); }).join('') + '</span>';
+          }).join('') + '</div></td><td class="sp-pct">' + S.fmtPct(grp.p) +
+          (grp.items.length > 1 ? '<span class="sub">' + grp.items.length + '가지 합 ' + S.fmtPct(grp.p * grp.items.length) + '</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>' +
-      '<p class="u-tbl-note">가능한 결과 조합 ' + combos.length.toLocaleString() + '가지</p>';
+      '<p class="u-tbl-note">가능한 결과 조합 ' + combos.length.toLocaleString() + '가지 · 확률이 같은 조합은 한 줄로 묶음</p>';
     $('ev-try').innerHTML = '';
   }
 
@@ -113,8 +133,8 @@
   function renderWantSlots() {
     var g = want.grade;
     $('wt-slots').innerHTML = '<div class="u-lbl">슬롯별 원하는 옵션</div>' + want.slots.map(function (id, i) {
-      return '<div class="sp-slot-row"><span>' + (i + 1) + '번</span><select data-s="' + i + '">' + statOptions(id, true) + '</select>' +
-        '<span class="sp-dim" style="width:auto;font-family:var(--u-mono)">' + (id ? esc(S.slotValue(g, i, id)) : '') + '</span></div>';
+      return '<div class="sp-slot-row"><span>' + (i + 1) + '번 <em>' + (id ? esc(S.slotValue(g, i, id)) : '') + '</em></span>' +
+        statChips(id, true, 'data-s="' + i + '"') + '</div>';
     }).join('');
   }
 
@@ -143,13 +163,16 @@
     $('wt-meta').textContent = '재료 ' + (g - 1) + '성 2마리 · 옵션 ' + m + '개';
     if (!anySet) { $('wt-list').innerHTML = '<p class="u-note">원하는 옵션을 1개 이상 골라주세요.</p>'; return; }
     if (!rows.length) { $('wt-list').innerHTML = '<p class="u-note">나올 수 있는 재료 구성이 없습니다.</p>'; return; }
+    var wg = groupByP(rows);
     $('wt-list').innerHTML = '<table class="u-tbl"><thead><tr><th class="rk">#</th><th class="l">재료 옵션 구성</th><th>확률</th><th>기대 시도</th></tr></thead><tbody>' +
-      rows.slice(0, 30).map(function (r, i) {
-        return '<tr' + (i === 0 ? ' class="top"' : '') + '><td class="rk">' + (i + 1) + '</td><td class="l"><span class="sp-combo">' +
-          r.cnt.map(function (c, si) { return c ? S.statPill(S.STATS[si].id, '×' + c) : ''; }).join('') + '</span></td>' +
-          '<td class="sp-pct">' + S.fmtPct(r.p) + '</td><td class="sp-pct sp-dim">' + (1 / r.p < 1e7 ? (1 / r.p).toFixed(1).replace(/\.0$/, '') + '회' : '-') + '</td></tr>';
+      wg.slice(0, 20).map(function (grp, i) {
+        return '<tr' + (i === 0 ? ' class="top"' : '') + '><td class="rk">' + (i + 1) + '</td><td class="l"><div class="sp-grp">' +
+          grp.items.map(function (r) {
+            return '<span class="sp-combo">' + r.cnt.map(function (c, si) { return c ? S.statPill(S.STATS[si].id, '×' + c) : ''; }).join('') + '</span>';
+          }).join('') + '</div></td>' +
+          '<td class="sp-pct">' + S.fmtPct(grp.p) + '</td><td class="sp-pct sp-dim">' + (1 / grp.p < 1e7 ? (1 / grp.p).toFixed(1).replace(/\.0$/, '') + '회' : '-') + '</td></tr>';
       }).join('') + '</tbody></table>' +
-      (rows.length > 30 ? '<p class="u-tbl-note">가능한 구성 ' + rows.length.toLocaleString() + '가지 중 상위 30개</p>' : '');
+      '<p class="u-tbl-note">가능한 구성 ' + rows.length.toLocaleString() + '가지 · 확률이 같은 구성은 한 줄로 묶음' + (wg.length > 20 ? ' · 상위 20줄' : '') + '</p>';
   }
 
   function init() {
@@ -160,10 +183,10 @@
 
     onSeg('ev-elem', function (v) { own.elem = +v; renderOwn(); });
     onSeg('ev-grade', function (v) { own.grade = +v; fitMats(); renderMats(); renderOwn(); });
-    $('ev-mats').addEventListener('change', function (e) {
-      var el = e.target;
-      if (el.tagName !== 'SELECT') return;
-      own.mats[+el.dataset.m][+el.dataset.s] = el.value;
+    $('ev-mats').addEventListener('click', function (e) {
+      var b = e.target.closest('.sp-chip'); if (!b) return;
+      var box = b.parentNode;
+      own.mats[+box.dataset.m][+box.dataset.s] = b.dataset.id;
       renderMats(); renderOwn();
     });
     document.querySelector('#ev-own').addEventListener('click', function (e) {
@@ -172,10 +195,9 @@
     });
 
     onSeg('wt-grade', function (v) { want.grade = +v; fitWant(); renderWantSlots(); renderWant(); });
-    $('wt-slots').addEventListener('change', function (e) {
-      var el = e.target;
-      if (el.tagName !== 'SELECT') return;
-      want.slots[+el.dataset.s] = el.value;
+    $('wt-slots').addEventListener('click', function (e) {
+      var b = e.target.closest('.sp-chip'); if (!b) return;
+      want.slots[+b.parentNode.dataset.s] = b.dataset.id;
       renderWantSlots(); renderWant();
     });
 

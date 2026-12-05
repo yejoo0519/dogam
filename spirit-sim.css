@@ -21,8 +21,8 @@
 .sp-statpill{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid var(--bd2);
   border-radius:5px;background:var(--sf);font-size:12px;font-weight:600;white-space:nowrap}
 .sp-statpill img{width:13px;height:13px;object-fit:contain}
-.sp-statpill.hp{color:#ff7d7d}
-.sp-statpill.atk{color:#ffc451}
+.sp-statpill.hp{color:#ffc451}
+.sp-statpill.atk{color:#ff7d7d}
 .sp-statpill.def{color:#6fb8ff}
 
 .sp-mat{border:1px solid var(--bd2);border-radius:8px;padding:10px;background:var(--sf2)}

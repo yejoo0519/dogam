@@ -178,3 +178,7 @@
 .dr-tile.g6 b{color:#ffc83a}
 .dr-tile.g5 b{color:#5fd6e8}
 .dr-tile .sp-stars{color:#ffc83a;font-size:12px}
+
+.sp-nav{margin-bottom:16px}
+.sp-nav{max-width:360px}
+.sp-nav .u-chip{text-decoration:none;display:flex;font-size:14px;padding:10px 14px}

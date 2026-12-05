@@ -245,7 +245,10 @@
       $('pl-detail-in').innerHTML = bigCard(lastRes[+t.dataset.idx]);
       $('pl-detail').hidden = false;
     });
-    $('pl-detail-close').addEventListener('click', function () { $('pl-detail').hidden = true; });
+    // 상세 카드 바깥을 누르면 닫힘
+    $('pl-detail').addEventListener('click', function (e) {
+      if (!e.target.closest('.pl-bc')) $('pl-detail').hidden = true;
+    });
     $('dr-reset').addEventListener('click', function () {
       acc = {}; used = {}; renderCur(); renderStats();
       $('dr-last').innerHTML = '<p class="u-note">뽑기를 하면 나온 정령과 옵션이 여기에 정리됩니다.</p>';

@@ -15,18 +15,18 @@
   var TYPES = {
     normal: {
       deco: { img: 'back_gacha_0', l: 196, t: 203, w: 604, h: 160 },
-      title: { img: 'title_gacha_0_kr', w: 226, h: 88 }, stars: [1, 4], cur: ['divine', 'nticket'],
+      title: { img: 'title_gacha_0_kr', w: 226, h: 88 }, stars: [1, 4], cur: ['divine'],
       btns: [
-        { n: 1,   cost: ['nticket', 1],     img: 'bt_1gacha', l: 208, w: 168, h: 87, st: '28,59,89',  label: '1회 뽑기' },
+        { n: 1,   cost: ['divine', 500],    img: 'bt_1gacha', l: 208, w: 168, h: 87, st: '28,59,89',  label: '1회 뽑기' },
         { n: 10,  cost: ['divine', 5000],   img: 'bt_2gacha', l: 399, w: 168, h: 87, st: '97,64,33',  label: '10회 뽑기' },
         { n: 100, cost: ['divine', 50000],  img: 'bt_3gacha', l: 589, w: 169, h: 88, st: '92,38,38',  label: '100회 뽑기' }
       ]
     },
     high: {
       deco: { img: 'back_gacha_1', l: 179.3, t: 212.3, w: 621, h: 163 },
-      title: { img: 'title_gacha_1_kr', w: 226, h: 89 }, stars: [3, 4], cur: ['dia', 'hticket'],
+      title: { img: 'title_gacha_1_kr', w: 226, h: 89 }, stars: [3, 4], cur: ['dia'],
       btns: [
-        { n: 1,   cost: ['hticket', 1],  img: 'bt_1gacha', l: 208, w: 168, h: 87, st: '15,56,94', label: '1회 뽑기' },
+        { n: 1,   cost: ['dia', 30],     img: 'bt_1gacha', l: 208, w: 168, h: 87, st: '15,56,94', label: '1회 뽑기' },
         { n: 10,  cost: ['dia', 300],    img: 'bt_2gacha', l: 399, w: 168, h: 87, st: '64,26,0',  label: '10회 뽑기' },
         { n: 100, cost: ['dia', 3000],   img: 'bt_3gacha', l: 589, w: 169, h: 88, st: '56,5,0',   label: '100회 뽑기' }
       ]
@@ -74,6 +74,7 @@
     }
     used[btn.cost[0]] = (used[btn.cost[0]] || 0) + btn.cost[1];
     lastBtn = btn;
+    renderLastList(res);
     play(res);
     renderCur(); renderStats();
   }
@@ -84,6 +85,9 @@
     var st = $('pl-stage'), fx = $('pl-fx');
     $('pl-result').hidden = true;
     st.classList.add('drawing');
+    // 최고 등급 연출 색: 6성 노랑 / 5성 하늘 / 4성 이하 하얀 회색
+    var top = res.reduce(function (m, sp) { return Math.max(m, sp.look.grade); }, 0);
+    fx.style.background = top >= 6 ? '#ffe14a' : top === 5 ? '#00ffff' : '#e8ebef';
     setTimeout(function () { fx.classList.add('on'); }, 300);
     setTimeout(function () {
       renderResult(res);
@@ -143,6 +147,14 @@
     }
     $('pl-result-in').innerHTML = html;
     $('pl-result').classList.toggle('many', res.length > 11);
+  }
+
+  function renderLastList(res) {
+    var rg = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    res.forEach(function (sp) { rg[sp.look.grade]++; });
+    $('dr-last').innerHTML = '<p class="u-note" style="margin-bottom:10px">' + res.length + '마리 — ' +
+      [6, 5, 4, 3, 2, 1].filter(function (g) { return rg[g]; }).map(function (g) { return g + '성 ' + rg[g]; }).join(' · ') + '</p>' +
+      '<div class="sp-cards">' + res.map(function (sp) { return S.card(sp, true); }).join('') + '</div>';
   }
 
   // ── 화면 ──────────────────────────────────────────────
@@ -224,7 +236,10 @@
     });
     $('pl-retry').addEventListener('click', function () { if (lastBtn && !busy) run(lastBtn); });
     $('pl-x').addEventListener('click', closeResult);
-    $('dr-reset').addEventListener('click', function () { acc = {}; used = {}; renderCur(); renderStats(); });
+    $('dr-reset').addEventListener('click', function () {
+      acc = {}; used = {}; renderCur(); renderStats();
+      $('dr-last').innerHTML = '<p class="u-note">뽑기를 하면 나온 정령과 옵션이 여기에 정리됩니다.</p>';
+    });
     fit();
     if (window.ResizeObserver) new ResizeObserver(fit).observe($('pl-wrap'));
     else window.addEventListener('resize', fit);

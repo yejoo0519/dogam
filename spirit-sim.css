@@ -161,3 +161,7 @@
 .pl-hx[data-idx]:hover .pl-hx-bg{filter:brightness(1.25)}
 .pl-detail{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.6)}
 .pl-detail[hidden]{display:none}
+
+/* 6성: 육각 뒤 노란 오라 (인게임은 코드 연출이라 별도 에셋 없음 → CSS로 재현) */
+.pl-hx.g6 .pl-hx-bg{filter:drop-shadow(0 0 4px #fff3a0) drop-shadow(0 0 10px rgba(255,214,60,.95)) drop-shadow(0 0 18px rgba(255,200,40,.6))}
+.pl-hx.g6:hover .pl-hx-bg{filter:brightness(1.25) drop-shadow(0 0 4px #fff3a0) drop-shadow(0 0 10px rgba(255,214,60,.95)) drop-shadow(0 0 18px rgba(255,200,40,.6))}

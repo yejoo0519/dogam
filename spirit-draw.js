@@ -131,7 +131,7 @@
       var s = S.STAT_BY_ID[id];
       return '<span><img src="' + S.ICON[s.base] + '" alt=""><img src="' + SPI + (s.kind === '%' ? 'icon_percent' : 'icon_plus') + '.png" alt=""></span>';
     }).join('');
-    return '<div class="pl-hx" data-idx="' + idx + '" style="left:' + x + 'px;top:' + y + 'px"><img class="pl-hx-bg" src="./assets/spirit-pull/big_element_select.png" alt="">' +
+    return '<div class="pl-hx' + (lk.grade >= 6 ? ' g6' : '') + '" data-idx="' + idx + '" style="left:' + x + 'px;top:' + y + 'px"><img class="pl-hx-bg" src="./assets/spirit-pull/big_element_select.png" alt="">' +
       '<img class="pl-hx-sp" src="' + lk.img + '" alt="">' + elemBadge(lk, 'pl-hx-el') + '<div class="pl-hx-op">' + opts + '</div></div>';
   }
 

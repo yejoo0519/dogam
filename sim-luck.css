@@ -54,3 +54,8 @@
 .lb .opt-pill.def{background:#60a5fa1f;color:#60a5fa}
 .lb .opt-pill.hp{background:#fbbf241f;color:#fbbf24}
 @media (max-width:560px){.lb-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.lb-tabs .u-chip{text-align:center;padding:8px 6px}}
+
+/* 결과 이름 옆 아이템·드래곤 이미지 */
+.lb .lb-ic{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-right:6px;flex-shrink:0}
+.lb .lb-ic.dr{width:28px;height:28px}
+.lb .result-item-name .lb-ic{width:36px;height:36px}

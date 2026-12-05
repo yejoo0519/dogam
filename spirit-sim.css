@@ -219,3 +219,26 @@
 .sp-cr-det .sp-statpill{font-size:11px;padding:1px 6px}
 .sp-cr-more>summary{padding:10px 2px;font-size:12.5px;color:var(--dim);cursor:pointer}
 @media (max-width:560px){.sp-cr summary{grid-template-columns:1fr 64px;gap:6px}.sp-cr-bar{display:none}}
+
+/* 결과 옵션 확률: 슬롯별 칸 정렬 */
+.sp-cg{display:grid;grid-template-columns:28px repeat(var(--n),minmax(0,1fr)) minmax(40px,120px) 70px;align-items:center;gap:6px;
+  padding:6px 0;border-bottom:1px solid var(--bd)}
+.sp-cg-hd{font-size:11.5px;color:var(--dimmer);font-weight:600;padding-bottom:8px}
+.sp-cg-hd span:last-child,.sp-cg b{text-align:right}
+.sp-cg .rk{font-family:var(--u-mono);color:var(--dimmer);text-align:center;font-size:12px}
+.sp-cg.top .rk{color:var(--gold);font-weight:700}
+.sp-cg b{font-size:13.5px}
+.sp-cell{display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:6px;font-family:var(--u-mono);font-size:12.5px;font-weight:600;
+  border:1px solid transparent;white-space:nowrap;overflow:hidden}
+.sp-cell img{width:14px;height:14px;object-fit:contain;flex-shrink:0}
+.sp-cell.hp{color:#fbbf24;background:#fbbf2414;border-color:#fbbf2433}
+.sp-cell.atk{color:#f87171;background:#f8717114;border-color:#f8717133}
+.sp-cell.def{color:#60a5fa;background:#60a5fa14;border-color:#60a5fa33}
+.sp-cg-wrap .sp-cr-more>summary{padding:10px 0}
+@media (max-width:560px){
+  .sp-cg{grid-template-columns:20px repeat(var(--n),minmax(0,1fr)) 54px;gap:3px}
+  .sp-cg .sp-cr-bar,.sp-cg-hd span:nth-last-child(2){display:none}
+  .sp-cell{padding:4px 3px;gap:2px;font-size:11px;justify-content:center}
+  .sp-cell img{width:11px;height:11px}
+  .sp-cg b{font-size:12px}
+}

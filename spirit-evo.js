@@ -97,31 +97,23 @@
       });
       combos = next;
     });
-    // 슬롯 순서 무시하고 '어떤 옵션이 몇 개'로 합쳐서 보여줌 (슬롯별은 펼쳐보기)
-    var byCnt = {}, list = [];
-    combos.forEach(function (c) {
-      var cnt = S.STATS.map(function (st) { return c.ids.filter(function (id) { return id === st.id; }).length; });
-      var k = cnt.join(',');
-      if (!byCnt[k]) { byCnt[k] = { cnt: cnt, p: 0, items: [] }; list.push(byCnt[k]); }
-      byCnt[k].p += c.p; byCnt[k].items.push(c);
-    });
-    list.sort(function (a, b) { return b.p - a.p; });
-    var maxP = list[0].p, SHOW = 8;
-    var rowHtml = function (r) {
-      var pills = r.cnt.map(function (n, i) { return n ? S.statPill(S.STATS[i].id, '×' + n) : ''; }).join('');
-      r.items.sort(function (a, b) { return b.p - a.p; });
-      var detail = '<div class="sp-cr-det">' + r.items.map(function (c) {
-          return '<div><span class="sp-combo">' + c.ids.map(function (id, si) { return S.statPill(id, S.slotValue(g, si, id)); }).join('') +
-            '</span><span class="sp-pct sp-dim">' + S.fmtPct(c.p) + '</span></div>';
-        }).join('') + '</div>';
-      return '<details class="sp-cr"><summary><span class="sp-combo">' + pills + '</span>' +
-        '<span class="sp-cr-bar"><i style="width:' + (r.p / maxP * 100).toFixed(1) + '%"></i></span>' +
-        '<b class="sp-pct">' + S.fmtPct(r.p) + '</b></summary>' + detail + '</details>';
+    // 슬롯 순서 그대로, 슬롯별 칸을 맞춰서 표시 (확률 높은 순)
+    combos.sort(function (a, b) { return b.p - a.p; });
+    var maxP = combos[0].p, SHOW = 10;
+    var head = '<div class="sp-cg sp-cg-hd" style="--n:' + ds.length + '"><span>#</span>' +
+      ds.map(function (d, i) { return '<span>' + (i + 1) + '번</span>'; }).join('') + '<span></span><span>확률</span></div>';
+    var rowHtml = function (c, i) {
+      return '<div class="sp-cg' + (i === 0 ? ' top' : '') + '" style="--n:' + ds.length + '"><span class="rk">' + (i + 1) + '</span>' +
+        c.ids.map(function (id, si) {
+          var st = S.STAT_BY_ID[id];
+          return '<span class="sp-cell ' + st.base + '"><img src="' + S.ICON[st.base] + '" alt="">' + esc(S.slotValue(g, si, id)) + '</span>';
+        }).join('') +
+        '<span class="sp-cr-bar"><i style="width:' + (c.p / maxP * 100).toFixed(1) + '%"></i></span>' +
+        '<b class="sp-pct">' + S.fmtPct(c.p) + '</b></div>';
     };
-    $('ev-combos').innerHTML =
-      '<p class="u-note" style="margin-bottom:8px">결과로 나올 옵션 구성 (순서 무관) · 줄을 누르면 슬롯별 확률</p>' +
-      list.slice(0, SHOW).map(rowHtml).join('') +
-      (list.length > SHOW ? '<details class="sp-cr-more"><summary>나머지 ' + (list.length - SHOW) + '개 더 보기</summary>' + list.slice(SHOW).map(rowHtml).join('') + '</details>' : '');
+    $('ev-combos').innerHTML = '<div class="sp-cg-wrap">' + head + combos.slice(0, SHOW).map(rowHtml).join('') +
+      (combos.length > SHOW ? '<details class="sp-cr-more"><summary>나머지 ' + (combos.length - SHOW).toLocaleString() + '개 더 보기</summary>' +
+        combos.slice(SHOW).map(function (c, i) { return rowHtml(c, i + SHOW); }).join('') + '</details>' : '') + '</div>';
     $('ev-try').innerHTML = '';
   }
 

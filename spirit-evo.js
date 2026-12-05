@@ -10,9 +10,11 @@
 
   // 옵션 칩 (누르면 선택) — withAny: '무관' 칩 포함
   function statChips(sel, withAny, attrs) {
-    return '<div class="sp-chips" ' + attrs + '>' +
+    // 칩 순서: 윗줄 % (공 방 체), 아랫줄 + (공 방 체)
+    var order = ['atk%', 'def%', 'hp%', 'atk+', 'def+', 'hp+'].map(function (id) { return S.STAT_BY_ID[id]; });
+    return '<div class="sp-chips' + (withAny ? ' any' : '') + '" ' + attrs + '>' +
       (withAny ? '<button type="button" class="sp-chip any' + (sel ? '' : ' on') + '" data-id="">무관</button>' : '') +
-      S.STATS.map(function (s) {
+      order.map(function (s) {
         return '<button type="button" class="sp-chip ' + s.base + (s.id === sel ? ' on' : '') + '" data-id="' + s.id + '">' +
           '<img src="' + S.ICON[s.base] + '" alt="">' + s.label + '</button>';
       }).join('') + '</div>';

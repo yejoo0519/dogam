@@ -203,7 +203,17 @@
 .sp-grp{display:flex;flex-direction:column;gap:5px}
 @media (max-width:560px){.sp-chip{padding:4px 7px;font-size:12px}}
 .sp-grp .sp-combo{padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.03);border:1px solid var(--bd)}
-@media (max-width:560px){.sp-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.sp-chip{justify-content:center}}
+@media (max-width:560px){
+  /* 모바일: 슬롯마다 3×2 표 (윗줄 % / 아랫줄 +), 무관은 왼쪽 세로 칸 */
+  .sp-slot-row{flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--bd);margin-top:0}
+  .sp-slot-row:first-of-type{border-top:0}
+  .sp-slot-row>span{width:auto!important;padding:0;display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:700;color:var(--text2)}
+  .sp-slot-row>span em{display:inline;font-size:11.5px}
+  .sp-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+  .sp-chips.any{grid-template-columns:52px repeat(3,minmax(0,1fr))}
+  .sp-chips.any .sp-chip.any{grid-row:span 2}
+  .sp-chip{justify-content:center;min-height:36px;font-size:13px}
+}
 
 /* 결과 옵션 확률 (구성별 합산) */
 .sp-cr{border-bottom:1px solid var(--bd)}

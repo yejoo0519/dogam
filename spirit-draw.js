@@ -138,7 +138,7 @@
       html = top.map(function (sp, i) { return hexTile(sp, 400 - (top.length - 1) * W / 2 + i * W - 56, 116); }).join('') +
         bot.map(function (sp, i) { return hexTile(sp, 400 - (bot.length - 1) * W / 2 + i * W - 56, 232); }).join('');
     } else {
-      html = '<div class="pl-grid">' + res.map(function (sp) { return hexTile(sp, 0, 0); }).join('') + '</div>';
+      html = '<div class="pl-list"><div class="sp-cards">' + res.map(function (sp) { return S.card(sp, true); }).join('') + '</div></div>';
     }
     $('pl-result-in').innerHTML = html;
     $('pl-result').classList.toggle('many', res.length > 11);

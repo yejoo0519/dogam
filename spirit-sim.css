@@ -242,3 +242,19 @@
   .sp-cell img{width:11px;height:11px}
   .sp-cg b{font-size:12px}
 }
+
+/* 합성 모드 선택 (보유 옵션 / 역산) */
+.sp-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.sp-mode-b{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:14px 16px 14px 52px;text-align:left;
+  border:1px solid var(--bd2);border-radius:10px;background:var(--sf);color:var(--dim);cursor:pointer}
+.sp-mode-b b{font-size:15px;font-weight:700;color:var(--text2)}
+.sp-mode-b em{font-style:normal;font-size:12px;line-height:1.5;color:var(--dimmer)}
+.sp-mode-n{position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;background:var(--sf2);color:var(--dimmer);border:1px solid var(--bd2)}
+.sp-mode-b:hover{border-color:var(--accent-border)}
+.sp-mode-b.on{border-color:var(--gold);background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--gold)}
+.sp-mode-b.on b{color:var(--gold)}
+.sp-mode-b.on em{color:var(--dim)}
+.sp-mode-b.on .sp-mode-n{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+@media (max-width:560px){.sp-mode-b{padding:12px 10px 12px 42px}.sp-mode-n{left:10px;top:12px;width:22px;height:22px;font-size:12px}.sp-mode-b b{font-size:13.5px}}
+.sp-mode-b,.sp-mode-b b,.sp-mode-b em{white-space:normal;min-width:0;word-break:keep-all}

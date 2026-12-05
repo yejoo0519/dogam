@@ -208,9 +208,9 @@
     });
 
     $('ev-mode').addEventListener('click', function (e) {
-      var b = e.target.closest('.u-tab');
+      var b = e.target.closest('.sp-mode-b');
       if (!b) return;
-      $('ev-mode').querySelectorAll('.u-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $('ev-mode').querySelectorAll('.sp-mode-b').forEach(function (x) { x.classList.toggle('on', x === b); });
       $('ev-own').hidden = b.dataset.v !== 'own';
       $('ev-want').hidden = b.dataset.v !== 'want';
     });

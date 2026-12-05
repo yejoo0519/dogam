@@ -7,7 +7,7 @@
 <title>정령 합성 시뮬</title>
 <link id="theme-css" rel="stylesheet" href="./theme-dark.css">
 <link rel="stylesheet" href="./ui.css">
-<link rel="stylesheet" href="./spirit-sim.css?v=20261206l">
+<link rel="stylesheet" href="./spirit-sim.css?v=20261206m">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="./theme.js"></script>
 <script src="./sb_config.js?v=20261126c"></script>
@@ -26,9 +26,9 @@
   <div class="sp-noaccess" id="sp-noaccess" hidden>관리자만 볼 수 있는 페이지입니다.</div>
 
   <div id="sp-main" hidden>
-  <div class="u-tabs" id="ev-mode" style="margin-bottom:16px">
-    <button class="u-tab on" data-v="own">보유 옵션으로 합성</button>
-    <button class="u-tab" data-v="want">원하는 옵션 역산</button>
+  <div class="sp-mode" id="ev-mode">
+    <button class="sp-mode-b on" data-v="own" type="button"><span class="sp-mode-n">1</span><b>보유 옵션으로 합성</b><em>가진 재료 2마리 옵션을 넣으면 <br>결과 옵션 확률을 보여줘요</em></button>
+    <button class="sp-mode-b" data-v="want" type="button"><span class="sp-mode-n">2</span><b>원하는 옵션 역산</b><em>원하는 결과 옵션을 고르면 <br>필요한 재료 옵션을 찾아줘요</em></button>
   </div>
 
   <!-- 보유 옵션 -->
@@ -91,8 +91,8 @@
   </div>
 </main>
 </div>
-<script src="./spirit-data.js?v=20261206l"></script>
-<script src="./spirit-evo.js?v=20261206l"></script>
+<script src="./spirit-data.js?v=20261206m"></script>
+<script src="./spirit-evo.js?v=20261206m"></script>
 <script src="./ui.js"></script>
 <script>UI.shell({page:'spirit-evo',title:'정령 합성 시뮬',sub:'관리자 전용'});</script>
 </body>

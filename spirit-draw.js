@@ -8,7 +8,6 @@
 
   var state = { type: 'normal', up6: false, n: 10 };
   var acc = {};          // key → { label, draws, grades:{1..6} }
-  var spiritCount = {};  // 5·6성 이름 → { look, n }
   var cost = loadCost();
 
   function loadCost() {
@@ -46,10 +45,6 @@
     for (var i = 0; i < n; i++) {
       var sp = drawOne(table), g = sp.look.grade;
       a.draws++; a.grades[g]++; runGrades[g]++;
-      if (g >= 5) {
-        var c = spiritCount[sp.look.name] || (spiritCount[sp.look.name] = { look: sp.look, n: 0 });
-        c.n++;
-      }
       res.push(sp);
     }
     renderLast(res, runGrades);
@@ -68,7 +63,7 @@
     var sum = [6, 5, 4, 3, 2, 1].filter(function (g) { return rg[g]; }).map(function (g) { return g + '성 ' + rg[g].toLocaleString(); }).join(' · ');
     var shown = res.slice(0, SHOW_MAX);
     $('dr-last').innerHTML = '<p class="u-note" style="margin-bottom:10px">' + res.length.toLocaleString() + '회 — ' + sum + '</p>' +
-      '<div class="sp-cards">' + shown.map(S.card).join('') + '</div>' +
+      '<div class="sp-cards">' + shown.map(function (sp) { return S.card(sp, true); }).join('') + '</div>' +
       (res.length > SHOW_MAX ? '<div class="sp-more">높은 등급순 ' + SHOW_MAX + '마리만 표시 (외 ' + (res.length - SHOW_MAX).toLocaleString() + '마리)</div>' : '');
   }
 
@@ -97,13 +92,6 @@
       html = '<div class="u-lbl">총 소모</div><div class="u-row" style="gap:14px">' + tn.map(function (nm) {
         return '<span style="font-size:15px;font-weight:700">' + esc(nm) + ' <span class="sp-pct" style="color:var(--gold)">' + totals[nm].toLocaleString() + '</span></span>';
       }).join('') + '</div>' + html;
-    }
-    var sc = Object.keys(spiritCount).map(function (nm) { return spiritCount[nm]; })
-      .sort(function (a, b) { return b.look.grade - a.look.grade || b.n - a.n; });
-    if (sc.length) {
-      html += '<div class="u-lbl" style="margin-top:16px">5·6성 정령별 획득</div><div class="sp-looks">' + sc.map(function (c) {
-        return '<div class="sp-look"><img src="' + c.look.img + '" alt="" loading="lazy">' + esc(c.look.name) + S.stars(c.look.grade) + '<b>×' + c.n.toLocaleString() + '</b></div>';
-      }).join('') + '</div>';
     }
     $('dr-stats').innerHTML = html;
   }
@@ -144,7 +132,7 @@
     $('dr-up6').addEventListener('change', function () { state.up6 = this.checked; renderRate(); });
     $('dr-run').addEventListener('click', run);
     $('dr-reset').addEventListener('click', function () {
-      acc = {}; spiritCount = {};
+      acc = {};
       renderStats();
       $('dr-last').innerHTML = '<p class="u-note">뽑기를 누르면 결과가 나옵니다.</p>';
     });

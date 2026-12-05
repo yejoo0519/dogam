@@ -42,4 +42,5 @@
 .sp-more{margin-top:8px;font-size:12px;color:var(--dimmer)}
 .sp-cost-row{display:grid;grid-template-columns:64px 1fr 110px;gap:8px;align-items:center;margin-top:6px}
 .sp-cost-row>span{font-size:13px;font-weight:600}
+.u-tbl th:last-child,.u-tbl td:last-child{padding-right:8px}
 .sp-combo{display:flex;flex-wrap:wrap;gap:4px}

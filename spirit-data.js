@@ -125,12 +125,12 @@
   }
   function stars(n) { return '<span class="sp-stars">' + '★'.repeat(n) + '</span>'; }
   // sp: { look, stats:[id...] }
-  function card(sp) {
+  function card(sp, noImg) {
     var lk = sp.look, g = lk.grade;
     var opts = sp.stats.map(function (id, i) {
       return '<span class="sp-opt"><img src="' + ICON[STAT_BY_ID[id].base] + '" alt="">' + esc(slotValue(g, i, id)) + '</span>';
     }).join('');
-    return '<div class="sp-card g' + g + '"><div class="sp-card-top"><img src="' + lk.img + '" alt="" loading="lazy">' +
+    return '<div class="sp-card g' + g + '"><div class="sp-card-top">' + (noImg ? '' : '<img src="' + lk.img + '" alt="" loading="lazy">') +
       '<div><div class="sp-card-nm">' + esc(lk.name) + '</div>' + stars(g) +
       ' <span class="sp-elem" style="color:' + lk.elem.color + '">' + esc(lk.elem.name) + '</span></div></div>' +
       '<div class="sp-opts">' + opts + '</div></div>';

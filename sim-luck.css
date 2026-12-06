@@ -162,3 +162,4 @@
 .lk-det-row{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;border-top:1px solid #ffffff1a;color:#cfcbd6}
 .lk-det-row b{color:#fff;font-weight:700}
 .lk-det-big{display:block;width:84px;height:84px;object-fit:contain;max-width:none;margin:8px auto 0}
+.lb.lb-wide{max-width:1040px}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>드래곤 뽑기 시뮬 (초안)</title>
+<link id="theme-css" rel="stylesheet" href="./theme-dark.css">
+<link rel="stylesheet" href="./ui.css">
+<link rel="stylesheet" href="./spirit-sim.css?v=20261206p">
+<link rel="stylesheet" href="./sim-luck.css?v=20261206m">
+<link rel="stylesheet" href="./dragon-draw.css?v=20261206a">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<script src="./sb_config.js?v=20261126c"></script>
+<script src="./cham-access.js"></script>
+</head>
+<body class="u">
+<div class="u-app">
+<main class="u-wrap">
+  <div class="u-page-t"><h1>드래곤 뽑기 시뮬</h1><span class="s">초안 · 관리자 전용 · 인게임 확률 정보 기준</span></div>
+
+  <div class="sp-noaccess" id="sp-noaccess" hidden>관리자만 볼 수 있는 페이지입니다.</div>
+
+  <div id="lb-main" class="lb lb-wide" hidden>
+    <div class="lk-wrap" id="lk-wrap"><div class="lk-stage dd-stage" id="lk-stage">
+      <img class="lk-abs" src="./assets/dragon-draw/bg1.webp" style="left:0;top:0;width:800px;height:480px" alt="">
+      <img class="lk-abs" src="./assets/dragon-draw/bg2.png" style="left:2px;top:1.5px;width:796px;height:477px" alt="">
+      <img class="lk-abs" src="./assets/dragon-draw/bg3.webp" style="left:191px;top:16px;width:592px;height:448px" alt="">
+
+      <button class="dd-tab on" data-mode="pickup" style="top:18px" type="button"><img src="./assets/dragon-draw/tab_n1.png" alt="픽업 드래곤 뽑기"></button>
+      <button class="dd-tab" data-mode="premium" style="top:83px" type="button"><img src="./assets/dragon-draw/tab_n2.png" alt="프리미엄 드래곤 뽑기"></button>
+      <div class="dd-tab off" style="top:148px"><img src="./assets/dragon-draw/tab_n3.png" alt="미스터리 드래곤 뽑기"></div>
+      <div class="dd-tab off" style="top:213px"><img src="./assets/dragon-draw/tab_n4.png" alt="알 상점"></div>
+
+      <div class="dd-note">획득한 드래곤은 알 형태로 가방에 지급됩니다.</div>
+      <button class="lk-ibtn" id="lk-info-btn" style="left:205px;top:142px" type="button" aria-label="확률 정보"><img src="./assets/lucky-box/information_bt.png" alt=""><span>확률 정보</span></button>
+
+      <div class="dd-pick" id="dd-pick">
+        <div class="dd-gauge"><i id="dd-gauge-fill"></i><span id="dd-gauge-t">0 / 100</span></div>
+        <div class="dd-gicon"><img class="dd-gglow" src="./assets/dragon-draw/ef_mini1.png" alt=""><img id="dd-gegg" alt=""></div>
+        <img class="lk-abs" src="./assets/dragon-draw/pack_pickup.webp" style="left:407px;top:113px;width:177px;height:253px" alt="">
+        <img class="lk-abs" src="./assets/dragon-draw/up.png" style="left:368px;top:97px;width:64px;height:64px" alt="">
+      </div>
+      <div class="dd-prem" id="dd-prem" hidden>
+        <img class="lk-abs" src="./assets/dragon-draw/pack_premium.webp" style="left:301px;top:21px;width:372px;height:373px" alt="">
+      </div>
+
+      <button class="dd-buy" data-n="1" style="left:251px" type="button"><img src="./assets/dragon-draw/bt_dia1.png" alt=""><span class="dd-buy-l">1회 뽑기</span><span class="dd-buy-p"><img src="./assets/dragon-draw/dia.png" alt="">100</span></button>
+      <button class="dd-buy" data-n="11" style="left:556px" type="button"><img src="./assets/dragon-draw/bt_dia2.png" alt=""><span class="dd-buy-l">10+1회 뽑기</span><span class="dd-buy-p"><img src="./assets/dragon-draw/dia.png" alt="">1000</span></button>
+
+      <div class="lk-res dd-res" id="lk-res" hidden>
+        <div class="lk-grid" id="lk-grid"></div>
+        <div class="dd-res-t">획득한 드래곤은 알 형태로 가방에 지급됩니다.</div>
+        <button class="dd-again" id="lk-again" type="button"><img src="./assets/dragon-draw/bt_again.png" alt=""><span>다시 뽑기</span></button>
+      </div>
+      <div class="lk-det dd-det" id="lk-det" hidden><div class="dd-card-wrap" id="dd-card"></div></div>
+      <div class="lk-pop" id="lk-pop" hidden><div class="lk-pop-box">
+        <div class="lk-pop-hd"><span class="lk-pop-title" id="lk-pop-title">픽업 드래곤</span><input id="lk-search" type="search" placeholder="🔍" aria-label="드래곤 검색"></div>
+        <div class="lk-pop-bd" id="lk-table"></div>
+        <button class="lk-pop-x" id="lk-pop-x" type="button" aria-label="닫기">✕</button>
+      </div></div>
+    </div></div>
+
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label">뽑기 횟수</div><div class="stat-value" id="dd-count">0회</div></div>
+      <div class="stat-card"><div class="stat-label">사용 다이아</div><div class="stat-value" id="dd-cost">0개</div></div>
+    </div>
+    <div class="special-counter" id="dd-counter"></div>
+    <div class="history-title">최근 뽑기 기록</div>
+    <div class="history-list" id="dd-history"></div>
+    <button class="reset-btn" id="dd-reset" type="button">초기화</button>
+  </div>
+</main>
+</div>
+<script src="./sim-luck-img.js?v=20261206q"></script>
+<script src="./dragon-draw-data.js?v=20261206a"></script>
+<script src="./dragon-draw.js?v=20261206b"></script>
+<script>
+(async function () {
+  var ok = false;
+  try { ok = !!(typeof getUser === 'function' && getUser()) && await ChamAccess.isAdmin(); } catch (_) {}
+  if (!ok) { document.getElementById('sp-noaccess').hidden = false; return; }
+  document.getElementById('lb-main').hidden = false;
+  window.dispatchEvent(new Event('resize'));
+})();
+</script>
+<script src="./ui.js"></script>
+<script>UI.shell({page:'dragon-draw',title:'드래곤 뽑기 시뮬',sub:'초안 · 관리자 전용'});</script>
+</body>
+</html>

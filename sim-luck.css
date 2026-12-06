@@ -96,25 +96,35 @@
 .lk-tile{position:absolute;width:84px;height:84px}
 .lk-tile-in{position:absolute;inset:0;border-radius:12px;background:#1b1b1d;border:3px solid #3b3b3e;
   box-shadow:inset 0 0 0 2px #0c0c0d,0 3px 0 #000;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.lk-tile-in img{width:62px;height:62px;object-fit:contain}
+.lk-tile-in img{max-width:none;width:62px;height:62px;object-fit:contain}
 .lk-tile-in b{position:absolute;right:6px;bottom:3px;font-size:15px;font-weight:400;
   text-shadow:-1.2px -1.2px 0 #000,1.2px -1.2px 0 #000,-1.2px 1.2px 0 #000,1.2px 1.2px 0 #000}
 .lk-tile-nm{font-family:var(--u-sans,sans-serif);font-size:11px;font-weight:700;line-height:1.25;text-align:center;padding:0 5px 12px;word-break:keep-all}
-/* 보상 드래곤 속성별 칸 색 (밝은 안쪽 + 속성 테두리) */
-.lk-tile[class*=" el-"] .lk-tile-in{background:radial-gradient(circle at 50% 42%,#f4f4f4,#b9b9b9 75%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),0 3px 0 #000}
-.lk-tile.el-light .lk-tile-in{border-color:#f3c23a;background:radial-gradient(circle at 50% 42%,#fff6dc,#d9b874 75%)}
-.lk-tile.el-water .lk-tile-in{border-color:#2f9bff;background:radial-gradient(circle at 50% 42%,#e2f1ff,#86b6e6 75%)}
-.lk-tile.el-wind .lk-tile-in{border-color:#3fcf3f;background:radial-gradient(circle at 50% 42%,#e4fbe0,#8cc884 75%)}
-.lk-tile.el-fire .lk-tile-in{border-color:#ff5a3a;background:radial-gradient(circle at 50% 42%,#ffe6df,#e09a86 75%)}
-.lk-tile.el-earth .lk-tile-in{border-color:#c98a3a;background:radial-gradient(circle at 50% 42%,#fbeedc,#c8a47a 75%)}
-.lk-tile.el-dark .lk-tile-in{border-color:#a45cff;background:radial-gradient(circle at 50% 42%,#efe4ff,#a98ad0 75%)}
-.lk-tile.el-dawn .lk-tile-in{border-color:#d9d9d9}
-.lk-tile.el-dusk .lk-tile-in{border-color:#e48a3a}
-.lk-tile.el-night .lk-tile-in{border-color:#3b3b3e;background:#1b1b1d}
+/* 보상 드래곤 속성별 칸 (element_1~6 프레임 + back_dragon 빛살) */
+.lk-tile[class*=" el-"] .lk-tile-in{border:0;border-radius:0;box-shadow:0 3px 0 #000;border-radius:12px;background:url(./assets/lucky-box/element_1.png) 0 0/100% 100%}
+.lk-tile[class*=" el-"] .lk-tile-in::before{content:"";position:absolute;inset:7px;border-radius:6px;background:url(./assets/lucky-box/back_dragon.png) center/140% 140%;opacity:.4;mix-blend-mode:luminosity}
+.lk-tile[class*=" el-"] .lk-tile-in img{position:relative}
+.lk-tile.el-earth .lk-tile-in{background-image:url(./assets/lucky-box/element_1.png)}
+.lk-tile.el-water .lk-tile-in{background-image:url(./assets/lucky-box/element_2.png)}
+.lk-tile.el-fire .lk-tile-in{background-image:url(./assets/lucky-box/element_3.png)}
+.lk-tile.el-wind .lk-tile-in{background-image:url(./assets/lucky-box/element_4.png)}
+.lk-tile.el-light .lk-tile-in{background-image:url(./assets/lucky-box/element_5.png)}
+.lk-tile.el-dark .lk-tile-in{background-image:url(./assets/lucky-box/element_6.png)}
+.lk-tile.el-dawn .lk-tile-in,.lk-tile.el-dusk .lk-tile-in,.lk-tile.el-night .lk-tile-in{background-image:url(./assets/lucky-box/element_0.png)}
 /* 블라드·마누스·커스리퍼 오라 (effect.png) */
 .lk-tile.aura{z-index:1}
 .lk-rays{position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;pointer-events:none;animation:lk-pulse 1.4s ease-in-out infinite}
 @keyframes lk-pulse{50%{opacity:.8;transform:scale(1.07)}}
+/* 1회 열기 결과 (크게 + 빛살) */
+.lk-res.one{background:rgba(0,0,0,.93)}
+.lk-one-nm{position:absolute;left:220px;right:220px;top:92px;height:42px;display:flex;align-items:center;justify-content:center;font-family:GodoM,GodoB,var(--u-sans,sans-serif);font-size:19px;
+  background:linear-gradient(90deg,transparent,#000c 25%,#000c 75%,transparent);border-top:1px solid;border-bottom:1px solid;border-image:linear-gradient(90deg,transparent,#a8761f,transparent) 1}
+.lk-one{position:absolute;left:235px;top:77px;width:330px;height:330px}
+.lk-one img{max-width:none}
+.lk-one .lk-rays{left:0;top:0;width:330px;height:330px;margin:0;animation:lk-spin 14s linear infinite}
+@keyframes lk-spin{to{transform:rotate(360deg)}}
+.lk-one-img{position:absolute;left:93px;top:93px;width:144px;height:144px;object-fit:contain;filter:drop-shadow(0 0 10px #fff8)}
+.lk-one-txt{position:absolute;left:75px;top:145px;width:180px;text-align:center;font-size:18px}
 .lk-btn{position:absolute;top:404px;width:159px;height:43px;border:0;border-radius:8px;cursor:pointer;color:#fff;font-family:inherit;font-size:21px;
   text-shadow:-1.5px -1.5px 0 #0008,1.5px -1.5px 0 #0008,-1.5px 1.5px 0 #0008,1.5px 1.5px 0 #0008;box-shadow:0 4px 0 #0009,inset 0 2px 0 #fff3}
 .lk-btn.blue{left:185px;background:linear-gradient(#2f8ff0,#1565c8)}

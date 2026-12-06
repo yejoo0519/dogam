@@ -32,7 +32,15 @@
     // bHist는 let이라 window에 없을 수 있음 → b-history에서 읽기
     if (!got.length) got = readHist(n);
     var html = '';
-    if (n === 1) html = tile(got[0], 360, 160);
+    var one = n === 1;
+    $('lk-res').classList.toggle('one', one);
+    $('lk-res-t').textContent = one ? '행운의 상자 에서 아이템을 획득하였습니다.' : '수령한 보상은 우편함으로 지급됩니다.';
+    if (one) {
+      var h = got[0], src = icon(h.name);
+      html = '<div class="lk-one-nm">' + esc(h.name) + ' x' + h.qty + '</div><div class="lk-one">' +
+        '<img class="lk-rays" src="./assets/lucky-box/effect.png" alt="">' +
+        (src ? '<img class="lk-one-img" src="' + src + '" alt="">' : '<div class="lk-one-txt">' + esc(h.name) + '</div>') + '</div>';
+    }
     else got.forEach(function (h, i) { html += tile(h, 163 + (i % 5) * 96, 117 + Math.floor(i / 5) * 96); });
     $('lk-grid').innerHTML = html;
     $('lk-res').hidden = false;

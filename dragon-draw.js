@@ -68,10 +68,6 @@
   function stats() {
     $('dd-count').textContent = cnt.toLocaleString() + '회';
     $('dd-cost').textContent = dia.toLocaleString() + '개';
-    var pk = P.pickup.pickup;
-    $('dd-counter').innerHTML = [[pk, badge.pick], ['SS 등급', badge.ss], ['S 등급', badge.s]].map(function (b) {
-      return '<div class="counter-badge"><span class="badge-name">' + esc(b[0]) + '</span><span style="color:#bbb;font-size:11px;">총</span><span class="badge-count">' + b[1] + '회</span></div>';
-    }).join('');
     $('dd-history').innerHTML = hist.slice(0, 100).map(function (h) {
       var c = h.it.pickup ? ' style="color:#fbbf24;font-weight:700"' : h.it.grade === 'SS' ? ' style="color:#c084fc"' : h.it.grade === 'S' ? ' style="color:#60a5fa"' : '';
       return '<div class="history-item"><span><span class="num">#' + h.no + '</span><span' + c + '>' + esc(h.it.name) + '</span></span><span>' + (h.mode === 'pickup' ? '픽업' : '프리미엄') + '</span></div>';

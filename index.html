@@ -525,7 +525,12 @@
         <div class="calc-groups" data-layout="row">
           <div class="calc-group"><h4 class="cat-sub">정령</h4><div class="cards">
           <div class="card card-split"><span class="icon-tile violet">정령</span><div class="card-body"><div class="card-title">정령 시뮬레이터</div><div class="card-desc">정령 뽑기 · 정령 합성 확률 시뮬</div></div><span class="card-subs"><a href="./spirit-draw.html">뽑기</a><a href="./spirit-evo.html">합성</a></span></div>
-          <a href="./sim-luck.html" class="card" id="sim-luck-card" style="display:none"><span class="icon-tile amber">초안</span><div class="card-body"><div class="card-title">종합 확률 시뮬 (관리자·초안)</div><div class="card-desc">행운의 상자 · 픽업 · 길드 · 펜던트 · 이벤트</div></div></a>
+          </div></div>
+          <div class="calc-group lk-admin-row" style="display:none"><h4 class="cat-sub">행운의 상자</h4><div class="cards">
+          <a href="./lucky-box.html" class="card"><span class="icon-tile amber">상자</span><div class="card-body"><div class="card-title">행운의 상자 시뮬 (관리자·초안)</div><div class="card-desc">행운의 열쇠 1회·10회 열기 · 인게임 확률 정보</div></div></a>
+          </div></div>
+          <div class="calc-group lk-admin-row" style="display:none"><h4 class="cat-sub">기타</h4><div class="cards">
+          <a href="./sim-luck.html" class="card"><span class="icon-tile amber">초안</span><div class="card-body"><div class="card-title">종합 확률 시뮬 (관리자·초안)</div><div class="card-desc">픽업 · 길드 · 펜던트 · 이벤트</div></div></a>
           </div></div>
         </div>
       </section>
@@ -693,8 +698,7 @@
       if(user.is_admin){
         const t=document.getElementById('tab-admin');
         if(t) t.style.display='';
-        const sl=document.getElementById('sim-luck-card');
-        if(sl) sl.style.display='';
+        document.querySelectorAll('.lk-admin-row').forEach(function(r){ r.style.display=''; });
         loadAdminMembers();
       }
     }else{

@@ -8,7 +8,7 @@
 <link id="theme-css" rel="stylesheet" href="./theme-dark.css">
 <link rel="stylesheet" href="./ui.css">
 <link rel="stylesheet" href="./spirit-sim.css?v=20261206p">
-<link rel="stylesheet" href="./sim-luck.css?v=20261206c">
+<link rel="stylesheet" href="./sim-luck.css?v=20261206d">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="./theme.js"></script>
 <script src="./sb_config.js?v=20261126c"></script>
@@ -19,64 +19,20 @@
 <main class="u-wrap">
   <div class="u-page-t"><h1>종합 확률 시뮬</h1><span class="s">초안 · 관리자 전용 · 기존 Luckbox 이식</span></div>
 
-  <nav class="u-seg solid sp-nav lb-nav">
-    <a class="u-chip" href="./spirit-draw.html">정령 뽑기</a>
-    <a class="u-chip" href="./spirit-evo.html">정령 합성</a>
-    <a class="u-chip on" href="./sim-luck.html">기타 뽑기</a>
-  </nav>
 
   <div class="sp-noaccess" id="sp-noaccess" hidden>관리자만 볼 수 있는 페이지입니다.</div>
 
   <div id="lb-main" class="lb" hidden>
-  <p class="lb-draft">초안: 기존 Luckbox 사이트 기능·확률을 그대로 옮겨온 상태입니다. 화면은 디비룡 테마로만 맞췄고, 인게임 화면 재현·확률 재검증은 아직 안 했습니다.</p>
+  <p class="lb-draft">초안: 기존 Luckbox 사이트 기능·확률을 그대로 옮겨온 상태입니다. (행운의 상자는 별도 페이지로 분리) 화면은 디비룡 테마로만 맞췄고, 인게임 화면 재현·확률 재검증은 아직 안 했습니다.</p>
   <div class="u-seg lb-tabs">
-    <button class="u-chip on" data-tab="box" onclick="switchTab('box')">행운의 상자</button>
-    <button class="u-chip" data-tab="pickup" onclick="switchTab('pickup')">픽업 뽑기</button>
+    <button class="u-chip on" data-tab="pickup" onclick="switchTab('pickup')">픽업 뽑기</button>
     <button class="u-chip" data-tab="guild" onclick="switchTab('guild')">길드 뽑기</button>
     <button class="u-chip" data-tab="pendant" onclick="switchTab('pendant')">펜던트</button>
     <button class="u-chip" data-tab="event" onclick="switchTab('event')">이벤트</button>
   </div>
 
-  <div class="tab-content active" id="tab-box">
-    <div class="lk-wrap" id="lk-wrap"><div class="lk-stage" id="lk-stage">
-      <img class="lk-bg" src="./assets/sim-luck/lucky_bg.jpg" alt="">
-      <div class="lk-keycnt"><span id="lk-used">0</span></div>
-      <button class="lk-hit" style="left:391px;top:355px;width:171px;height:53px" data-n="1" aria-label="1회 열기"></button>
-      <button class="lk-hit" style="left:596px;top:355px;width:171px;height:53px" data-n="10" aria-label="10회 열기"></button>
-      <button class="lk-hit" id="lk-info-btn" style="left:664px;top:64px;width:110px;height:36px" aria-label="확률 정보"></button>
-      <div class="lk-res" id="lk-res" hidden>
-        <div class="lk-res-t">수령한 보상은 우편함으로 지급됩니다.</div>
-        <div class="lk-grid" id="lk-grid"></div>
-        <button class="lk-btn blue" id="lk-again" type="button">계속 열기</button>
-        <button class="lk-btn gray" id="lk-stop" type="button">그만 열기</button>
-      </div>
-      <div class="lk-pop" id="lk-pop" hidden><div class="lk-pop-box">
-        <div class="lk-pop-hd"><span class="lk-pop-title">행운의 상자</span><input id="lk-search" type="search" placeholder="🔍" aria-label="아이템 검색"></div>
-        <div class="lk-pop-bd" id="lk-table"></div>
-        <button class="lk-pop-x" id="lk-pop-x" type="button" aria-label="닫기">✕</button>
-      </div></div>
-    </div></div>
-    <div class="stats">
-      <div class="stat-card"><div class="stat-label">뽑기 횟수</div><div class="stat-value" id="b-count">0회</div></div>
-      <div class="stat-card"><div class="stat-label">사용 금액</div><div class="stat-value" id="b-cost">0원</div></div>
-    </div>
-    <div class="btn-row">
-      <button class="box-btn one" onclick="bDrawOne()">상자 열기 (1회)</button>
-      <button class="box-btn ten" onclick="bDrawTen()">상자 열기 (10회)</button>
-    </div>
-    <div class="special-counter" id="b-special-counter" style="display:none;"></div>
-    <div class="special-notice" id="b-special-notice">
-      <div class="special-title">✨ 희귀 아이템 획득!</div>
-      <div class="special-body" id="b-special-body"></div>
-    </div>
-    <div class="result-area" id="b-result-area"><span class="result-empty">상자를 눌러 아이템을 뽑아보세요</span></div>
-    <div class="history-title">최근 뽑기 기록</div>
-    <div class="history-list" id="b-history"></div>
-    <button class="reset-btn" onclick="bReset()">초기화</button>
-  </div>
-
   <!-- 탭2: 픽업 뽑기 -->
-  <div class="tab-content" id="tab-pickup">
+  <div class="tab-content active" id="tab-pickup">
     <div class="toggle-row">
       <span class="toggle-label">뽑기 모드</span>
       <div class="toggle-wrap">
@@ -300,8 +256,7 @@
 </main>
 </div>
 <script src="./sim-luck-img.js?v=20261206b"></script>
-<script src="./sim-luck.js?v=20261206b"></script>
-<script src="./sim-luck-box.js?v=20261206a"></script>
+<script src="./sim-luck.js?v=20261206c"></script>
 <script>
 (async function () {
   var ok = false;

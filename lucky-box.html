@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>행운의 상자 시뮬 (초안)</title>
+<link id="theme-css" rel="stylesheet" href="./theme-dark.css">
+<link rel="stylesheet" href="./ui.css">
+<link rel="stylesheet" href="./spirit-sim.css?v=20261206p">
+<link rel="stylesheet" href="./sim-luck.css?v=20261206d">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<script src="./sb_config.js?v=20261126c"></script>
+<script src="./cham-access.js"></script>
+</head>
+<body class="u">
+<div class="u-app">
+<main class="u-wrap">
+  <div class="u-page-t"><h1>행운의 상자 시뮬</h1><span class="s">초안 · 관리자 전용 · 인게임 확률 정보 기준</span></div>
+
+  <div class="sp-noaccess" id="sp-noaccess" hidden>관리자만 볼 수 있는 페이지입니다.</div>
+
+  <div id="lb-main" class="lb" hidden>
+  <div class="tab-content active" id="tab-box">
+    <div class="lk-wrap" id="lk-wrap"><div class="lk-stage" id="lk-stage">
+      <img class="lk-bg" src="./assets/sim-luck/lucky_bg.jpg" alt="">
+      <div class="lk-keycnt"><span id="lk-used">0</span></div>
+      <button class="lk-hit" style="left:391px;top:355px;width:171px;height:53px" data-n="1" aria-label="1회 열기"></button>
+      <button class="lk-hit" style="left:596px;top:355px;width:171px;height:53px" data-n="10" aria-label="10회 열기"></button>
+      <button class="lk-hit" id="lk-info-btn" style="left:664px;top:64px;width:110px;height:36px" aria-label="확률 정보"></button>
+      <div class="lk-res" id="lk-res" hidden>
+        <div class="lk-res-t">수령한 보상은 우편함으로 지급됩니다.</div>
+        <div class="lk-grid" id="lk-grid"></div>
+        <button class="lk-btn blue" id="lk-again" type="button">계속 열기</button>
+        <button class="lk-btn gray" id="lk-stop" type="button">그만 열기</button>
+      </div>
+      <div class="lk-pop" id="lk-pop" hidden><div class="lk-pop-box">
+        <div class="lk-pop-hd"><span class="lk-pop-title">행운의 상자</span><input id="lk-search" type="search" placeholder="🔍" aria-label="아이템 검색"></div>
+        <div class="lk-pop-bd" id="lk-table"></div>
+        <button class="lk-pop-x" id="lk-pop-x" type="button" aria-label="닫기">✕</button>
+      </div></div>
+    </div></div>
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label">뽑기 횟수</div><div class="stat-value" id="b-count">0회</div></div>
+      <div class="stat-card"><div class="stat-label">사용 금액</div><div class="stat-value" id="b-cost">0원</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="box-btn one" onclick="bDrawOne()">상자 열기 (1회)</button>
+      <button class="box-btn ten" onclick="bDrawTen()">상자 열기 (10회)</button>
+    </div>
+    <div class="special-counter" id="b-special-counter" style="display:none;"></div>
+    <div class="special-notice" id="b-special-notice">
+      <div class="special-title">✨ 희귀 아이템 획득!</div>
+      <div class="special-body" id="b-special-body"></div>
+    </div>
+    <div class="result-area" id="b-result-area"><span class="result-empty">상자를 눌러 아이템을 뽑아보세요</span></div>
+    <div class="history-title">최근 뽑기 기록</div>
+    <div class="history-list" id="b-history"></div>
+    <button class="reset-btn" onclick="bReset()">초기화</button>
+  </div>
+
+  </div>
+</main>
+</div>
+<script src="./sim-luck-img.js?v=20261206b"></script>
+<script src="./lucky-box-data.js?v=20261206a"></script>
+<script src="./sim-luck-box.js?v=20261206b"></script>
+<script>
+(async function () {
+  var ok = false;
+  try { ok = !!(typeof getUser === 'function' && getUser()) && await ChamAccess.isAdmin(); } catch (_) {}
+  if (!ok) { document.getElementById('sp-noaccess').hidden = false; return; }
+  document.getElementById('lb-main').hidden = false;
+  window.dispatchEvent(new Event('resize'));
+})();
+</script>
+<script src="./ui.js"></script>
+<script>UI.shell({page:'lucky-box',title:'행운의 상자 시뮬',sub:'초안 · 관리자 전용'});</script>
+</body>
+</html>

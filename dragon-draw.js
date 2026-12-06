@@ -68,9 +68,6 @@
   function stats() {
     $('dd-count').textContent = cnt.toLocaleString() + '회';
     $('dd-cost').textContent = dia.toLocaleString() + '개';
-    var g = pickDraws % 100;
-    $('dd-gauge-fill').style.width = g + '%';
-    $('dd-gauge-t').textContent = g + ' / 100';
     var pk = P.pickup.pickup;
     $('dd-counter').innerHTML = [[pk, badge.pick], ['SS 등급', badge.ss], ['S 등급', badge.s]].map(function (b) {
       return '<div class="counter-badge"><span class="badge-name">' + esc(b[0]) + '</span><span style="color:#bbb;font-size:11px;">총</span><span class="badge-count">' + b[1] + '회</span></div>';
@@ -100,8 +97,6 @@
   }
   function fit() { $('lk-stage').style.transform = 'scale(' + ($('lk-wrap').clientWidth / 800) + ')'; }
 
-  var egg = img(P.pickup.pickup, 1);
-  if (egg) $('dd-gegg').src = egg;
   document.querySelectorAll('.dd-tab[data-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
   document.querySelectorAll('.dd-buy').forEach(function (b) { b.addEventListener('click', function () { draw(+b.dataset.n); }); });
   $('lk-again').addEventListener('click', function () { draw(lastN); });

@@ -12,6 +12,7 @@
     if (t3 !== t && MAP[t3] && MAP[t3].indexOf('dragon/') === 0) return MAP[t3];
     return null;
   }
+  window.LB_IMG = find;
   function ownText(el) {
     var s = '';
     for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3) s += n.nodeValue;

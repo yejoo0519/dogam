@@ -8,7 +8,7 @@
 <link id="theme-css" rel="stylesheet" href="./theme-dark.css">
 <link rel="stylesheet" href="./ui.css">
 <link rel="stylesheet" href="./spirit-sim.css?v=20261206p">
-<link rel="stylesheet" href="./sim-luck.css?v=20261206b">
+<link rel="stylesheet" href="./sim-luck.css?v=20261206c">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="./theme.js"></script>
 <script src="./sb_config.js?v=20261126c"></script>
@@ -38,6 +38,24 @@
   </div>
 
   <div class="tab-content active" id="tab-box">
+    <div class="lk-wrap" id="lk-wrap"><div class="lk-stage" id="lk-stage">
+      <img class="lk-bg" src="./assets/sim-luck/lucky_bg.jpg" alt="">
+      <div class="lk-keycnt"><span id="lk-used">0</span></div>
+      <button class="lk-hit" style="left:391px;top:355px;width:171px;height:53px" data-n="1" aria-label="1회 열기"></button>
+      <button class="lk-hit" style="left:596px;top:355px;width:171px;height:53px" data-n="10" aria-label="10회 열기"></button>
+      <button class="lk-hit" id="lk-info-btn" style="left:664px;top:64px;width:110px;height:36px" aria-label="확률 정보"></button>
+      <div class="lk-res" id="lk-res" hidden>
+        <div class="lk-res-t">수령한 보상은 우편함으로 지급됩니다.</div>
+        <div class="lk-grid" id="lk-grid"></div>
+        <button class="lk-btn blue" id="lk-again" type="button">계속 열기</button>
+        <button class="lk-btn gray" id="lk-stop" type="button">그만 열기</button>
+      </div>
+      <div class="lk-pop" id="lk-pop" hidden><div class="lk-pop-box">
+        <div class="lk-pop-hd"><span class="lk-pop-title">행운의 상자</span><input id="lk-search" type="search" placeholder="🔍" aria-label="아이템 검색"></div>
+        <div class="lk-pop-bd" id="lk-table"></div>
+        <button class="lk-pop-x" id="lk-pop-x" type="button" aria-label="닫기">✕</button>
+      </div></div>
+    </div></div>
     <div class="stats">
       <div class="stat-card"><div class="stat-label">뽑기 횟수</div><div class="stat-value" id="b-count">0회</div></div>
       <div class="stat-card"><div class="stat-label">사용 금액</div><div class="stat-value" id="b-cost">0원</div></div>
@@ -281,8 +299,9 @@
   </div>
 </main>
 </div>
-<script src="./sim-luck-img.js?v=20261206a"></script>
-<script src="./sim-luck.js?v=20261206a"></script>
+<script src="./sim-luck-img.js?v=20261206b"></script>
+<script src="./sim-luck.js?v=20261206b"></script>
+<script src="./sim-luck-box.js?v=20261206a"></script>
 <script>
 (async function () {
   var ok = false;

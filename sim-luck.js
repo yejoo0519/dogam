@@ -16,7 +16,7 @@ function switchTab(tab) {
 
 /* ===== 탭1: 행운의 상자 ===== */
 const ITEMS = [
-  {name:"블라드",qty:1,prob:0.0500,special:true},{name:"마누스",qty:1,prob:0.0500,special:true},{name:"마누스 장식",qty:1,prob:0.1000,special:true},
+  {name:"블라드",qty:1,prob:0.0500,special:true},{name:"마누스",qty:1,prob:0.0500,special:true},{name:"적월의 마누스",qty:1,prob:0.1000,special:true},
   {name:"더블 맥스 Lv+1",qty:3,prob:0.3000},{name:"더블 맥스 Lv+1",qty:5,prob:0.1500},
   {name:"강림 강화곤",qty:1,prob:0.5500},{name:"커스리퍼",qty:1,prob:0.0500,special:true},
   {name:"미티어 SSS",qty:1,prob:0.0100},{name:"미티어 SS",qty:1,prob:0.1000},{name:"미티어 S",qty:1,prob:0.5000},
@@ -32,7 +32,7 @@ const ITEMS = [
   {name:"마르바스",qty:1,prob:1.0000},{name:"아실리",qty:1,prob:1.0000},{name:"다로스",qty:1,prob:1.0000},
   {name:"말로단",qty:1,prob:1.0000},{name:"아라카",qty:1,prob:1.0000},{name:"카르나",qty:1,prob:1.0000},
   {name:"센투라",qty:1,prob:1.0000},{name:"쿠베라",qty:1,prob:1.0000},{name:"카루라",qty:1,prob:1.0000},
-  {name:"오르도",qty:1,prob:1.0000},{name:"푸투름",qty:1,prob:1.0000},{name:"세크레타",qty:1,prob:1.0000},
+  {name:"오르도",qty:1,prob:1.0000},{name:"푸투룸",qty:1,prob:1.0000},{name:"세크레타",qty:1,prob:1.0000},
   {name:"달의 정수",qty:30,prob:1.0000},{name:"물의 정수",qty:30,prob:1.0000},{name:"태양의 정수",qty:30,prob:1.0000},
   {name:"불의 정수",qty:30,prob:1.0000},{name:"땅의 정수",qty:30,prob:1.0000},
   {name:"정령 고급 뽑기권",qty:1,prob:1.0000},{name:"정령 최고급 뽑기권",qty:1,prob:0.5000},
@@ -51,19 +51,20 @@ const ITEMS = [
   {name:"이계의 수정(옐로우)",qty:100,prob:1.0000},{name:"이계의 수정(레드)",qty:100,prob:1.0000},{name:"이계의 수정(블루)",qty:100,prob:1.0000},
   {name:"이계의 수정(블랙)",qty:100,prob:1.0000},{name:"이계의 수정(퍼플)",qty:100,prob:1.0000},
   {name:"꿈의 조각(레드)",qty:15,prob:1.0000},{name:"꿈의 조각(블루)",qty:15,prob:1.0000},{name:"꿈의 조각(옐로우)",qty:15,prob:1.0000},
-  {name:"꿈의 정수(중급)",qty:3,prob:2.5000},{name:"꿈의 정수(상급)",qty:2,prob:2.0000},{name:"꿈의 정수(최상급)",qty:1,prob:1.5000},
+  {name:"꿈의 정수(중급)",qty:3,prob:2.5000},{name:"꿈의 정수(상급)",qty:1,prob:2.0000},{name:"꿈의 정수(최상급)",qty:1,prob:1.5000},
   {name:"강철의 망치",qty:1,prob:3.0000},{name:"마법의 망치",qty:1,prob:2.0000},{name:"디트의 망치",qty:1,prob:1.0000},
   {name:"꿈의 부화기+1",qty:1,prob:1.0000},{name:"Lv+1",qty:15,prob:1.0000},{name:"캡슐 Lv+1",qty:10,prob:1.0000},
   {name:"각성 Lv+1",qty:10,prob:1.0000},{name:"프리미엄 레벨업",qty:10,prob:1.0000},{name:"스페셜 레벨업",qty:10,prob:1.0000},
   {name:"Lv-1",qty:15,prob:1.0000},{name:"초월의 보석",qty:1,prob:1.0000},
-  {name:"초월의 정수(레드)",qty:2,prob:2.2500},{name:"초월의 정수(블루)",qty:2,prob:2.2500},{name:"초월의 정수(옐로)",qty:2,prob:2.2500},
+  {name:"초월의 정수(레드)",qty:1,prob:2.2500},{name:"초월의 정수(블루)",qty:1,prob:2.2500},{name:"초월의 정수(옐로)",qty:1,prob:2.2500},
   {name:"상급 초월의 정수(레드)",qty:1,prob:1.5300},{name:"상급 초월의 정수(블루)",qty:1,prob:1.5300},{name:"상급 초월의 정수(옐로)",qty:1,prob:1.5300},
   {name:"페르시온 결정",qty:1,prob:1.0000},{name:"중급 강화의 정수",qty:1,prob:1.5000},{name:"상급 강화의 정수",qty:1,prob:0.7000},
   {name:"최상급 강화의 정수",qty:1,prob:0.5000}
 ];
 const bTP = ITEMS.reduce((s,i)=>s+i.prob,0);
 let bCnt=0, bHist=[];
-const bSC = {"블라드":0,"마누스":0,"마누스 장식":0,"커스리퍼":0};
+window.LUCKY_ITEMS=ITEMS;
+const bSC = {"블라드":0,"마누스":0,"적월의 마누스":0,"커스리퍼":0};
 function bRoll(){let r=Math.random()*bTP,c=0,item=ITEMS[ITEMS.length-1];for(let i of ITEMS){c+=i.prob;if(r<=c){item=i;break;}}return item;}
 function bStats(){document.getElementById('b-count').textContent=bCnt+'회';document.getElementById('b-cost').textContent=(Math.floor(bCnt/10)*12000).toLocaleString()+'원';}
 function bCounter(){const el=document.getElementById('b-special-counter');const has=Object.values(bSC).some(v=>v>0);if(!has){el.style.display='none';return;}el.style.display='flex';el.innerHTML=Object.entries(bSC).map(([n,c])=>`<div class="counter-badge"><span class="badge-name">${n}</span><span style="color:#bbb;font-size:11px;">총</span><span class="badge-count">${c}회</span></div>`).join('');}

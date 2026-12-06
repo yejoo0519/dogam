@@ -30,7 +30,7 @@
     if (!root || root.nodeType !== 1) return;
     var els = [root].concat(Array.prototype.slice.call(root.querySelectorAll('div,span,b')));
     els.forEach(function (el) {
-      if (el.dataset.lbImg || el.closest('.lb-tabs,.toggle-row,.stats,.btn-row,.lb-draft')) return;
+      if (el.dataset.lbImg || el.closest('.lb-tabs,.toggle-row,.stats,.btn-row,.lb-draft,.lk-det')) return;
       var t = ownText(el);
       if (!t || t.length > 40) return;
       var src = find(t);

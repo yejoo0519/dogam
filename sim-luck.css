@@ -64,7 +64,7 @@
 #tab-box>.btn-row,#tab-box>#b-result-area{display:none}
 .lk-wrap{position:relative;width:100%;aspect-ratio:800/480;overflow:hidden;border-radius:10px;background:#000;margin-bottom:14px}
 .lk-stage{position:absolute;left:0;top:0;width:800px;height:480px;transform-origin:0 0;user-select:none;font-family:GodoB,var(--u-sans,sans-serif);color:#fff}
-.lk-stage img{display:block}
+.lk-stage img{display:block;max-width:none}
 .lk-abs{position:absolute;pointer-events:none}
 .lk-out,.lk-tab,.lk-title,.lk-desc,.lk-prize span,.lk-keycnt,.lk-cost,.lk-warn{text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
 .lk-tab{position:absolute;top:10px;height:40px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;
@@ -113,7 +113,7 @@
 .lk-tile.el-dawn .lk-tile-in,.lk-tile.el-dusk .lk-tile-in,.lk-tile.el-night .lk-tile-in{background-image:url(./assets/lucky-box/element_0.png)}
 /* 블라드·마누스·커스리퍼 오라 (effect.png) */
 .lk-tile.aura{z-index:1}
-.lk-rays{position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;pointer-events:none;animation:lk-pulse 1.4s ease-in-out infinite}
+.lk-rays{max-width:none;position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;pointer-events:none;animation:lk-pulse 1.4s ease-in-out infinite}
 @keyframes lk-pulse{50%{opacity:.8;transform:scale(1.07)}}
 /* 1회 열기 결과 (크게 + 빛살) */
 .lk-res.one{background:rgba(0,0,0,.93)}
@@ -145,3 +145,19 @@
 .lk-cols td{padding:4px 8px;font-weight:600}
 .lk-none{color:#2a241c;padding:20px;text-align:center;font-family:var(--u-sans,sans-serif)}
 .lk-pop-x{position:absolute;right:-14px;top:-14px;width:38px;height:38px;border-radius:10px;border:3px solid #fff;background:#e0352b;color:#fff;font-size:18px;cursor:pointer}
+
+/* 결과 칸 클릭 → 상세 */
+.lk-tile{cursor:pointer}
+.lk-one{cursor:pointer}
+.lk-det{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
+.lk-det[hidden]{display:none}
+.lk-det-box{position:relative;width:420px;min-height:190px;border-radius:14px;background:linear-gradient(#2c2a33,#18171c);border:3px solid #5a5560;box-shadow:0 6px 0 #000;
+  display:flex;gap:18px;padding:20px;align-items:center}
+.lk-det-box .lk-tile{position:relative;flex:none;width:120px;height:120px;cursor:default}
+.lk-det-box .lk-tile-in img{width:96px;height:96px}
+.lk-det-box .lk-tile-in b{font-size:19px}
+.lk-det-i{flex:1;min-width:0;font-family:var(--u-sans,sans-serif)}
+.lk-det-nm{font-family:GodoB,var(--u-sans,sans-serif);font-size:22px;line-height:1.25;margin-bottom:10px;word-break:keep-all}
+.lk-det-row{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;border-top:1px solid #ffffff1a;color:#cfcbd6}
+.lk-det-row b{color:#fff;font-weight:700}
+.lk-det-big{display:block;width:84px;height:84px;object-fit:contain;max-width:none;margin:8px auto 0}

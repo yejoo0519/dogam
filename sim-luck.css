@@ -110,7 +110,8 @@
 .lk-tile.el-wind .lk-tile-in{background-image:url(./assets/lucky-box/element_4.png)}
 .lk-tile.el-light .lk-tile-in{background-image:url(./assets/lucky-box/element_5.png)}
 .lk-tile.el-dark .lk-tile-in{background-image:url(./assets/lucky-box/element_6.png)}
-.lk-tile.el-dawn .lk-tile-in,.lk-tile.el-dusk .lk-tile-in,.lk-tile.el-night .lk-tile-in{background-image:url(./assets/lucky-box/element_0.png)}
+.lk-tile.el-dawn .lk-tile-in,.lk-tile.el-dusk .lk-tile-in{background-image:url(./assets/lucky-box/element_0.png)}
+.lk-tile.el-night .lk-tile-in{background-image:url(./assets/lucky-box/element_night.png)}
 /* 블라드·마누스·커스리퍼 오라 (effect.png) */
 .lk-tile.aura{z-index:1}
 .lk-rays{max-width:none;position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;pointer-events:none;animation:lk-pulse 1.4s ease-in-out infinite}

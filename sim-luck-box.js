@@ -14,10 +14,13 @@
     if (p.indexOf('dragon/') === 0) p = p.replace(/\/profile\/\d+\.png$/, '/profile/1.png');
     return './' + p;
   }
+  // 보상 드래곤 속성별 칸 색
+  var EL = { '땅': 'earth', '물': 'water', '불': 'fire', '바람': 'wind', '빛': 'light', '어둠': 'dark', '여명': 'dawn', '황혼': 'dusk', '악몽': 'night' };
   function tile(h, x, y) {
     var src = icon(h.name), aura = AURA[h.name];
-    return '<div class="lk-tile' + (aura ? ' aura' : '') + '" style="left:' + x + 'px;top:' + y + 'px" title="' + esc(h.name) + '">' +
-      (aura ? '<i class="lk-rays"></i>' : '') +
+    var el = window.LB_ELEM ? EL[window.LB_ELEM(h.name)] : null;
+    return '<div class="lk-tile' + (el ? ' el-' + el : '') + (aura ? ' aura' : '') + '" style="left:' + x + 'px;top:' + y + 'px" title="' + esc(h.name) + '">' +
+      (aura ? '<img class="lk-rays" src="./assets/lucky-box/effect.png" alt="">' : '') +
       '<div class="lk-tile-in">' + (src ? '<img src="' + src + '" alt="">' : '<span class="lk-tile-nm">' + esc(h.name) + '</span>') +
       '<b>x' + h.qty + '</b></div></div>';
   }
@@ -53,7 +56,7 @@
   }
   function fit() { $('lk-stage').style.transform = 'scale(' + ($('lk-wrap').clientWidth / 800) + ')'; }
 
-  document.querySelectorAll('#lk-stage .lk-hit[data-n]').forEach(function (b) {
+  document.querySelectorAll('#lk-stage .lk-obtn[data-n]').forEach(function (b) {
     b.addEventListener('click', function () { open(+b.dataset.n); });
   });
   $('lk-again').addEventListener('click', function () { open(lastN); });

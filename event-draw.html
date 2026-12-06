@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>이벤트 뽑기 시뮬 (초안)</title>
+<link id="theme-css" rel="stylesheet" href="./theme-dark.css">
+<link rel="stylesheet" href="./ui.css">
+<link rel="stylesheet" href="./spirit-sim.css?v=20261206p">
+<link rel="stylesheet" href="./sim-luck.css?v=20261206m">
+<link rel="stylesheet" href="./event-draw.css?v=20261206a">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<script src="./sb_config.js?v=20261126c"></script>
+<script src="./cham-access.js"></script>
+</head>
+<body class="u">
+<div class="u-app">
+<main class="u-wrap">
+  <div class="u-page-t"><h1>이벤트 뽑기 시뮬</h1><span class="s">초안 · 관리자 전용 · 공식 공지 확률표 기준</span></div>
+
+  <div class="sp-noaccess" id="sp-noaccess" hidden>관리자만 볼 수 있는 페이지입니다.</div>
+
+  <div id="lb-main" class="lb lb-wide ed" hidden>
+    <div class="ed-pick">
+      <div class="u-seg solid" id="ed-ev"></div>
+      <div class="ed-vers" id="ed-ver"></div>
+      <div class="ed-src" id="ed-src"></div>
+    </div>
+
+    <!-- 구슬·상자 (일반 → 고급 → 최고급) -->
+    <section id="ed-tier" hidden>
+      <div class="ed-tiers">
+        <div class="ed-tc" data-t="N"><img id="ed-img-N" alt=""><b class="ed-tn" id="ed-name-N"></b><span class="ed-own" id="ed-own-N"></span>
+          <div class="ed-btns"><button class="u-btn" data-open="N" data-n="1">1개 열기</button><button class="u-btn" data-open="N" data-n="10">10개 열기</button></div></div>
+        <div class="ed-tc" data-t="H"><img id="ed-img-H" alt=""><b class="ed-tn" id="ed-name-H"></b><span class="ed-own" id="ed-own-H"></span>
+          <div class="ed-btns"><button class="u-btn" data-open="H" data-n="1">1개 열기</button><button class="u-btn" data-open="H" data-n="all">모두 열기</button></div></div>
+        <div class="ed-tc" data-t="B"><img id="ed-img-B" alt=""><b class="ed-tn" id="ed-name-B"></b><span class="ed-own" id="ed-own-B"></span>
+          <div class="ed-btns"><button class="u-btn" data-open="B" data-n="1">1개 열기</button><button class="u-btn" data-open="B" data-n="all">모두 열기</button></div></div>
+      </div>
+      <label class="ed-gm"><input type="checkbox" id="ed-gm"> GM 모드 <small>(고급·최고급을 보유 수량과 상관없이 열기)</small></label>
+    </section>
+
+    <!-- 복주머니·포춘 쿠키 (Lv.1 → Lv.10) -->
+    <section id="ed-level" hidden>
+      <div class="ed-lv">
+        <div class="ed-lv-hd"><span class="ed-lv-n" id="ed-lv">Lv.0</span><span class="ed-lv-p" id="ed-lv-p"></span></div>
+        <div class="ed-lv-bar" id="ed-lv-bar"></div>
+        <div class="ed-btns"><button class="u-btn" id="ed-try">열기</button><button class="u-btn" id="ed-take">수령하기</button></div>
+        <div class="ed-lv-msg" id="ed-lv-msg"></div>
+        <div class="ed-lv-acc" id="ed-lv-acc"></div>
+      </div>
+    </section>
+
+    <div class="ed-res" id="ed-res"></div>
+
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label" id="ed-s1l">사용 개수</div><div class="stat-value" id="ed-s1">0개</div></div>
+      <div class="stat-card"><div class="stat-label" id="ed-s2l">-</div><div class="stat-value" id="ed-s2">-</div></div>
+    </div>
+    <div class="history-title">최근 획득 기록</div>
+    <div class="history-list" id="ed-hist"></div>
+    <button class="reset-btn" id="ed-reset" type="button">초기화</button>
+  </div>
+</main>
+</div>
+<script src="./event-draw-data.js?v=20261206a"></script>
+<script src="./event-draw.js?v=20261206a"></script>
+<script>
+(async function () {
+  var ok = false;
+  try { ok = !!(typeof getUser === 'function' && getUser()) && await ChamAccess.isAdmin(); } catch (_) {}
+  if (!ok) { document.getElementById('sp-noaccess').hidden = false; return; }
+  document.getElementById('lb-main').hidden = false;
+})();
+</script>
+<script src="./ui.js"></script>
+<script>UI.shell({page:'event-draw',title:'이벤트 뽑기 시뮬',sub:'초안 · 관리자 전용'});</script>
+</body>
+</html>

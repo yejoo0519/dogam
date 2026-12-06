@@ -27,7 +27,7 @@
   function open(n) {
     lastN = n;
     if (n === 1) window.bDrawOne(); else window.bDrawTen();
-    keys += n; $('lk-used').textContent = keys.toLocaleString();
+    keys += n;
     var got = window.bHist ? window.bHist.slice(0, n).reverse() : [];
     // bHist는 let이라 window에 없을 수 있음 → b-history에서 읽기
     if (!got.length) got = readHist(n);
@@ -94,7 +94,7 @@
   $('lk-pop').addEventListener('click', function (e) { if (e.target === $('lk-pop')) $('lk-pop').hidden = true; });
   $('lk-search').addEventListener('input', function () { table(this.value.trim()); });
   var origReset = window.bReset;
-  window.bReset = function () { origReset(); keys = 0; $('lk-used').textContent = '0'; $('lk-res').hidden = true; };
+  window.bReset = function () { origReset(); keys = 0; $('lk-res').hidden = true; };
   fit();
   if (window.ResizeObserver) new ResizeObserver(fit).observe($('lk-wrap')); else window.addEventListener('resize', fit);
 })();

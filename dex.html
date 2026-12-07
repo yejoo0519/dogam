@@ -846,7 +846,7 @@ function renderSheet(list){
       if(!s) return `<td class="sh-grp sh-x">-</td><td class="sh-x">-</td><td class="sh-x">-</td>`;
       return `<td class="sh-grp">${s[0] + Math.round(s[1] * 20)}</td><td>${s[0] + Math.round(s[1] * 44)}</td><td class="sh-g">${s[1]}</td>`;
     }).join("");
-    return `<tr><td class="sh-name">${d.n}</td><td><span class="eb-${d.e}" style="padding:1px 6px;border-radius:4px;font-size:11px">${d.e}</span></td>`
+    return `<tr><td class="sh-name">${d.n}</td><td>${dexElemIcons[d.e]?`<img src="${dexElemIcons[d.e]}" alt="${d.e}" title="${d.e}" style="width:20px;height:20px;max-width:none;border-radius:4px;display:block;margin:0 auto">`:d.e}</td>`
       + `<td class="${d.lv?'':'sh-x'}">${d.lv?'가능':'불가'}</td>${cells}</tr>`;
   }).join("");
   document.getElementById("stat-sheet").innerHTML =

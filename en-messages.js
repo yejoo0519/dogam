@@ -761,5 +761,7 @@ window.EN_MESSAGES={
   "점대": " range",
   "이상": "+",
   "스탯 시트 보기": "Stat sheet",
-  "카드로 보기": "Card view"
+  "카드로 보기": "Card view",
+  "공격력": "ATK",
+  "방어력": "DEF"
 };

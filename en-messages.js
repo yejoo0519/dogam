@@ -759,5 +759,7 @@ window.EN_MESSAGES={
   "중립": "Neutral",
   "획득가능": "Obtainable",
   "점대": " range",
-  "이상": "+"
+  "이상": "+",
+  "스탯 시트 보기": "Stat sheet",
+  "카드로 보기": "Card view"
 };

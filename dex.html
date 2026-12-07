@@ -43,7 +43,7 @@ if (!globalThis.DV1_DRAGON_VIEWS) {
 .ftag.active{background:var(--accent-bg);color:var(--gold);border-color:var(--gold)}
 .filter-sep{width:1px;height:18px;background:var(--bd);margin:0 4px;flex-shrink:0;align-self:center}
 #filter-count{font-size:12.5px;color:var(--dimmer);margin-top:7px}
-#stat-filter-toggle-btn{margin-top:8px}
+
 #stat-filter-panel{display:none;margin-top:10px;padding:14px;border:1px solid var(--bd2);border-radius:8px;background:var(--sf2)}
 #stat-filter-panel.open{display:block}
 .sf-table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -57,6 +57,22 @@ if (!globalThis.DV1_DRAGON_VIEWS) {
 .sf-tilde{color:var(--text4);margin:0 3px}
 #stat-filter-reset{margin-top:12px;padding:7px 13px;border-radius:6px;font-size:12.5px;font-weight:600;border:1px solid var(--bd2);cursor:pointer;background:var(--sf);color:var(--dim)}
 #stat-filter-reset:hover{border-color:var(--gold);color:var(--gold)}
+
+/* 스탯 시트 */
+#view-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#view-row .ftag{margin:0}
+#stat-sheet{display:none;overflow:auto;max-height:calc(100vh - 140px);border:1px solid var(--bd);border-radius:10px;background:var(--sf)}
+#stat-sheet.open{display:block}
+.sheet-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;white-space:nowrap}
+.sheet-table th{position:sticky;top:0;z-index:2;background:var(--bg3);color:var(--text2);font-weight:600;padding:7px 9px;text-align:center;border-bottom:1px solid var(--border)}
+.sheet-table thead tr:nth-child(2) th{top:31px;font-weight:500;color:var(--text3);font-size:11.5px}
+.sheet-table td{padding:6px 9px;text-align:center;color:var(--text);border-bottom:0.5px solid var(--border2)}
+.sheet-table tbody tr:hover td{background:var(--bg3)}
+.sheet-table .sh-name{position:sticky;left:0;z-index:1;background:var(--sf);text-align:left;font-weight:600}
+.sheet-table th.sh-name{z-index:3;background:var(--bg3)}
+.sheet-table .sh-grp{border-left:1px solid var(--border)}
+.sheet-table .sh-g{color:var(--gold);font-weight:600}
+.sheet-table .sh-x{color:var(--text4)}
 
 /* 메인 */
 #page{max-width:980px;margin:0 auto;padding:0 0 24px}
@@ -162,7 +178,10 @@ if (!globalThis.DV1_DRAGON_VIEWS) {
       <input id="search-input" type="text" placeholder="드래곤 이름 검색..." oninput="onFilter()">
     </div>
     <div id="filter-row"></div>
-    <button id="stat-filter-toggle-btn" class="ftag" onclick="toggleStatFilterPanel()">스탯 필터 ▼</button>
+    <div id="view-row">
+      <button id="stat-filter-toggle-btn" class="ftag" onclick="toggleStatFilterPanel()">스탯 필터 ▼</button>
+      <button id="sheet-toggle-btn" class="ftag" onclick="toggleSheet()">스탯 시트 보기</button>
+    </div>
     <div id="stat-filter-panel">
       <table class="sf-table">
         <thead><tr>
@@ -195,6 +214,7 @@ if (!globalThis.DV1_DRAGON_VIEWS) {
       <button id="stat-filter-reset" onclick="resetStatFilters()">필터 초기화</button>
     </div>
   </div>
+  <div id="stat-sheet"></div>
   <div id="entries"></div>
   <div id="pagination"></div>
 </div>
@@ -456,6 +476,13 @@ function renderAll(){
 
   window.__dexN = filtered.length;
   if (window.UI && UI.sub) UI.sub(`검색 결과 ${filtered.length}마리`);
+
+  if(sheetOpen){
+    document.getElementById("entries").innerHTML = "";
+    document.getElementById("pagination").innerHTML = "";
+    renderSheet(filtered);
+    return;
+  }
 
   const container = document.getElementById("entries");
   container.innerHTML = "";
@@ -792,6 +819,40 @@ async function dlAll(){
     if(btn){ btn.disabled = false; btn.textContent = "⬇"; }
   }
 }
+
+// ── 스탯 시트 (Lv.21 / Lv.45 / 성장폭 / 레벨업 한눈에) ──
+let sheetOpen = sessionStorage.getItem("dv1_dex_sheet") === "1";
+function toggleSheet(){
+  sheetOpen = !sheetOpen;
+  sessionStorage.setItem("dv1_dex_sheet", sheetOpen ? "1" : "0");
+  syncSheetUI();
+  renderAll();
+}
+function syncSheetUI(){
+  document.getElementById("stat-sheet").classList.toggle("open", sheetOpen);
+  const btn = document.getElementById("sheet-toggle-btn");
+  btn.classList.toggle("active", sheetOpen);
+  btn.textContent = sheetOpen ? "카드로 보기" : "스탯 시트 보기";
+}
+function renderSheet(list){
+  const keys = [["hp","체력"],["atk","공격력"],["def","방어력"]];
+  const head1 = `<tr><th class="sh-name" rowspan="2">드래곤</th><th rowspan="2">속성</th><th rowspan="2">레벨업</th>`
+    + keys.map(k => `<th class="sh-grp" colspan="3">${k[1]}</th>`).join("") + `</tr>`;
+  const head2 = `<tr>` + keys.map(() => `<th class="sh-grp">Lv.21</th><th>Lv.45</th><th>성장폭</th>`).join("") + `</tr>`;
+  const rows = list.map(d => {
+    const ss = (typeof dexStatMap !== "undefined" ? dexStatMap[d.id] : null) || null;
+    const cells = keys.map(k => {
+      const s = ss ? ss[k[0]] : null;
+      if(!s) return `<td class="sh-grp sh-x">-</td><td class="sh-x">-</td><td class="sh-x">-</td>`;
+      return `<td class="sh-grp">${s[0] + Math.round(s[1] * 20)}</td><td>${s[0] + Math.round(s[1] * 44)}</td><td class="sh-g">${s[1]}</td>`;
+    }).join("");
+    return `<tr><td class="sh-name">${d.n}</td><td><span class="eb-${d.e}" style="padding:1px 6px;border-radius:4px;font-size:11px">${d.e}</span></td>`
+      + `<td class="${d.lv?'':'sh-x'}">${d.lv?'가능':'불가'}</td>${cells}</tr>`;
+  }).join("");
+  document.getElementById("stat-sheet").innerHTML =
+    `<table class="sheet-table"><thead>${head1}${head2}</thead><tbody>${rows}</tbody></table>`;
+}
+syncSheetUI();
 
 renderAll();
 </script>

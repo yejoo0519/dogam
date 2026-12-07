@@ -421,9 +421,13 @@ input[type=number]{width:100%}
         <div style="height:12px"></div>
         <div class="lbl">최적화 기준</div>
         <div class="metric-bar" id="metric-bar"></div>
+        <div style="height:12px"></div>
+        <div class="lbl">인챈트</div>
+        <div class="metric-bar" id="enc-bar"></div>
+        <div class="run-note" id="enc-note" style="margin-top:4px"></div>
         <div class="run-row">
           <button class="btn-run" id="run-btn" onclick="run()">자동 계산 실행</button>
-          <div class="run-note">4성 정령 50% 적용, 인첸트는 무한 인첸트(스탯 자동 선택) 21%, 컬렉션은 풀컬(240/60/60) 고정이에요.
+          <div class="run-note">4성 정령 50% 적용, 인첸트는 21%, 컬렉션은 풀컬(240/60/60) 고정이에요.
 각 팀에 등록한 드래곤 중 3마리씩 골라 장신구·젬·펜던트를 겹치지 않게 배분해요.</div>
         </div>
       </div>
@@ -545,7 +549,7 @@ const mkMin=()=>Array.from({length:TEAM_N},()=>({on:0,hp:0,atk:0,def:0}));
 const minClamp=v=>Math.max(0,Math.min(9999999,parseInt(v)||0));
 const mkRounds=()=>ROUND_NAMES.map(n=>({name:n,buff:{hp:'',atk:'',def:''}}));
 const mkGemInv=()=>({hp:{},atk:{},def:{}});
-const mkState=()=>({page:'dragon',dteam:0,round:0,rounds:mkRounds(),metric:'bv',pot:'crit',minst:mkMin(),gemInv:mkGemInv(),teams:Array.from({length:TEAM_N},()=>[])});
+const mkState=()=>({page:'dragon',dteam:0,round:0,rounds:mkRounds(),metric:'bv',enc:'inf',pot:'crit',minst:mkMin(),gemInv:mkGemInv(),teams:Array.from({length:TEAM_N},()=>[])});
 function normEntry(q){
   const e=mkEntry();
   q=migKind({...q});
@@ -572,6 +576,7 @@ let S=mkState();
   S.rounds=base.rounds.map((r,i)=>{const q=(p.rounds||[])[i]||{};return {name:String(q.name||r.name).slice(0,12),buff:{...r.buff,...(q.buff||{})}};});
   if(!(S.round>=0&&S.round<ROUND_N))S.round=0;
   if(S.metric!=='eval')S.metric='bv';
+  if(S.enc!=='fix')S.enc='inf';
   if(S.pot!=='stat')S.pot='crit';
   if(S.page!=='calc')S.page='dragon';
   if(!(S.dteam>=0&&S.dteam<TEAM_N))S.dteam=0;
@@ -598,12 +603,18 @@ function loadSpec(){
   SPEC={
     accCards:(p.accCards||[]).map((c,i)=>{
       const a=D.ACC.find(x=>x.ko===c.name||x.en===c.name);
-      return a?{...a,_id:i}:null;
+      return a?{...a,_id:i,enc:['hp','atk','def'].includes(c.enchant)?c.enchant:null}:null;
     }).filter(Boolean),
     pendants:(p.pendants||[]).map((pd,i)=>({...pd,_id:i}))
   };
 }
-function accVariants(){const out=[];SPEC.accCards.forEach(a=>STATS.forEach(st=>out.push({...a,enc:st})));return out;}
+function accVariants(){
+  const out=[];
+  // 보유 인챈트 고정: 내 스펙에 적힌 인챈트만 (없으면 인챈트 없음)
+  if(S.enc==='fix'){SPEC.accCards.forEach(a=>out.push({...a}));return out;}
+  SPEC.accCards.forEach(a=>STATS.forEach(st=>out.push({...a,enc:st})));
+  return out;
+}
 
 // ── 계산 (챔대 공식 + 루키 값) ──────────────────────────────
 function procSpirit(en){
@@ -977,7 +988,7 @@ function cardHtml(opt){
       <div><div class="card-name">${esc(c.name)}${skillTag(c.sk)}</div><div class="card-sub">${esc(c.sub)}</div></div>
     </div>
     <div class="card-bd">
-      ${kv('장신구',acc.ko+` (인첸트 ${STAT_LBL[acc.enc]} 21%)`)}
+      ${kv('장신구',acc.ko+(acc.enc?` (인첸트 ${STAT_LBL[acc.enc]} 21%)`:' (인첸트 없음)'))}
       ${kv('젬',gemText(opt))}
       ${kv('펜던트',pendText(opt.pend))}
       ${kv('물약',r.pot.ko)}
@@ -1032,7 +1043,7 @@ function sendToManual(){
       const en=o.cand.entry;
       return {kind:en.kind,attr:en.attr,name:en.name,ssLv:en.ssLv,lv:en.lv,gems:gems.slice(0,5),
         pend:{hp:Math.round(pp.pH*100),atk:Math.round(pp.pA*100),def:Math.round(pp.pD*100)},
-        acc:o.acc.ko,potion:o.r.pot.ko,enc:{stat:o.acc.enc,val:21},
+        acc:o.acc.ko,potion:o.r.pot.ko,enc:{stat:o.acc.enc||'',val:21},
         sp:en.sp.map(x=>({stat:x.stat,type:x.stat?x.type:''}))};
     });
   });
@@ -1307,6 +1318,11 @@ function renderSetting(){
         <input type="number" min="0" step="1" value="${minClamp(m[st])||''}" placeholder="0" oninput="setMinVal(${ti},'${st}',this.value)"></label>`).join('')}</div>`;}).join('');
   document.getElementById('metric-bar').innerHTML=[['bv','비벨 최대'],['eval','EVAL']].map(([k,lb])=>
     `<button class="metric-btn${S.metric===k?' on':''}" onclick="S.metric='${k}';save();renderSetting()">${lb}</button>`).join('');
+  document.getElementById('enc-bar').innerHTML=[['inf','상관X (승계 가능)'],['fix','보유 인챈트 고정']].map(([k,lb])=>
+    `<button class="metric-btn${S.enc===k?' on':''}" onclick="S.enc='${k}';save();renderSetting()">${lb}</button>`).join('');
+  document.getElementById('enc-note').textContent=S.enc==='fix'
+    ?'장신구마다 내 스펙에 적어둔 인챈트만 써요. (인챈트 없음으로 둔 건 인챈트 없이)'
+    :'장신구마다 체/공/방 21% 중 가장 좋은 인챈트로 계산해요. (인챈트를 옮길 수 있을 때)';
 }
 function gemTotal(){return STATS.reduce((s,st)=>s+Object.values(S.gemInv[st]).reduce((a,n)=>a+(Number(n)||0),0),0);}
 function renderSpecLine(){

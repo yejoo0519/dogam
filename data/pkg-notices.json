@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-07",
+  "checkedAt": "2026-12-08",
   "source": "https://www.dragonvillage.net/notice",
-  "totalCount": 3982,
-  "scannedCount": 3982,
+  "totalCount": 3983,
+  "scannedCount": 3983,
   "scannedIds": [
     283,
     284,
@@ -3986,7 +3986,8 @@
     21473,
     21474,
     21475,
-    21476
+    21476,
+    21477
   ],
   "notices": [
     {

@@ -2306,6 +2306,7 @@ async function doSimDeck(ownedAcc,dragons,excSun,onProgress=()=>{},encModeOverri
     const Cst=[coll.hp+netBufH,coll.atk+netBufA,coll.def+netBufD],B3=[bh,ba,bd];
     const minUbS=dragon._minUbS;
     const options=[];
+    let ubMaxS=-Infinity,ubMax=-Infinity;
     for(const acc of ownedAcc){
       const encs=encMode==='infinite'?['hp','atk','def']:[acc._enc||'none'];
       for(const enc of encs){
@@ -2314,14 +2315,21 @@ async function doSimDeck(ownedAcc,dragons,excSun,onProgress=()=>{},encModeOverri
         for(const pend of pends){
           const {pH,pA,pD}=calcPendPct(pend);
           const M=[1+pH,1+pA,1+pD];
+          // _calc는 젬 배분(shape)과 무관하므로 정령마다 한 번만 만든다 (메모리 절약)
+          const spCalcs=spirits.map(({dr,sp})=>({dr,sp,_calc:{bh,ba,bd,aH,aA,aD,pH,pA,pD,sPct:sp.pct,sP:sp.plus,sB:sp.bonus,coll,bufH,bufA,bufD,debufH,debufA,debufD,netBufH,netBufA,netBufD},
+            mult:[(1+aH)*(1+sp.pct.hp)*(1+pH),(1+aA)*(1+sp.pct.atk)*(1+pA),(1+aD)*(1+sp.pct.def)*(1+pD)]}));
           for(const shape of GEM_SHAPES){
             const cands=[];
-            for(const {dr,sp} of spirits){
-              const _calc={bh,ba,bd,aH,aA,aD,pH,pA,pD,sPct:sp.pct,sP:sp.plus,sB:sp.bonus,coll,bufH,bufA,bufD,debufH,debufA,debufD,netBufH,netBufA,netBufD};
+            for(const {dr,sp,_calc,mult} of spCalcs){
               const r=guildOptStats(_calc,stock.hp.pre[shape[0]],stock.atk.pre[shape[1]],stock.def.pre[shape[2]]);
               const ubS=score({dragon:dr,buff,debuff},r.bv);
               if(minUbS!=null&&ubS<minUbS-1e-9)continue; // 상한으로도 기준선에 못 미침
-              cands.push({dr,sp,_calc,r,ubS});
+              if(ubOnly){ // 상한만 필요: 셋팅을 쌓아두지 않고 최댓값만 갱신 (예비 정령이 많을 때 메모리 폭증 방지)
+                if(ubS>ubMaxS)ubMaxS=ubS;
+                if(r.bv>ubMax)ubMax=r.bv;
+                continue;
+              }
+              cands.push({dr,sp,_calc,mult,r,ubS});
             }
             if(!cands.length)continue;
             let kept=cands;
@@ -2349,24 +2357,27 @@ async function doSimDeck(ownedAcc,dragons,excSun,onProgress=()=>{},encModeOverri
               }
             }
             for(const c of kept){
-              const base={dragon:c.dr,buff,debuff,accN:acc.n,accId:acc._accId,accCnt:acc._accCnt||1,enc,pend,pendId:pend?pend._pendId:null,pendCnt:pend?pend._pendCnt||1:0,_calc:c._calc};
-              const o={...base,shape,ub:c.r.bv,ubS:c.ubS};
+              // 셋팅 하나당 객체 하나 (스프레드 복사 없이 고정 모양으로 만들고, mult·_calc는 정령별로 공유) — 메모리 절약
+              const o={dragon:c.dr,buff,debuff,accN:acc.n,accId:acc._accId,accCnt:acc._accCnt||1,enc,pend,pendId:pend?pend._pendId:null,pendCnt:pend?pend._pendCnt||1:0,_calc:c._calc,shape,ub:c.r.bv,ubS:c.ubS,lossK:null,mult:c.mult};
               // 가장 낮은 젬만 받았을 때의 스탯 → 젬을 덜 받았을 때 줄어드는 양의 하한 계산에 사용
               const lo=guildOptStats(c._calc,shape[0]*minGemVal.hp,shape[1]*minGemVal.atk,shape[2]*minGemVal.def);
-              o.lossK=[lo.fA*lo.fD,lo.fH*lo.fD,lo.fH*lo.fA].map((v,si)=>v*scoreSlopeMin(o,lo.bv));
-              o.mult=[(1+aH)*(1+c.sp.pct.hp)*(1+pH),(1+aA)*(1+c.sp.pct.atk)*(1+pA),(1+aD)*(1+c.sp.pct.def)*(1+pD)];
+              const sl=scoreSlopeMin(o,lo.bv);
+              o.lossK=[lo.fA*lo.fD*sl,lo.fH*lo.fD*sl,lo.fH*lo.fA*sl];
               options.push(o);
             }
           }
         }
       }
     }
-    options.sort((x,y)=>y.ubS-x.ubS||y.ub-x.ub);
-    if(options.length)sets.push({dragon,options});
+    if(ubOnly){if(ubMaxS>-Infinity)sets.push({dragon,ubS:ubMaxS,ub:ubMax});}
+    else{
+      options.sort((x,y)=>y.ubS-x.ubS||y.ub-x.ub);
+      if(options.length)sets.push({dragon,options});
+    }
     if(performance.now()-lastYield>=100){onProgress(20*(di+1)/dragons.length,'장비 조합 계산');await CalcProgress.yield();lastYield=performance.now();}
   }
+  if(ubOnly)return sets.sort((x,y)=>y.ubS-x.ubS);
   sets.sort((x,y)=>y.options[0].ubS-x.options[0].ubS);
-  if(ubOnly)return sets.map(s=>({dragon:s.dragon,ubS:s.options[0].ubS,ub:Math.max(...s.options.map(o=>o.ub))}));
 
   if(guildDistMode()==='focus'){onProgress(60,'1등부터 순서대로 배정');return focusDeck(sets,stock,score);}
   // 분기 한정 탐색

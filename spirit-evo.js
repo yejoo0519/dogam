@@ -99,6 +99,7 @@
       });
       combos = next;
     });
+    renderPatterns(ds.length === 4 ? combos : null);
     // 슬롯 순서 그대로, 슬롯별 칸을 맞춰서 표시 (확률 높은 순)
     combos.sort(function (a, b) { return b.p - a.p; });
     var maxP = combos[0].p, SHOW = 10;
@@ -117,6 +118,31 @@
       (combos.length > SHOW ? '<details class="sp-cr-more"><summary>나머지 ' + (combos.length - SHOW).toLocaleString() + '개 더 보기</summary>' +
         combos.slice(SHOW).map(function (c, i) { return rowHtml(c, i + SHOW); }).join('') + '</details>' : '') + '</div>';
     $('ev-try').innerHTML = '';
+  }
+
+  // 주요 옵션(4슬롯) 확률
+  var PATTERNS = [
+    { name: '막플', desc: '1~3번 %, 4번 +', f: function (k) { return k[0] === '%' && k[1] === '%' && k[2] === '%' && k[3] === '+'; } },
+    { name: '극막', desc: '막플 중 1~3번이 체·공·방 %', f: function (k, b) { return PATTERNS[0].f(k) && distinct3(b); } },
+    { name: 'aaab 제외 막플', desc: '막플 중 1~3번 같은 스탯 + 4번 다른 스탯 제외', f: function (k, b) { return PATTERNS[0].f(k) && !(b[0] === b[1] && b[1] === b[2] && b[3] !== b[0]); } },
+    { name: '14플', desc: '1·4번 +, 2·3번 %', f: function (k) { return k[0] === '+' && k[1] === '%' && k[2] === '%' && k[3] === '+'; } },
+    { name: '벨퍼', desc: '1~3번이 체·공·방 % (순서 무관), 4번 무관', f: function (k, b) { return k[0] === '%' && k[1] === '%' && k[2] === '%' && distinct3(b); } }
+  ];
+  function distinct3(b) { return b[0] !== b[1] && b[1] !== b[2] && b[0] !== b[2]; }
+  function renderPatterns(combos) {
+    $('ev-pat-sec').hidden = !combos;
+    if (!combos) return;
+    $('ev-pat').innerHTML = '<table class="u-tbl"><thead><tr><th class="l">옵션</th><th>확률</th><th>기대 시도</th></tr></thead><tbody>' +
+      PATTERNS.map(function (pt) {
+        var p = 0;
+        combos.forEach(function (c) {
+          var st = c.ids.map(function (id) { return S.STAT_BY_ID[id]; });
+          if (pt.f(st.map(function (s) { return s.kind; }), st.map(function (s) { return s.base; }))) p += c.p;
+        });
+        return '<tr><td class="l">' + esc(pt.name) + ' <span class="sub">' + esc(pt.desc) + '</span></td>' +
+          '<td class="sp-pct' + (p ? '' : ' sp-dim') + '">' + (p ? S.fmtPct(p) : '-') + '</td>' +
+          '<td class="sp-pct sp-dim">' + (p && 1 / p < 1e7 ? (1 / p).toFixed(1).replace(/\.0$/, '') + '회' : '-') + '</td></tr>';
+      }).join('') + '</tbody></table>';
   }
 
   function tryEvo(n) {

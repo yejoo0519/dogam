@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./ui.css">
 <link rel="stylesheet" href="./spirit-sim.css?v=20261206p">
 <link rel="stylesheet" href="./sim-luck.css?v=20261206m">
-<link rel="stylesheet" href="./event-draw.css?v=20261209a">
+<link rel="stylesheet" href="./event-draw.css?v=20261209b">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="./theme.js"></script>
 <script src="./sb_config.js?v=20261126c"></script>
@@ -31,11 +31,12 @@
 
     <div class="es-wrap" id="es-wrap"><div class="es" id="es-stage"></div></div>
 
-    <div class="ed-ctl" id="ed-ctl" hidden>
-      <button class="u-btn" data-open="N" data-n="10" type="button">일반 10개 열기</button>
+    <div class="ed-ctl" id="ed-ctl">
+      <label class="ed-gm"><input type="checkbox" id="ed-last"> 마지막 단계만 열기 <small>(10단계 / 최고급)</small></label>
+      <span class="ed-tierbtn" id="ed-tierbtn"><button class="u-btn" data-open="N" data-n="10" type="button">일반 10개 열기</button>
       <button class="u-btn" data-open="H" data-n="all" type="button">고급 모두 열기</button>
       <button class="u-btn" data-open="B" data-n="all" type="button">최고급 모두 열기</button>
-      <label class="ed-gm"><input type="checkbox" id="ed-gm"> GM 모드 <small>(고급·최고급을 보유 수량과 상관없이 열기)</small></label>
+      <label class="ed-gm"><input type="checkbox" id="ed-gm"> GM 모드 <small>(고급·최고급을 보유 수량과 상관없이 열기)</small></label></span>
     </div>
 
     <div class="stats">
@@ -50,7 +51,7 @@
 </div>
 <script src="./event-draw-data.js?v=20261207a"></script>
 <script src="./event-draw-img.js?v=20261209a"></script>
-<script src="./event-draw.js?v=20261209a"></script>
+<script src="./event-draw.js?v=20261209b"></script>
 <script>
 (async function () {
   var ok = false;

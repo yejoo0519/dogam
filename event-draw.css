@@ -9,7 +9,8 @@
 .ed-src a{color:var(--gold)}
 
 .ed-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}
-.ed-ctl[hidden]{display:none}
+.ed-tierbtn{display:contents}
+.ed-tierbtn[hidden]{display:none}
 .ed-ctl .u-btn:disabled{opacity:.4;cursor:not-allowed}
 .ed-gm{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2)}
 .ed-gm small{color:var(--dim)}
@@ -132,3 +133,9 @@
 .es-go>img.tx,.es-stopb>img.tx{inset:auto;left:30px;top:10px;width:120px;height:40px}
 .es-stopb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:20px}
 .es-go i{position:absolute;left:30px;top:-28px;width:120px;height:26px;line-height:26px;background:#111;color:#fff;font-style:normal;font-weight:700;font-size:15px;border-radius:4px 4px 0 0;text-align:center}
+
+/* 메인 드래곤 */
+.es-main{left:704px;top:6px;width:86px;display:flex;flex-direction:column;align-items:center;z-index:4}
+.es-main i{font-style:normal;font-size:11px;font-weight:800;color:#3a2410;background:linear-gradient(#ffe48a,#f3b33a);border-radius:9px;padding:1px 9px;margin-bottom:-7px;position:relative;z-index:1;box-shadow:0 1px 2px #0008}
+.es-mimg{width:76px;height:76px;object-fit:contain;border-radius:12px;background:radial-gradient(circle,#3b3f55,#191b26);border:3px solid #f3c24a;box-shadow:0 2px 6px #000a,inset 0 0 10px #000}
+.es-main b{margin-top:2px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}

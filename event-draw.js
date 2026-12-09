@@ -59,7 +59,7 @@
     var pool = ev.kind === 'tier' ? ver.B : ver.L[9];
     var c = pool.filter(function (r) { return !/\s(SSS|SS|S|A|B|C)$/.test(r[0]) && !/젬|상자|뽑기|권$|티켓/.test(r[0]); });
     var d = c.filter(function (r) { return (IMG[r[0]] || '').indexOf('dragon/') === 0; });
-    return (d[0] || c[0] || [null])[0];
+    return (d[0] || [null])[0];
   }
   function mainHTML() {
     var n = mainDragon(); if (!n) return '';

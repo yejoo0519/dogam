@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-08",
+  "checkedAt": "2026-12-09",
   "source": "https://www.dragonvillage.net/notice",
-  "totalCount": 3983,
-  "scannedCount": 3983,
+  "totalCount": 3984,
+  "scannedCount": 3984,
   "scannedIds": [
     283,
     284,
@@ -3987,9 +3987,33 @@
     21474,
     21475,
     21476,
-    21477
+    21477,
+    21478
   ],
   "notices": [
+    {
+      "id": 21477,
+      "title": "[공지] (수정 및 추가)12월 9일(수) 업데이트 안내",
+      "date": "2026-12-08",
+      "url": "https://www.dragonvillage.net/notice/21477",
+      "events": [
+        {
+          "dragonId": 555,
+          "name": "라센티",
+          "start": "2026-12-09",
+          "end": "2026-12-22",
+          "noticeId": 21477
+        }
+      ],
+      "periods": [
+        {
+          "start": "2026-12-09",
+          "end": "2026-12-22",
+          "label": "라센티 패키지 판매"
+        }
+      ],
+      "hasImages": true
+    },
     {
       "id": 21473,
       "title": "[이벤트] 12월 1,2,3 이벤트 안내",

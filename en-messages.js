@@ -150,6 +150,8 @@ window.EN_MESSAGES={
   "빛뿔 (크/체) 20": "Horn of light +20 (Crit/HP)",
   "빛뿔 (크/공) 20": "Horn of light +20 (Crit/ATK)",
   "빛뿔 (크/방) 20": "Horn of light +20 (Crit/DEF)",
+  "아르하의 깃털 (회피) 14": "Arha's Feather +14 (Dodge)",
+  "아르하의 깃털 (회피) 13": "Arha's Feather +13 (Dodge)",
   "악몽 수호자의 보주 (악보) 16": "Nightmare Orb +16 (HP)",
   "황혼 수호자의 보주 (황보) 16": "Dusk Orb +16 (ATK)",
   "여명 수호자의 보주 (여보) 16": "Dawn Orb +16 (DEF)",

@@ -508,6 +508,8 @@ const ACC_DB=[
   {n:'빛뿔 (크/체) 20',hp:0.1, atk:0,    def:0   , img:IMG_빛뿔20},
   {n:'빛뿔 (크/공) 20',hp:0,    atk:0.1, def:0   , img:IMG_빛뿔20},
   {n:'빛뿔 (크/방) 20',hp:0,    atk:0,    def:0.1, img:IMG_빛뿔20},
+  {n:'아르하의 깃털 (회피) 14',hp:0,atk:0,def:0,img:TEM_BASE+'/645.png'},
+  {n:'아르하의 깃털 (회피) 13',hp:0,atk:0,def:0,img:TEM_BASE+'/645.png'},
 
   {n:'악몽 수호자의 보주 (악보) 16',hp:0.16, atk:0,    def:0   , img:IMG_악보16},
   {n:'황혼 수호자의 보주 (황보) 16',hp:0,    atk:0.16, def:0   , img:IMG_황보16},
@@ -925,7 +927,7 @@ function filterAccDrop(ci,q){
   if(!drop)return;
   const kw=q.toLowerCase().trim();
   const statOnly=document.getElementById('chk-stat-only')?.checked;
-  let filtered=statOnly?ACC_DB.filter(a=>!a.n.startsWith('빛뿔')):ACC_DB;
+  let filtered=statOnly?ACC_DB.filter(a=>!/^(빛뿔|아르하의 깃털)/.test(a.n)):ACC_DB;
   if(kw)filtered=filtered.filter(a=>a.n.toLowerCase().includes(kw));
   drop.innerHTML=filtered.slice(0,30).map(a=>
     `<div class="acc-drop-item" onmousedown="selectAcc(${ci},'${a.n.replace(/'/g,"\'")}')">
@@ -951,7 +953,7 @@ function addAcc(){
 //장신구 단계별 일괄 추가
 function addAccBulk(lv){
   const statOnly=document.getElementById('chk-stat-only')?.checked;
-  const targets=ACC_DB.filter(a=>getAccNum(a.n)===lv&&(!statOnly||!a.n.startsWith('빛뿔')));
+  const targets=ACC_DB.filter(a=>getAccNum(a.n)===lv&&(!statOnly||!/^(빛뿔|아르하의 깃털)/.test(a.n)));
   if(!targets.length){
     alert(`${lv} 장신구를 찾을 수 없습니다.`);
     return;

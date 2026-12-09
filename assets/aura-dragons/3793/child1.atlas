@@ -1,0 +1,145 @@
+child1.png
+size: 256, 505
+format: RGBA4444
+filter: Linear,Linear
+repeat: none
+dragon/3793/child1/body
+  rotate: false
+  xy: 1, 1
+  size: 151, 122
+  orig: 151, 122
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/eyelight
+  rotate: false
+  xy: 130, 171
+  size: 9, 7
+  orig: 9, 7
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/hair1
+  rotate: false
+  xy: 172, 442
+  size: 79, 62
+  orig: 79, 62
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/hair2
+  rotate: false
+  xy: 1, 448
+  size: 72, 55
+  orig: 72, 55
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/hair3
+  rotate: false
+  xy: 1, 125
+  size: 127, 99
+  orig: 127, 99
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/hand_eff1
+  rotate: false
+  xy: 1, 322
+  size: 95, 61
+  orig: 95, 61
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/hand_l
+  rotate: false
+  xy: 172, 380
+  size: 82, 60
+  orig: 82, 60
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/hand_r
+  rotate: false
+  xy: 129, 282
+  size: 81, 88
+  orig: 81, 88
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/head
+  rotate: false
+  xy: 1, 226
+  size: 126, 94
+  orig: 126, 94
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/leg_l
+  rotate: false
+  xy: 152, 128
+  size: 80, 92
+  orig: 80, 92
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/leg_r
+  rotate: false
+  xy: 130, 222
+  size: 125, 58
+  orig: 125, 58
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/star1
+  rotate: false
+  xy: 212, 338
+  size: 42, 40
+  orig: 42, 40
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/star2
+  rotate: false
+  xy: 98, 322
+  size: 26, 39
+  orig: 26, 39
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/star_eff1
+  rotate: false
+  xy: 130, 125
+  size: 20, 27
+  orig: 20, 27
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/star_eff2
+  rotate: false
+  xy: 130, 154
+  size: 15, 15
+  orig: 15, 15
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/star_eff3
+  rotate: false
+  xy: 212, 282
+  size: 42, 54
+  orig: 42, 54
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/star_eff4
+  rotate: false
+  xy: 1, 385
+  size: 55, 59
+  orig: 55, 59
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/tail
+  rotate: false
+  xy: 154, 1
+  size: 97, 125
+  orig: 97, 125
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/wing_l
+  rotate: false
+  xy: 75, 448
+  size: 62, 54
+  orig: 62, 54
+  offset: 0, 0
+  index: -1
+dragon/3793/child1/wing_r
+  rotate: false
+  xy: 98, 372
+  size: 72, 74
+  orig: 72, 74
+  offset: 0, 0
+  index: -1

@@ -538,6 +538,7 @@ const dexStatMap = {
 724: { hp:[217,10], atk:[37,4], def:[26,3] }, // 말카르티스
 725: { hp:[295,9], atk:[33,4], def:[33,4] }, // 데저티
 726: { hp:[235,10], atk:[27,3], def:[38,4] }, // 클라비스
+727: { hp:[230,9], atk:[41,4], def:[25,3] }, // 니드호그
 };
 
 if (typeof module !== "undefined" && module.exports) module.exports = dexStatMap;

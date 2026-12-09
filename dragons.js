@@ -76596,6 +76596,88 @@
       ],
       "compatibility": {}
     },
+
+    // 727 니드호그 — 도감 카드
+    {
+      "id": 727,
+      "name": {
+        "ko": "니드호그"
+      },
+      "aliases": {
+        "ko": []
+      },
+      "element": "여명",
+      "type": "공격",
+      "stages": {
+        "awakening": false,
+        "transcendence": true,
+        "advent": true
+      },
+      "canLevelUp": true,
+      "codeAvailability": "Yes",
+      "tier": {
+        "value": 6.6,
+        "status": "listed",
+        "source": null
+      },
+      "stats": {
+        "regular": {
+          "hp": [
+            230,
+            9
+          ],
+          "atk": [
+            41,
+            4
+          ],
+          "def": [
+            25,
+            3
+          ]
+        },
+        "grades": null
+      },
+      "description": {
+        "ko": ""
+      },
+      "assets": {
+        "gameId": 3793,
+        "gradeFamilyId": null,
+        "familyMembers": null
+      },
+      "availability": {
+        "guildWarOriginal": true,
+        "guildWarNewbie": true,
+        "championshipExcluded": false
+      },
+      "rankingProfiles": [
+        {
+          "name": "니드호그",
+          "element": "여명",
+          "skill": null,
+          "statsRef": "regular",
+          "appearances": [
+            {
+              "page": "cham",
+              "tab": "SSS",
+              "levels": [
+                45,
+                21
+              ]
+            },
+            {
+              "page": "cham",
+              "tab": "SS",
+              "levels": [
+                45,
+                21
+              ]
+            }
+          ]
+        }
+      ],
+      "compatibility": {}
+    },
   ];
 
   // 아래는 공통 조회·계산 함수입니다. 드래곤을 추가할 때 수정할 필요가 없습니다.

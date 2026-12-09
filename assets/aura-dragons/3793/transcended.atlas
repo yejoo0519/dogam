@@ -1,0 +1,376 @@
+transcended.png
+size: 1328, 1017
+format: RGBA4444
+filter: Linear,Linear
+repeat: none
+dragon/3793/transcended/arm_l
+  rotate: false
+  xy: 831, 117
+  size: 108, 116
+  orig: 108, 116
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/arm_r1
+  rotate: false
+  xy: 1121, 889
+  size: 59, 100
+  orig: 59, 100
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/arm_r2
+  rotate: false
+  xy: 1182, 884
+  size: 112, 68
+  orig: 112, 68
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/body_top
+  rotate: false
+  xy: 908, 463
+  size: 185, 223
+  orig: 185, 223
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/eyelight
+  rotate: false
+  xy: 615, 442
+  size: 7, 6
+  orig: 7, 6
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/face
+  rotate: false
+  xy: 814, 753
+  size: 92, 80
+  orig: 92, 80
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/face_wing
+  rotate: false
+  xy: 715, 760
+  size: 97, 86
+  orig: 97, 86
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/hair1
+  rotate: false
+  xy: 922, 828
+  size: 197, 183
+  orig: 197, 183
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/hair2
+  rotate: false
+  xy: 271, 1
+  size: 213, 308
+  orig: 213, 308
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/hair3
+  rotate: false
+  xy: 649, 442
+  size: 257, 250
+  orig: 257, 250
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/hair4
+  rotate: false
+  xy: 1121, 1
+  size: 199, 233
+  orig: 199, 233
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/hair5
+  rotate: false
+  xy: 370, 451
+  size: 277, 307
+  orig: 277, 307
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/hair6
+  rotate: false
+  xy: 890, 236
+  size: 163, 202
+  orig: 163, 202
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/hair_top1
+  rotate: false
+  xy: 963, 753
+  size: 110, 72
+  orig: 110, 72
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/hair_top2
+  rotate: false
+  xy: 649, 694
+  size: 84, 64
+  orig: 84, 64
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/hand_l
+  rotate: false
+  xy: 627, 760
+  size: 86, 88
+  orig: 86, 88
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/hand_r
+  rotate: false
+  xy: 370, 760
+  size: 86, 94
+  orig: 86, 94
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/horn_l
+  rotate: false
+  xy: 735, 694
+  size: 67, 63
+  orig: 67, 63
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/horn_r
+  rotate: false
+  xy: 922, 1
+  size: 115, 107
+  orig: 115, 107
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer39
+  rotate: false
+  xy: 598, 851
+  size: 184, 161
+  orig: 184, 161
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer40
+  rotate: false
+  xy: 990, 175
+  size: 46, 40
+  orig: 46, 40
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer41
+  rotate: false
+  xy: 1095, 659
+  size: 39, 27
+  orig: 39, 27
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer42
+  rotate: false
+  xy: 606, 290
+  size: 127, 150
+  orig: 127, 150
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer43
+  rotate: false
+  xy: 1121, 815
+  size: 35, 36
+  orig: 35, 36
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer44
+  rotate: false
+  xy: 606, 442
+  size: 7, 7
+  orig: 7, 7
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer52
+  rotate: false
+  xy: 1095, 463
+  size: 21, 29
+  orig: 21, 29
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer142
+  rotate: false
+  xy: 735, 290
+  size: 153, 148
+  orig: 153, 148
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer145
+  rotate: false
+  xy: 1055, 236
+  size: 272, 225
+  orig: 272, 225
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer147
+  rotate: false
+  xy: 1, 860
+  size: 266, 154
+  orig: 266, 154
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer148
+  rotate: false
+  xy: 784, 848
+  size: 136, 146
+  orig: 136, 146
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer149
+  rotate: false
+  xy: 440, 856
+  size: 156, 160
+  orig: 156, 160
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer151
+  rotate: false
+  xy: 1121, 463
+  size: 199, 194
+  orig: 199, 194
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/Layer152
+  rotate: false
+  xy: 1164, 659
+  size: 163, 223
+  orig: 163, 223
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/leg_l1
+  rotate: false
+  xy: 831, 1
+  size: 89, 111
+  orig: 89, 111
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/leg_l2
+  rotate: false
+  xy: 358, 311
+  size: 59, 138
+  orig: 59, 138
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/leg_r1
+  rotate: false
+  xy: 1055, 1
+  size: 61, 114
+  orig: 61, 114
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/leg_r2
+  rotate: false
+  xy: 1075, 688
+  size: 72, 125
+  orig: 72, 125
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/sead
+  rotate: false
+  xy: 271, 311
+  size: 85, 138
+  orig: 85, 138
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/sholderacc_l1
+  rotate: false
+  xy: 1095, 494
+  size: 19, 26
+  orig: 19, 26
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/sholderacc_l2
+  rotate: false
+  xy: 1121, 853
+  size: 27, 34
+  orig: 27, 34
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/sholderacc_r1
+  rotate: false
+  xy: 1136, 659
+  size: 26, 27
+  orig: 26, 27
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/sholderacc_r2
+  rotate: false
+  xy: 941, 175
+  size: 47, 44
+  orig: 47, 44
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/sholderarmor_l1
+  rotate: false
+  xy: 908, 753
+  size: 53, 73
+  orig: 53, 73
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/sholderarmor_r1
+  rotate: false
+  xy: 541, 760
+  size: 84, 89
+  orig: 84, 89
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/sholderarmor_r2
+  rotate: false
+  xy: 831, 236
+  size: 55, 52
+  orig: 55, 52
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/tail_a1
+  rotate: false
+  xy: 458, 760
+  size: 81, 94
+  orig: 81, 94
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/tail_a2
+  rotate: false
+  xy: 941, 117
+  size: 178, 56
+  orig: 178, 56
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/tail_b
+  rotate: false
+  xy: 269, 860
+  size: 169, 152
+  orig: 169, 152
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/tail_c
+  rotate: false
+  xy: 419, 311
+  size: 185, 134
+  orig: 185, 134
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/tail_main1
+  rotate: false
+  xy: 804, 694
+  size: 181, 57
+  orig: 181, 57
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/tail_main2
+  rotate: false
+  xy: 486, 1
+  size: 343, 287
+  orig: 343, 287
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/wing_l
+  rotate: false
+  xy: 1, 455
+  size: 367, 403
+  orig: 367, 403
+  offset: 0, 0
+  index: -1
+dragon/3793/transcended/wing_r
+  rotate: false
+  xy: 1, 1
+  size: 268, 452
+  orig: 268, 452
+  offset: 0, 0
+  index: -1

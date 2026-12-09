@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var AURA = { '블라드': 1, '마누스': 1, '커스리퍼': 1 };   // 획득 시 오라
+  var AURA = { '블라드': 1, '마누스': 1, '커스리퍼': 1, '니드호그': 1 };   // 획득 시 오라
   var keys = 0, lastN = 1, last = [];
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

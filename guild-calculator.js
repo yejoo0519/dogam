@@ -1847,11 +1847,13 @@ const RSV_TIME_LIMIT_MS=20000; // 예비 정령 조합 탐색 시간 제한
 function runSim(){
   if(document.getElementById('sim-btn').disabled)return;
   {const _e=document.getElementById('res-sec-empty');if(_e)_e.style.display='none';}
+  const admPick=admAccActive();
+  if(admPick){const r=document.querySelector('input[name="enc-mode"][value="infinite"]');if(r)r.checked=true;}
   const encMode=document.querySelector('input[name="enc-mode"]:checked')?.value||'fixed';
-  const ownedAcc=S.accCards
+  const ownedAcc=admPick?admAccList():S.accCards
     .map((c,i)=>({...ACC_DB.find(a=>a.n===c.name),_accId:i,_enc:encMode==='infinite'?'none':c.enchant}))
     .filter(a=>a.n);
-  if(!ownedAcc.length){alert('내 스펙 탭에서 장신구를 1개 이상 추가하세요.');return;}
+  if(!ownedAcc.length){alert(admPick?'직접 선택한 장신구가 없습니다.':'내 스펙 탭에서 장신구를 1개 이상 추가하세요.');return;}
   const btn=document.getElementById('sim-btn');
   CalcProgress.start();
   setTimeout(async()=>{
@@ -3099,3 +3101,64 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(rsvCloudPull,
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')rsvCloudPull();});
 
 globalThis.DV1_GUILD_READY=true;
+
+
+/* ── 관리자 전용: 계산에 쓸 장신구 직접 선택 (인챈트는 승계 가능으로 계산) ── */
+const ADM_ACC_KEY='dbr_admin_acc_pick';
+let _admAccOk=false;
+let ADM_ACC={on:false,cnt:{}};
+try{const v=JSON.parse(localStorage.getItem(ADM_ACC_KEY));if(v&&typeof v==='object')ADM_ACC={on:!!v.on,cnt:v.cnt||{}};}catch(_){}
+function admAccSave(){try{localStorage.setItem(ADM_ACC_KEY,JSON.stringify(ADM_ACC));}catch(_){}}
+function admAccActive(){return _admAccOk&&ADM_ACC.on&&Object.values(ADM_ACC.cnt).some(n=>n>0);}
+function admAccList(){
+  const out=[];
+  ACC_DB.forEach(a=>{const n=ADM_ACC.cnt[a.n]|0;for(let i=0;i<n;i++)out.push({...a,_accId:-1,_enc:'none'});});
+  return out;
+}
+function admAccToggle(){
+  ADM_ACC.on=document.getElementById('adm-acc-on').checked;admAccSave();
+  document.getElementById('adm-acc-body').style.display=ADM_ACC.on?'':'none';
+  if(ADM_ACC.on)admAccRender();
+}
+function admAccSet(name,v){
+  v=Math.max(0,Math.min(3,v|0));
+  if(v)ADM_ACC.cnt[name]=v;else delete ADM_ACC.cnt[name];
+  admAccSave();admAccRender();
+}
+function admAccClear(){ADM_ACC.cnt={};admAccSave();admAccRender();}
+function admAccRender(){
+  const box=document.getElementById('adm-acc-list');if(!box)return;
+  const q=(document.getElementById('adm-acc-q')?.value||'').trim();
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const list=ACC_DB.filter(a=>!q||a.n.includes(q));
+  box.innerHTML=list.map(a=>{
+    const n=ADM_ACC.cnt[a.n]|0,nm=esc(a.n),js=esc(JSON.stringify(a.n));
+    return `<div style="display:flex;align-items:center;gap:6px;padding:4px 6px;border:1px solid ${n?'var(--gold)':'var(--bd)'};border-radius:6px;font-size:12px">
+      ${a.img?`<img src="${a.img}" style="width:24px;height:24px;object-fit:contain">`:''}
+      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${nm}">${nm}</span>
+      <button type="button" onclick='admAccSet(${js},${n-1})' style="width:20px;border:1px solid var(--bd);border-radius:4px;background:var(--sf2);color:var(--text);cursor:pointer">−</button>
+      <b style="width:12px;text-align:center">${n}</b>
+      <button type="button" onclick='admAccSet(${js},${n+1})' style="width:20px;border:1px solid var(--bd);border-radius:4px;background:var(--sf2);color:var(--text);cursor:pointer">+</button>
+    </div>`;
+  }).join('');
+  const picked=Object.entries(ADM_ACC.cnt).filter(([,v])=>v>0);
+  const sum=document.getElementById('adm-acc-sum');
+  if(sum)sum.textContent=picked.length?`선택 ${picked.reduce((t,[,v])=>t+v,0)}개 — 켜져 있으면 내 스펙 장신구 대신 이 목록으로 계산`:'선택한 장신구 없음 (없으면 내 스펙 장신구로 계산)';
+}
+(async function admAccInit(){
+  try{
+    const u=JSON.parse(localStorage.getItem('community_user')||'null');
+    if(!u||u.id==null)return;
+    for(let i=0;i<50&&typeof supabase!=='function';i++)await new Promise(r=>setTimeout(r,100));
+    if(typeof supabase!=='function')return;
+    const rows=await supabase('GET','users',null,'?id=eq.'+encodeURIComponent(u.id)+'&select=id,is_admin,is_banned&limit=1');
+    const row=rows&&rows[0];
+    if(!row||row.is_admin!==true||row.is_banned===true)return;
+    const wrap=document.getElementById('adm-acc-pick');if(!wrap)return;
+    _admAccOk=true;
+    wrap.style.display='';
+    document.getElementById('adm-acc-on').checked=ADM_ACC.on;
+    document.getElementById('adm-acc-body').style.display=ADM_ACC.on?'':'none';
+    if(ADM_ACC.on)admAccRender();
+  }catch(_){}
+})();

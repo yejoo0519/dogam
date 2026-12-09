@@ -481,6 +481,14 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
           </div>
         </div>
       </div>
+      <div id="adm-acc-pick" style="display:none;margin-top:14px;padding-top:12px;border-top:1px dashed var(--bd)">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600"><input type="checkbox" id="adm-acc-on" onchange="admAccToggle()"> 장신구 직접 선택 <span style="font-size:11px;color:var(--dim);font-weight:400">(관리자 전용 · 인챈트 승계 가능으로 계산)</span></label>
+        <div id="adm-acc-body" style="display:none;margin-top:8px">
+          <div style="display:flex;gap:6px;margin-bottom:6px"><input id="adm-acc-q" placeholder="검색" oninput="admAccRender()" style="flex:1;min-width:0;padding:5px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--sf2);color:var(--text)"><button type="button" onclick="admAccClear()" style="padding:5px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--sf2);color:var(--text);cursor:pointer">초기화</button></div>
+          <div id="adm-acc-sum" style="font-size:11.5px;color:var(--dim);margin-bottom:6px"></div>
+          <div id="adm-acc-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px;max-height:320px;overflow:auto"></div>
+        </div>
+      </div>
     </div>
   </div>
 <button class="btn-sim" id="sim-btn" onclick="runSim()">시뮬레이션 실행</button>

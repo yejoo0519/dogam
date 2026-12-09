@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
-<title>이벤트 뽑기 시뮬 (초안)</title>
+<title>이벤트 뽑기 시뮬</title>
 <link id="theme-css" rel="stylesheet" href="./theme-dark.css">
 <link rel="stylesheet" href="./ui.css">
 <link rel="stylesheet" href="./spirit-sim.css?v=20261206p">
@@ -13,14 +12,12 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="./theme.js"></script>
 <script src="./sb_config.js?v=20261126c"></script>
-<script src="./cham-access.js"></script>
 </head>
 <body class="u">
 <div class="u-app">
 <main class="u-wrap">
-  <div class="u-page-t"><h1>이벤트 뽑기 시뮬</h1><span class="s">초안 · 관리자 전용 · 공식 공지 확률표 기준</span></div>
+  <div class="u-page-t"><h1>이벤트 뽑기 시뮬</h1><span class="s">공식 공지 확률표 기준</span></div>
 
-  <div class="sp-noaccess" id="sp-noaccess" hidden>관리자만 볼 수 있는 페이지입니다.</div>
 
   <div id="lb-main" class="lb lb-wide ed" hidden>
     <div class="ed-pick">
@@ -53,14 +50,11 @@
 <script src="./event-draw-img.js?v=20261209h"></script>
 <script src="./event-draw.js?v=20261209e"></script>
 <script>
-(async function () {
-  var ok = false;
-  try { ok = !!(typeof getUser === 'function' && getUser()) && await ChamAccess.isAdmin(); } catch (_) {}
-  if (!ok) { document.getElementById('sp-noaccess').hidden = false; return; }
+(function () {
   document.getElementById('lb-main').hidden = false;
 })();
 </script>
 <script src="./ui.js"></script>
-<script>UI.shell({page:'event-draw',title:'이벤트 뽑기 시뮬',sub:'초안 · 관리자 전용'});</script>
+<script>UI.shell({page:'event-draw',title:'이벤트 뽑기 시뮬',sub:'뽑기 시뮬레이터'});</script>
 </body>
 </html>

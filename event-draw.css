@@ -12,8 +12,17 @@
 .ed-tierbtn{display:contents}
 .ed-tierbtn[hidden]{display:none}
 .ed-ctl .u-btn:disabled{opacity:.4;cursor:not-allowed}
-.ed-gm{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2)}
-.ed-gm small{color:var(--dim)}
+.ed-last{display:flex;align-items:center;gap:12px;padding:12px 18px;border:2px solid var(--bd2);border-radius:14px;background:var(--sf);cursor:pointer;user-select:none;transition:border-color .15s,background .15s}
+.ed-last input{position:absolute;opacity:0;pointer-events:none}
+.ed-last b{font-size:17px;color:var(--text)}
+.ed-last small{font-size:13px;color:var(--dim)}
+.ed-sw{position:relative;width:52px;height:30px;border-radius:15px;background:var(--bd2);flex-shrink:0;transition:background .15s}
+.ed-sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .15s}
+.ed-last:has(input:checked){border-color:var(--gold);background:var(--accent-bg)}
+.ed-last:has(input:checked) .ed-sw{background:var(--gold)}
+.ed-last:has(input:checked) .ed-sw::after{transform:translateX(22px)}
+.ed-last:has(input:checked) b{color:var(--gold)}
+@media (max-width:640px){.ed-last{width:100%;padding:14px 16px}.ed-last b{font-size:18px}.ed-last small{margin-left:auto}}
 
 /* ── 인게임 화면 (800×480 기준, 폭에 맞춰 축소) ── */
 .es-wrap{position:relative;width:100%;aspect-ratio:800/480;overflow:hidden;border-radius:12px;margin-top:6px;

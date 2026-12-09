@@ -150,7 +150,7 @@
   function openTier(t, n) {
     var last = $('ed-last').checked;
     if (last && t !== 'B') return;
-    var gm = $('ed-gm').checked || last;
+    var gm = last;
     if (n === 'all') n = gm ? 10 : st.own[t];
     if (t !== 'N' && !gm) n = Math.min(n, st.own[t]);
     if (!n) return;
@@ -219,7 +219,7 @@
 
   function update() {
     if (ev.kind === 'tier') {
-      var last = $('ed-last').checked, gm = $('ed-gm').checked || last;
+      var last = $('ed-last').checked, gm = last;
       ['N', 'H', 'B'].forEach(function (t) {
         var el = $('es-own-' + t);
         var n = t === 'N' ? '∞' : st.own[t];
@@ -269,7 +269,6 @@
     if (b.id === 'es-open') tryLevel();
     else if (b.id === 'es-stop') takeLevel();
   });
-  $('ed-gm').addEventListener('change', update);
   $('ed-last').addEventListener('change', function () { st.acc = []; st.lv = 0; st.ok = false; st.lastIt = null; update(); });
   $('ed-reset').addEventListener('click', function () { pickVer(ver.key); });
 

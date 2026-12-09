@@ -100,7 +100,7 @@
         '<img class="x-npc" src="' + A + 'xmas/frame_xmas_npcbg.png" alt="">' +
         '<img class="x-pan" src="' + A + 'xmas/bt_ball_on.png" alt="">' +
         rows.map(function (r, i) {
-          return '<div class="x-row" style="top:' + (158 + i * 92) + 'px"><img src="' + A + 'xmas/frame_ballbg' + r[1] + '.png" alt=""><span class="x-own" id="es-own-' + r[0] + '"></span>' +
+          return '<div class="x-row" style="top:' + (178 + i * 84) + 'px"><img src="' + A + 'xmas/frame_ballbg' + r[1] + '.png" alt=""><span class="x-own" id="es-own-' + r[0] + '"></span>' +
             '<button class="es-b x-open" data-open="' + r[0] + '" data-n="1" type="button"><img class="on" src="' + A + 'xmas/bt_open_on.png" alt="열기"><img class="off" src="' + A + 'xmas/bt_open_off.png" alt=""></button></div>';
         }).join('');
     },

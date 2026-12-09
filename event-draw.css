@@ -90,12 +90,12 @@
 /* 크리스마스 구슬 */
 .x-bg{left:6px;top:106px;width:788px;height:368px}
 .x-title{left:170px;top:0;width:460px;height:103px}
-.x-npc{left:92px;top:146px;width:172px;height:286px}
-.x-pan{left:284px;top:132px;width:430px;height:306px}
-.x-row{left:300px;width:400px;height:78px}
-.x-row>img{position:absolute;left:0;top:0;width:257px;height:78px}
-.x-own{position:absolute;left:198px;top:24px;width:50px;height:32px;line-height:32px;text-align:center;color:#fff;font-weight:700;font-size:19px}
-.x-open{position:absolute;left:290px;top:13px;width:84px;height:49px}
+.x-npc{left:110px;top:160px;width:160px;height:267px}
+.x-pan{left:288px;top:148px;width:400px;height:285px}
+.x-row{left:304px;width:340px;height:70px}
+.x-row>img{position:absolute;left:0;top:0;width:231px;height:70px}
+.x-own{position:absolute;left:178px;top:21px;width:46px;height:29px;line-height:29px;text-align:center;color:#fff;font-weight:700;font-size:17px}
+.x-open{position:absolute;left:246px;top:12px;width:76px;height:44px}
 .es-b .off{display:none}
 .es-b.dis .on{display:none}.es-b.dis .off{display:block}
 .x-open.dis,.k-open.dis{filter:none}

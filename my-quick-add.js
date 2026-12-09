@@ -13,7 +13,7 @@
     const target=document.getElementById('quick-acc-list');if(!target)return;
     const lv=Number(document.getElementById('quick-acc-level').value),q=document.getElementById('quick-acc-search').value.replace(/\s/g,'').toLowerCase();
     const statOnly=document.getElementById('chk-stat-only').checked;
-    target.innerHTML=ACC_DB.map((a,i)=>({a,i})).filter(({a})=>getAccNum(a.n)===lv&&(!statOnly||!/^(빛뿔|아르하의 깃털)/.test(a.n))&&a.n.replace(/\s/g,'').toLowerCase().includes(q)).map(({a,i})=>`<button type="button" class="quick-acc-item" data-quick-acc="${i}">${a.img?`<img src="${esc(a.img)}" alt="" onerror="this.hidden=true">`:''}<span>${esc(a.n)}<small></small></span></button>`).join('')||'<p>일치하는 장신구가 없습니다.</p>';
+    target.innerHTML=ACC_DB.map((a,i)=>({a,i})).filter(({a})=>getAccNum(a.n)===lv&&(!statOnly||!a.n.startsWith('빛뿔'))&&a.n.replace(/\s/g,'').toLowerCase().includes(q)).map(({a,i})=>`<button type="button" class="quick-acc-item" data-quick-acc="${i}">${a.img?`<img src="${esc(a.img)}" alt="" onerror="this.hidden=true">`:''}<span>${esc(a.n)}<small></small></span></button>`).join('')||'<p>일치하는 장신구가 없습니다.</p>';
     counts();
   }
   const originalRender=renderAcc;

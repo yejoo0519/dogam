@@ -1010,7 +1010,7 @@ function filterAccDrop(ci,q){
  if(inp){const r=inp.getBoundingClientRect();drop.style.top=(r.bottom+2)+'px';drop.style.left=r.left+'px';drop.style.width=r.width+'px';}
  const kw=(q||'').toLowerCase().trim();
  const statOnly=document.getElementById('chk-stat-only')?.checked;
- let filtered=statOnly?ACC_DB.filter(a=>!/^(빛뿔|아르하의 깃털)/.test(a.n)):ACC_DB;
+ let filtered=statOnly?ACC_DB.filter(a=>!a.n.startsWith('빛뿔')):ACC_DB;
  if(kw)filtered=filtered.filter(a=>a.n.toLowerCase().includes(kw));
  drop.innerHTML=filtered.slice(0,30).map(a=>`<div class="acc-drop-item" onmousedown="selectAcc(${ci},'${a.n.replace(/'/g,"\\'")}')"><span>${a.n}</span></div>`).join('');
  drop.classList.add('open');
@@ -1039,7 +1039,7 @@ function sortAccCards(){
 }
 function addAccBulk(lv){
  const statOnly=document.getElementById('chk-stat-only')?.checked;
- const targets=ACC_DB.filter(a=>getAccNum(a.n)===lv&&(!statOnly||!/^(빛뿔|아르하의 깃털)/.test(a.n)));
+ const targets=ACC_DB.filter(a=>getAccNum(a.n)===lv&&(!statOnly||!a.n.startsWith('빛뿔')));
  const status=document.getElementById('quick-acc-status');
  if(!targets.length){status.textContent='해당 레벨의 장신구가 없습니다.';return;}
  const enchant=document.getElementById('quick-acc-enc')?.value||'none';

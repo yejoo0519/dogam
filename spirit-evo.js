@@ -78,19 +78,8 @@
       return '<div class="sp-look"><img src="' + l.img + '" alt="">' + esc(l.name) +
         (l.bonus ? '<span class="sp-dim">부가 ' + esc(S.bonusText(l)) + '</span>' : '') + '<b>' + S.fmtPct(1 / ls.length) + '</b></div>';
     }).join('');
-    // 슬롯별
+    // 조합 (6성은 막플 리롤 반영)
     var ds = slotDists(g, mats);
-    var present = S.STATS.filter(function (s) { return ds.some(function (d) { return d[s.id] > 0; }); });
-    $('ev-slots').innerHTML = '<table class="u-tbl"><thead><tr><th class="l">슬롯</th>' +
-      present.map(function (s) { return '<th>' + S.statPill(s.id) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      ds.map(function (d, i) {
-        return '<tr><td class="l">' + (i + 1) + '번 <span class="sub">' + S.SLOT_VALUES[g][i][0] + '% / +' + S.SLOT_VALUES[g][i][1] + '</span></td>' +
-          present.map(function (s) {
-            var p = d[s.id] || 0;
-            return '<td class="sp-pct' + (p ? '' : ' sp-dim') + '">' + (p ? S.fmtPct(p) : '-') + '</td>';
-          }).join('') + '</tr>';
-      }).join('') + '</tbody></table>';
-    // 조합
     var combos = [{ ids: [], p: 1 }];
     ds.forEach(function (d) {
       var next = [];
@@ -99,6 +88,23 @@
       });
       combos = next;
     });
+    if (S.evoReroll(g)) {
+      var M = S.makplP(ds);
+      combos.forEach(function (c) { c.p *= S.isMakpl(c.ids) ? M : 1 + M; });
+    }
+    // 슬롯별 (최종 확률 기준)
+    var fd = ds.map(function () { return {}; });
+    combos.forEach(function (c) { c.ids.forEach(function (id, i) { fd[i][id] = (fd[i][id] || 0) + c.p; }); });
+    var present = S.STATS.filter(function (s) { return fd.some(function (d) { return d[s.id] > 0; }); });
+    $('ev-slots').innerHTML = '<table class="u-tbl"><thead><tr><th class="l">슬롯</th>' +
+      present.map(function (s) { return '<th>' + S.statPill(s.id) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      fd.map(function (d, i) {
+        return '<tr><td class="l">' + (i + 1) + '번 <span class="sub">' + S.SLOT_VALUES[g][i][0] + '% / +' + S.SLOT_VALUES[g][i][1] + '</span></td>' +
+          present.map(function (s) {
+            var p = d[s.id] || 0;
+            return '<td class="sp-pct' + (p ? '' : ' sp-dim') + '">' + (p ? S.fmtPct(p) : '-') + '</td>';
+          }).join('') + '</tr>';
+      }).join('') + '</tbody></table>';
     // 슬롯 순서 그대로, 슬롯별 칸을 맞춰서 표시 (확률 높은 순)
     combos.sort(function (a, b) { return b.p - a.p; });
     var maxP = combos[0].p, SHOW = 10;
@@ -151,10 +157,14 @@
     var g = own.grade, mats = own.mats[0].concat(own.mats[1]), ds = slotDists(g, mats);
     var ls = S.looks(own.elem, g), html = '';
     for (var k = 0; k < n; k++) {
-      var stats = ds.map(function (d) {
-        var ids = Object.keys(d);
-        return ids[S.pick(ids.map(function (id) { return d[id]; }), Math.random())];
-      });
+      var roll = function () {
+        return ds.map(function (d) {
+          var ids = Object.keys(d);
+          return ids[S.pick(ids.map(function (id) { return d[id]; }), Math.random())];
+        });
+      };
+      var stats = roll();
+      if (S.evoReroll(g) && S.isMakpl(stats)) stats = roll();   // 막플이면 한 번 다시
       html += S.card({ look: ls[Math.floor(Math.random() * ls.length)], stats: stats });
     }
     $('ev-try').innerHTML = html;
@@ -192,6 +202,9 @@
       cnt.forEach(function (c, i) { for (var k = 0; k < c; k++) mats.push(S.STATS[i].id); });
       var ds = slotDists(g, mats), p = 1;
       want.slots.forEach(function (id, i) { if (id) p *= ds[i][id] || 0; });
+      if (S.evoReroll(g) && ds.length === 4) {   // 막플 리롤: P = (1+M)·P0(원하는 옵션) − P0(원하는 옵션 ∧ 막플)
+        p = (1 + S.makplP(ds)) * p - S.makplP(ds, function (i, id) { return !want.slots[i] || want.slots[i] === id; });
+      }
       if (p > 0) rows.push({ cnt: cnt, p: p });
     });
     rows.sort(function (a, b) { return b.p - a.p || a.cnt.filter(Boolean).length - b.cnt.filter(Boolean).length; });

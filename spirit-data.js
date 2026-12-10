@@ -91,26 +91,31 @@
   }
 
   // ── 진화 ──────────────────────────────────────────────
-  // 6성 4번 슬롯: 재료 6개 중 % 개수 → % 확률
-  var SIX_SLOT4_PCT = [0, 1 / 6, 1 / 3, 1 / 2, 32 / 45, 17 / 18, 1];
+  // 결과 슬롯마다 재료 옵션(두 마리 합친 것) 중 하나를 균등하게 고름.
+  // 6성 진화는 결과가 막플(1~3번 %, 4번 +)이면 한 번 다시 굴린 결과를 지급 (공식 확률 공지 기준)
+  //  → 막플 확률 M은 M², 나머지 옵션은 원래 확률 × (1 + M)
+  var MAKPL = ['%', '%', '%', '+'];
 
   function slotCount(grade) { return SLOT_VALUES[grade].length; }
 
-  // 결과 슬롯별 능력치 확률 분포 (statId → p)
-  // mats: 재료 두 마리 능력치 id 배열을 합친 것
   function evoSlotDist(resultGrade, slot, mats) {
     var dist = {}, n = mats.length;
-    if (resultGrade === 6 && slot === 3) {
-      var pct = mats.filter(function (id) { return STAT_BY_ID[id].kind === '%'; });
-      var pls = mats.filter(function (id) { return STAT_BY_ID[id].kind === '+'; });
-      var pPct = SIX_SLOT4_PCT[pct.length];
-      pct.forEach(function (id) { dist[id] = (dist[id] || 0) + pPct / pct.length; });
-      pls.forEach(function (id) { dist[id] = (dist[id] || 0) + (1 - pPct) / pls.length; });
-      return dist;
-    }
     mats.forEach(function (id) { dist[id] = (dist[id] || 0) + 1 / n; });
     return dist;
   }
+  function evoReroll(resultGrade) { return resultGrade === 6; }
+  // 슬롯 분포(ds)로 원래 막플 확률. allow(i,id) 조건을 함께 걸 수 있음
+  function makplP(ds, allow) {
+    if (ds.length !== 4) return 0;
+    var p = 1;
+    ds.forEach(function (d, i) {
+      var q = 0;
+      Object.keys(d).forEach(function (id) { if (STAT_BY_ID[id].kind === MAKPL[i] && (!allow || allow(i, id))) q += d[id]; });
+      p *= q;
+    });
+    return p;
+  }
+  function isMakpl(ids) { return ids.length === 4 && ids.every(function (id, i) { return STAT_BY_ID[id].kind === MAKPL[i]; }); }
 
   function pick(weights, r) {
     var acc = 0;
@@ -154,8 +159,8 @@
     esc: esc, statPill: statPill, bonusText: bonusText, stars: stars, card: card, fmtPct: fmtPct,
     ELEMENTS: ELEMENTS, STATS: STATS, STAT_BY_ID: STAT_BY_ID, ICON: ICON,
     SLOT_VALUES: SLOT_VALUES, HP_FLAT_MULT: HP_FLAT_MULT,
-    DRAW: DRAW, PREMIUM_6UP: PREMIUM_6UP, SIX_SLOT4_PCT: SIX_SLOT4_PCT,
+    DRAW: DRAW, PREMIUM_6UP: PREMIUM_6UP,
     looks: looks, slotValue: slotValue, slotCount: slotCount,
-    drawStatWeights: drawStatWeights, evoSlotDist: evoSlotDist, pick: pick
+    drawStatWeights: drawStatWeights, evoSlotDist: evoSlotDist, evoReroll: evoReroll, makplP: makplP, isMakpl: isMakpl, pick: pick
   };
 })(window);

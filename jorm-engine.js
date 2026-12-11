@@ -87,7 +87,8 @@
     // boss: 'corrupted' = 잠식된 요르문간드 (light x5/4, 9.0 stats fixed); otherwise 요르문간드 (light x23/16).
     const corrupted=c.boss==='corrupted',lightArg=c.light?(corrupted?20:23):false,grade=corrupted?'9.0':c.grade;
     const spirits=spiritVariants(c,data),allocs=[];
-    const allPend=c.pendantMode==='auto'?allPendants():c.pendants;
+    // c.pendantType ('태양'|'달'|'별') limits auto pendants to that kind.
+    const allPend=c.pendantMode==='auto'?allPendants().filter(p=>!c.pendantType||p.name===c.pendantType):c.pendants;
     const pends=c.pendantMode==='auto'?pendantFrontier(allPend,N):allPend;
     // c.gems = {hp,atk,def} (sum 5) fixes the gem split; otherwise all 21 splits are compared.
     if(c.gems){const g=Object.fromEntries(keys.map(k=>[k,Math.trunc(Number(c.gems[k]))]));if(keys.some(k=>!(g[k]>=0))||g.hp+g.atk+g.def!==5)throw Error('젬 배분은 체력·공격·방어 합계 5개로 입력해 주세요.');allocs.push(g);}

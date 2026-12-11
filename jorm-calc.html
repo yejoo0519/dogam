@@ -1,26 +1,25 @@
 <!doctype html>
-<html lang="ko" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>잠욜문 직접 계산기</title><link id="theme-css" rel="stylesheet" href="./theme-dark.css"><script src="./theme.js"></script><link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./spirit-input.css"><link rel="stylesheet" href="./jorm.css"><link rel="stylesheet" href="./jorm-calc.css"></head>
-<body class="u"><div class="u-app"><main class="u-wrap full jorm jc"><h1>잠욜문 직접 계산기</h1><p class="muted">잠식된 요르문간드(20축복 · 9.0) 기준으로 드래곤 한 마리의 탱·딜·관통 수치를 계산합니다. 장비를 자동으로 고르거나 직접 넣을 수 있습니다. 입력은 이 브라우저에 저장됩니다.</p>
+<html lang="ko" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>잠욜문 직접 계산기</title><link id="theme-css" rel="stylesheet" href="./theme-dark.css"><script src="./theme.js"></script><link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./spirit-input.css"><link rel="stylesheet" href="./jorm.css"><link rel="stylesheet" href="./jorm-calc.css?v=20261212d"></head>
+<body class="u"><div class="u-app"><main class="u-wrap full jorm jc"><div class="jc-head"><div><h1>잠욜문 직접 계산기</h1><p class="muted">잠식된 요르문간드(20축복 · 9.0) 기준 · 드래곤 한 마리의 탱 · 딜 · 관통 수치</p></div>
+<div class="jc-mode" role="group" aria-label="계산 방식"><button type="button" data-mode="auto" aria-pressed="true">자동 최적화</button><button type="button" data-mode="gear" aria-pressed="false">장비 직접 입력</button></div></div>
 <form id="config">
-<div class="jc-mode" role="group" aria-label="계산 방식"><button type="button" data-mode="auto" aria-pressed="true"><b>자동 최적화</b><small>장비를 계산기가 고릅니다</small></button><button type="button" data-mode="gear" aria-pressed="false"><b>장비 직접 입력</b><small>정령·젬·장신구·펜던트를 고릅니다</small></button></div>
-
-<section><h2>드래곤</h2><div class="fields jc-3">
+<div class="jc-grid">
+<section class="jc-card"><h2>드래곤 · 조건</h2>
+<div class="fields jc-2">
 <label>타입<select id="type"></select></label>
 <label>속성<select id="element"><option value="other">빛·어둠 아님</option><option value="light">빛 (받는 피해 방어 ×1.25)</option><option value="dark">어둠 (주는 피해 공격 ×1.25)</option></select></label>
-<label data-show="auto">최적화 기준<select id="role"><option value="tank">앞라인 탱커 · 생존 점수</option><option value="dealer">뒷라인 딜러 · 기대 피해</option><option value="pen">관통 칸 · 정타 n + 가드 m 버티는 세팅 목록</option></select></label>
+<label data-show="auto" class="jc-span2">최적화 기준<select id="role"><option value="tank">앞라인 탱커 · 생존 점수</option><option value="dealer">뒷라인 딜러 · 기대 피해</option><option value="pen">관통 칸 · 정타 n + 가드 m 버티는 세팅 목록</option></select></label>
+<label>관통 정타 (회)<input id="penHits" type="number" min="1" max="10" inputmode="numeric" value="4"></label><label>가드 (회)<input id="penGuards" type="number" min="0" max="5" inputmode="numeric" value="1"></label>
 </div>
-<div class="fields jc-3"><label>관통 정타 (회)<input id="penHits" type="number" min="1" max="10" inputmode="numeric" value="4"></label><label>가드 (회)<input id="penGuards" type="number" min="0" max="5" inputmode="numeric" value="1"></label></div></section>
-
-<section data-show="auto gear"><h2>정령</h2><label data-show="auto" class="jc-inline">정령<select id="spiritMode"><option value="manual">직접 입력</option><option value="auto">최적화</option><option value="none">정령 없음</option></select></label><div id="spiritBox"></div></section>
-
-<section data-show="gear" hidden><h2>장비</h2>
-<h3>젬</h3><div class="fields jc-4"><label>젬 수치<select id="g-val"></select></label><label>체력 젬<input id="g-hp" type="number" min="0" max="5" value="0"></label><label>공격 젬<input id="g-atk" type="number" min="0" max="5" value="5"></label><label>방어 젬<input id="g-def" type="number" min="0" max="5" value="0"></label></div><p class="muted" id="gemNote"></p>
-<h3>장신구 · 인챈트</h3><div class="fields jc-3"><label>장신구 레벨<select id="accLevel"><option value="">전체</option></select></label><label>장신구<select id="acc"></select></label><label>인챈트 (+21%)<select id="enchant"><option value="">없음</option><option value="hp">체력</option><option value="atk">공격</option><option value="def">방어</option></select></label></div>
-<h3>펜던트</h3><div class="fields jc-4"><label>종류<select id="pd-type"><option value="">미착용</option><option value="별">별 (1옵)</option><option value="달">달 (2옵)</option><option value="태양">태양 (3옵)</option></select></label><div id="pdOpts" class="jc-pd"></div></div>
-<h3>물약</h3><div class="fields jc-3"><label>물약 단계<select id="potLv"></select></label><label>물약 종류<select id="potKind"></select></label></div></section>
-
-<section data-show="auto gear"><h2>공통</h2><div class="fields jc-4"><label data-show="auto">젬 수치<select id="a-gem"></select></label><label data-show="auto">물약 단계<select id="a-pot"></select></label><label>컬렉션 체력<input id="col-hp" type="number" min="0" max="10000" value="240"></label><label>컬렉션 공격<input id="col-atk" type="number" min="0" max="10000" value="60"></label><label>컬렉션 방어<input id="col-def" type="number" min="0" max="10000" value="60"></label></div><p class="muted" data-show="auto">자동 최적화는 장신구·펜던트를 전체 목록에서 제한 없이 고르고, 젬 배분·인챈트를 비교합니다. 물약은 탱커면 회피, 딜러·관통이면 크리 물약입니다.</p></section>
-
+<div data-show="auto"><h3>장비</h3><div class="fields jc-3"><label>젬 수치<select id="a-gem"></select></label><label>물약 단계<select id="a-pot"></select></label><label>펜던트<select id="a-pend"><option value="태양">태양</option><option value="달">달</option></select></label></div>
+<p class="muted jc-note">장신구·펜던트 옵션·젬 배분·인챈트는 계산기가 고릅니다. 물약은 탱커면 회피, 딜러·관통이면 크리 물약입니다.</p></div>
+<div data-show="gear" hidden><h3>젬</h3><div class="fields jc-4"><label>젬 수치<select id="g-val"></select></label><label>체력<input id="g-hp" type="number" min="0" max="5" value="0"></label><label>공격<input id="g-atk" type="number" min="0" max="5" value="5"></label><label>방어<input id="g-def" type="number" min="0" max="5" value="0"></label></div><p class="muted jc-note" id="gemNote"></p>
+<h3>장신구 · 인챈트</h3><div class="fields jc-acc"><label>레벨<select id="accLevel"><option value="">전체</option></select></label><label>장신구<select id="acc"></select></label><label>인챈트 (+21%)<select id="enchant"><option value="">없음</option><option value="hp">체력</option><option value="atk">공격</option><option value="def">방어</option></select></label></div>
+<h3>펜던트 · 물약</h3><div class="fields jc-3"><label>펜던트<select id="pd-type"><option value="">미착용</option><option value="별">별 (1옵)</option><option value="달">달 (2옵)</option><option value="태양">태양 (3옵)</option></select></label></div><div id="pdOpts" class="fields jc-3 jc-gap"></div>
+<div class="fields jc-3 jc-gap"><label>물약 단계<select id="potLv"></select></label><label>물약 종류<select id="potKind"></select></label></div></div>
+</section>
+<section class="jc-card"><div class="jc-card-head"><h2>정령</h2><select id="spiritMode" data-show="auto" aria-label="정령"><option value="manual">직접 입력</option><option value="auto">최적화</option><option value="none">정령 없음</option></select></div><div id="spiritBox"></div></section>
+</div>
 <div class="runbar"><button id="run" type="submit">계산</button><button id="resetSaved" type="button">입력 초기화</button><span id="status" role="status" aria-live="polite"></span></div></form>
-<section id="results" hidden><h2>결과</h2><div id="penList"></div><div id="out"></div></section></main></div>
-<script src="./jorm-data.js"></script><script src="./jorm-engine.js"></script><script src="./spirit-input.js"></script><script src="./sb_config.js?v=20261126c"></script><script src="./calc-cloud.js"></script><script src="./jorm-calc.js"></script><script src="./ui.js"></script><script>UI.shell({page:'jorm-calc',title:'잠욜문 직접 계산기',sub:'탱 · 딜 · 관통 수치'});</script></body></html>
+<section id="results" hidden><div id="penList"></div><div id="out"></div></section></main></div>
+<script src="./jorm-data.js"></script><script src="./jorm-engine.js"></script><script src="./spirit-input.js"></script><script src="./sb_config.js?v=20261126c"></script><script src="./calc-cloud.js"></script><script src="./jorm-calc.js?v=20261212d"></script><script src="./ui.js"></script><script>UI.shell({page:'jorm-calc',title:'잠욜문 직접 계산기',sub:'탱 · 딜 · 관통 수치'});</script></body></html>

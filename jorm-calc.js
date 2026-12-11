@@ -60,7 +60,7 @@
  /* ---------- 계산 ---------- */
  const light=()=>v('element')==='light',dark=()=>v('element')==='dark';
  const penN=()=>Math.max(1,Math.min(10,Math.trunc(n('penHits'))||4)),penM=()=>Math.max(0,Math.min(5,Math.trunc(Number(v('penGuards')))||0));
- const col=()=>Object.fromEntries(K3.map(k=>[k,Math.max(0,n('col-'+k)||0)]));
+ const col=()=>({hp:240,atk:60,def:60});
  // 장비 직접 입력 → 최종 능력치 (단계마다 버림: (기본+젬+물약)×(1+장신구+인챈트) → +정령 → ×정령% → ×펜던트 → +부가옵+컬렉션)
  function gearStats(){
   const base=D.base['9.0'][v('type')],g=D.gems[v('g-val')],cnt={hp:n('g-hp'),atk:n('g-atk'),def:n('g-def')};
@@ -86,22 +86,21 @@
  }
  function bonusTag(k,val){if(k==='atk'&&dark())return `<span class="jc-attr">+${fmt(fl(val*1.25)-val)} (어둠 버프)</span>`;if(k==='def'&&light())return `<span class="jc-attr">+${fmt(fl(val*1.25)-val)} (빛 버프)</span>`;return '';}
  function render(r,gearHtml){
-  const a=analyze(r),s=a.s,p=a.pen;
-  $('out').innerHTML=`${gearHtml||''}
-  <div class="j-final-stats">${K3.map(k=>`<div class="${k}"><small>${names[k]}</small><b>${fmt(s[k])}${bonusTag(k,s[k])}</b></div>`).join('')}</div>
-  <p class="muted jc-prob">크리 ${fmt(a.crit)}% · 회피 ${fmt(a.eva)}%</p>
-  <div class="jc-panels">
-   <div class="jc-panel"><h3>앞라인 탱커</h3><div class="jc-big"><small>생존 점수 (회피 반영)</small><strong>${fmt(a.score)}</strong></div>
-    <table class="jc-table"><thead><tr><th>패턴</th><th>정타</th><th>가드</th><th>크리</th><th>정타 버팀</th></tr></thead><tbody>${a.patterns.map(x=>`<tr><th>${x.name}</th><td>${fmt(x.h)}</td><td>${fmt(x.guard)}</td><td>${fmt(x.crit)}</td><td><b>${x.hold}대</b></td></tr>`).join('')}</tbody></table>
-    <p class="muted">생존 점수는 요르문간드 계산기와 같은 상대 점수입니다(체력 3000 · 방어 500 = 100).</p></div>
-   <div class="jc-panel"><h3>딜 (보스에게)</h3><div class="jc-big"><small>기대 피해 (크리 ${fmt(a.crit)}% 반영)</small><strong>${fmt(a.expect)}</strong></div>
-    <div class="jc-kv"><div><small>일반</small><b>${fmt(a.one)}</b></div><div><small>크리</small><b>${fmt(a.two)}</b></div><div><small>보스 가드 시</small><b>${fmt(a.bg)}</b></div></div>
-    <p class="muted">보스 방어 275 기준 1타 피해. 어둠은 공격 ×1.25가 들어간 값입니다.</p></div>
-   <div class="jc-panel"><h3>관통 · 뒷라인 피격</h3><div class="jc-big ${p.left>0?'ok':'bad'}"><small>정타 ${p.H} + 가드 ${p.G} 후 남은 체력</small><strong>${fmt(p.left)}</strong><em>${p.left>0?'생존':'사망'}</em></div>
+  const a=analyze(r),s=a.s,p=a.pen,role=mode==='auto'?v('role'):'';
+  const panels={tank:`<div class="jc-panel${role==='tank'?' main':''}"><h3>앞라인 탱커</h3><div class="jc-big"><small>생존 점수 (회피 반영)</small><strong>${fmt(a.score)}</strong></div>
+    <table class="jc-table"><thead><tr><th>패턴</th><th>정타</th><th>가드</th><th>크리</th><th>버팀</th></tr></thead><tbody>${a.patterns.map(x=>`<tr><th>${x.name}</th><td>${fmt(x.h)}</td><td>${fmt(x.guard)}</td><td>${fmt(x.crit)}</td><td><b>${x.hold}대</b></td></tr>`).join('')}</tbody></table>
+    <p class="muted">생존 점수: 체력 3000 · 방어 500 = 100 기준 상대 점수.</p></div>`,
+   dealer:`<div class="jc-panel${role==='dealer'?' main':''}"><h3>딜 (보스에게)</h3><div class="jc-big"><small>기대 피해 (크리 ${fmt(a.crit)}% 반영)</small><strong>${fmt(a.expect)}</strong></div>
+    <div class="jc-kv"><div><small>일반</small><b>${fmt(a.one)}</b></div><div><small>크리</small><b>${fmt(a.two)}</b></div><div><small>보스 가드</small><b>${fmt(a.bg)}</b></div></div>
+    <p class="muted">보스 방어 275 기준 1타. 어둠은 공격 ×1.25 반영.</p></div>`,
+   pen:`<div class="jc-panel${role==='pen'?' main':''}"><h3>관통 · 뒷라인 피격</h3><div class="jc-big ${p.left>0?'ok':'bad'}"><small>정타 ${p.H} + 가드 ${p.G} 후 남은 체력</small><strong>${fmt(p.left)}</strong><em>${p.left>0?'생존':'사망'}</em></div>
     <div class="jc-kv"><div><small>정타</small><b>${fmt(p.pn)}</b></div><div><small>가드</small><b>${fmt(p.pg)}</b></div><div><small>크리</small><b>${fmt(p.pc)}</b></div></div>
     <div class="jc-kv"><div><small>정타만</small><b>${p.pure}대</b></div><div><small>가드 1회 섞이면</small><b>${p.withG<0?'—':(p.withG+1)+'대'}</b></div></div>
-    <p class="muted">관통 뒷열과 전체 생존자 공격은 피해가 같습니다(X = 2750).</p></div>
-  </div>`;
+    <p class="muted">관통 뒷열 · 전체 생존자 공격 = X 2750.</p></div>`};
+  const order=role==='tank'?['tank','dealer','pen']:role==='dealer'?['dealer','pen','tank']:role==='pen'?['pen','dealer','tank']:['tank','dealer','pen'];
+  $('out').innerHTML=`${gearHtml||''}
+  <div class="jc-summary">${K3.map(k=>`<div><small>${names[k]}</small><b class="${k}">${fmt(s[k])}</b>${bonusTag(k,s[k])}</div>`).join('')}<div class="jc-prob"><small>크리 · 회피</small><b>${fmt(a.crit)}% · ${fmt(a.eva)}%</b></div></div>
+  <div class="jc-panels">${order.map(k=>panels[k]).join('')}</div>`;
   $('results').hidden=false;
  }
  const gearSummary=g=>`<div class="j-gear jc-gear"><div><small>장신구 · 인챈트</small><b>${esc(g.acc)}</b>${g.ench?` · ${names[g.ench]} +21%`:''}</div><div><small>젬 (${g.gemVal})</small>${K3.map(k=>`<span class="${k}">${names[k]} ${g.gems[k]}</span>`).join(' · ')}</div><div><small>펜던트</small>${esc(g.pend.name)} ${K3.filter(k=>g.pend[k]).map(k=>`<span class="${k}">${names[k]} ${g.pend[k]}%</span>`).join(' · ')}</div><div><small>물약</small>${esc(g.pot)}</div></div>`;
@@ -110,7 +109,7 @@
  function autoConfig(role,accs){const sm=v('spiritMode');
   const c={topN:1,boss:'corrupted',grade:'9.0',type:v('type'),light:light(),dark:dark(),gem:v('a-gem'),enchant:'auto',potion:n('a-pot'),potionKind:role==='tank'?'eva':'crit',collection:col(),
    spirit:spirit.opts.map(o=>({stat:sm==='auto'?'auto':(sm==='manual'&&o.stat?o.stat:'none'),type:sm==='auto'?'auto':(o.type||'%')})),bonus:sm==='auto'?'auto':(sm==='manual'&&spirit.bonus?spirit.bonus:'none'),
-   accessories:accs||D.accessories.map((_,i)=>i),pendantMode:'auto',pendants:[],role:role==='tank'?'tank':'dealer',...(role==='pen'?{minHits:{hits:penN(),guards:penM(),attack:2750}}:{})};
+   accessories:accs||D.accessories.map((_,i)=>i),pendantMode:'auto',pendantType:v('a-pend'),pendants:[],role:role==='tank'?'tank':'dealer',...(role==='pen'?{minHits:{hits:penN(),guards:penM(),attack:2750}}:{})};
   if(!c.potion)delete c.potionKind;return c;}
  const spText=row=>row.spirit.opts.map(o=>o.stat==='none'?'-':`${names[o.stat][0]}${o.type==='+'?'+':'%'}`).join(' ')+(row.spirit.bonus&&row.spirit.bonus!=='none'?` · 부가 ${names[row.spirit.bonus][0]}`:'');
  const rowGear=row=>({acc:D.accessories[row.acc].n,ench:row.enchant,pend:row.pend,pot:row.potion.n,gems:row.gems,gemVal:D.gemNames[v('a-gem')]});
@@ -121,15 +120,15 @@
  function renderPenList(){
   const list=penRows.filter(r=>!penLv||accLevel(D.accessories[r.acc])===penLv),lvs=[...new Set(penRows.map(r=>accLevel(D.accessories[r.acc])).filter(Boolean))].sort((a,b)=>b-a);
   if(!list.includes(penRows[penSel]))penSel=list.length?penRows.indexOf(list[0]):-1;
-  $('penList').innerHTML=`<div class="jc-pen-list"><h3>관통 칸 · 정타 ${penN()} + 가드 ${penM()} 버티는 세팅 ${list.length}개 (${esc(v('type'))})</h3><p class="muted">장신구마다 버티는 세팅 중 기대 딜이 가장 높은 것을 딜 순으로 보여 줍니다. 줄을 누르면 아래에 자세히 나옵니다.</p>
-  <label class="jc-inline">장신구 레벨<select id="penLv"><option value="">전체</option>${lvs.map(l=>`<option value="${l}"${l===penLv?' selected':''}>+${l}</option>`).join('')}</select></label>
+  $('penList').innerHTML=`<div class="jc-pen-list"><div class="jc-pen-top"><div><h3>정타 ${penN()} + 가드 ${penM()} 버티는 세팅 ${list.length}개 <span class="muted">· ${esc(v('type'))}</span></h3><p class="muted">장신구별 최고 딜 세팅 · 줄을 누르면 아래에 자세히</p></div>
+  <label class="jc-inline">장신구 레벨<select id="penLv"><option value="">전체</option>${lvs.map(l=>`<option value="${l}"${l===penLv?' selected':''}>+${l}</option>`).join('')}</select></label></div>
   <div class="jc-pen-scroll"><table class="jc-table"><thead><tr><th>#</th><th>기대 딜</th><th>체력</th><th>공격</th><th>방어</th><th class="l">장신구 · 인챈트</th><th class="l">젬</th><th class="l">펜던트</th></tr></thead><tbody>${list.map((r,i)=>{const idx=penRows.indexOf(r);return `<tr data-pen="${idx}" aria-selected="${idx===penSel}"><th>${i+1}</th><td><b>${fmt(r.dealt)}</b></td><td class="hp">${fmt(r.stats.hp)}</td><td class="atk">${fmt(r.stats.atk)}</td><td class="def">${fmt(r.stats.def)}</td><td class="l">${esc(D.accessories[r.acc].n)}${r.enchant?` · ${names[r.enchant]}`:''}</td><td class="l">${K3.map(k=>`<span class="${k}">${names[k][0]}${r.gems[k]}</span>`).join(' ')}</td><td class="l">${esc(r.pend.name)} ${K3.filter(k=>r.pend[k]).map(k=>`<span class="${k}">${names[k][0]}${r.pend[k]}</span>`).join(' ')}</td></tr>`;}).join('')}</tbody></table></div></div>`;
-  if(penSel>=0)showRow(penRows[penSel],`관통 칸 정타 ${penN()} + 가드 ${penM()} · ${esc(D.accessories[penRows[penSel].acc].n)}`);else $('out').innerHTML='';
+  if(penSel>=0)showRow(penRows[penSel],`선택한 세팅 · ${esc(D.accessories[penRows[penSel].acc].n)}`);else $('out').innerHTML='';
   $('penList').onclick=e=>{const tr=e.target.closest('[data-pen]');if(tr){const top=$('penList').querySelector('.jc-pen-scroll').scrollTop;penSel=Number(tr.dataset.pen);renderPenList();$('penList').querySelector('.jc-pen-scroll').scrollTop=top;}};
   $('penLv').onchange=e=>{penLv=e.target.value;renderPenList();};}
  function runAuto(){
   const role=v('role');
-  try{worker&&worker.terminate();worker=new Worker('./jorm-engine.js');}catch(_){$('status').textContent='계산기를 시작하지 못했습니다.';return;}
+  try{worker&&worker.terminate();worker=new Worker('./jorm-engine.js?v=20261212d');}catch(_){$('status').textContent='계산기를 시작하지 못했습니다.';return;}
   $('run').disabled=true;$('status').textContent='계산 중…';const t0=Date.now();$('penList').innerHTML='';penRows=[];penSel=0;
   let ai=0;const AN=D.accessories.length;const done=msg=>{worker&&worker.terminate();worker=null;$('run').disabled=false;$('status').textContent=msg;};
   worker.onmessage=e=>{const d=e.data;
@@ -165,7 +164,7 @@
   catch(err){$('status').textContent=err.message;}});
 
  /* ---------- 저장 ---------- */
- const FIELDS=['type','element','role','penHits','penGuards','spiritMode','g-val','g-hp','g-atk','g-def','accLevel','acc','enchant','pd-type','potLv','potKind','a-gem','a-pot','col-hp','col-atk','col-def'];
+ const FIELDS=['type','element','role','penHits','penGuards','spiritMode','g-val','g-hp','g-atk','g-def','accLevel','acc','enchant','pd-type','potLv','potKind','a-gem','a-pot','a-pend'];
  function save(){if(restoring)return;try{localStorage.setItem(STORE,JSON.stringify({v:1,mode,spirit,pdOpts,fields:Object.fromEntries(FIELDS.map(id=>[id,v(id)]))}));window.CalcCloud&&CalcCloud.push(STORE);}catch(_){}}
  function restore(){restoring=true;try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s&&s.v===1){
    if(['auto','gear'].includes(s.mode))mode=s.mode;

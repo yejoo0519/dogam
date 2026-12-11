@@ -1,0 +1,20 @@
+/* 잠욜문 직접 계산기 — jorm.css 위에 추가 */
+.jc-mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.jorm .jc-mode button{text-align:left;padding:12px 14px;opacity:.65}.jc-mode b{display:block;font-size:14px}.jc-mode small{display:block;margin-top:3px;font-size:11px}
+.jorm .jc-mode button[aria-pressed=true]{opacity:1;border-color:var(--accent);background:var(--accent-bg)}
+.jc .fields.jc-3{grid-template-columns:repeat(3,minmax(0,1fr))}.jc .fields.jc-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.jc-inline{max-width:260px;margin-bottom:12px}.jc-sp-presets{margin-bottom:10px}
+.jc-pd{display:contents}.jc-pd-row{display:flex;gap:6px}.jc-pd-row select{flex:1}
+.jc-attr{margin-left:6px;font-size:.6em;font-weight:700;color:#9fd18b;vertical-align:middle}
+.jc-prob{margin:8px 0 0}
+.jc-panels{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin-top:14px}
+.jc-panel{border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:14px;min-width:0}.jc-panel h3{margin:0 0 10px!important}
+.jc-big small{display:block;font-size:11px;color:var(--text2)}.jc-big strong{font-size:26px;color:var(--accent)}.jc-big em{font-style:normal;margin-left:8px;font-size:13px;font-weight:700}
+.jc-big.ok strong,.jc-big.ok em{color:#9fd18b}.jc-big.bad strong,.jc-big.bad em{color:#f08a7a}
+.jc-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.jc-kv>div{background:var(--bg2);border-radius:7px;padding:8px 10px}.jc-kv small{display:block;font-size:11px;color:var(--text2)}.jc-kv b{font-size:16px}
+.jc-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;font-variant-numeric:tabular-nums}
+.jc-table th,.jc-table td{padding:6px 6px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}.jc-table thead th{color:var(--text2);font-weight:600}.jc-table tbody th{text-align:left;font-weight:500;white-space:normal}
+.jc-auto-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.jc-auto-head b{font-size:15px}.jorm .jc-auto-head button{margin-left:auto}
+.jc-gear b{font-weight:700}
+@media(max-width:900px){.jc-panels{grid-template-columns:1fr}}
+@media(max-width:760px){.jc-mode{grid-template-columns:1fr}.jc .fields.jc-3,.jc .fields.jc-4{grid-template-columns:repeat(2,minmax(0,1fr))}.jc-big strong{font-size:22px}}

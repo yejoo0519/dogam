@@ -116,3 +116,22 @@
 .jp-summary .jp-bench strong{font-size:13px!important;line-height:1.5;color:var(--text)!important}
 .jorm .jp-mode.jx-pick{grid-template-columns:auto repeat(2,minmax(0,1fr));max-width:none;margin:0 0 14px}
 @media(max-width:760px){.jorm .jp-mode.jx-pick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 배치 탭: 왼쪽 보유 · 오른쪽 추가 */
+.jp-place-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;align-items:start;margin-top:12px}
+.jorm .jp-owned,.jorm .jp-place-grid .jp-picker{margin:0;padding:12px 14px;border:1px solid var(--border);border-left:3px solid var(--g,#6ba4e1);border-radius:10px;background:var(--bg);min-width:0}
+.jorm .jp-place-grid .jp-picker{--g:#9aa4b2}
+.jp-col-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}.jp-col-head strong{margin-right:auto;font-size:14px;color:var(--g)}.jp-col-head strong small{color:var(--text2);font-weight:600;margin-left:4px}
+.jorm .jp-col-head>button{padding:6px 10px;font-size:12px}
+.jp-addqty{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--text2)}.jp-addqty span{margin-right:4px}.jorm .jp-addqty button{padding:5px 11px;font-size:12px;font-weight:700}
+.jorm .jp-addqty button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.jp-owned .jp-units{margin:0;max-height:520px;overflow:auto;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));align-content:start}
+.jp-units.grouped{display:flex;flex-direction:column;gap:5px}
+.jp-group{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 8px;border:1px solid var(--border3);border-radius:8px;background:var(--bg2)}
+.jp-group img{width:34px;height:34px;object-fit:contain;flex-shrink:0;border-radius:6px}
+.jp-group>span{flex:1;min-width:0;font-size:12px}.jp-group>span b,.jp-group>span small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jp-group>span small{font-size:11px;color:var(--text2)}
+.jorm .jp-group .jp-qty{gap:4px}.jorm .jp-group .jp-qty button{padding:4px 10px}.jp-group .jp-qty b{min-width:26px;font-size:15px;color:var(--accent)}
+.jorm .jp-group .jp-gx{padding:4px 8px;font-size:12px;color:var(--text2)}.jorm .jp-group .jp-gx:hover{color:#f08a7a;border-color:#f08a7a}
+.jp-place-grid .jp-dragons{height:470px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.jorm .jp-dragons button{position:relative}.jp-cnt{position:absolute;top:3px;right:5px;font-style:normal;font-size:11px;font-weight:800;color:var(--accent)}
+.jp-owned .jp-unit-editor{margin-top:10px}
+@media(max-width:900px){.jp-place-grid{grid-template-columns:1fr}.jp-owned .jp-units{max-height:300px}.jp-place-grid .jp-dragons{height:340px;grid-template-columns:repeat(2,minmax(0,1fr))}}

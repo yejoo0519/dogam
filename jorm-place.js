@@ -5,7 +5,7 @@
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const v=id=>$(id).value,n=id=>Number($(id).value);
  const fmt=x=>x===Number.MAX_VALUE||!Number.isFinite(x)?'피해 없음':x.toLocaleString('ko-KR',{maximumFractionDigits:1});
- let slots=Array(20).fill(null),spirits=[],units=[],freeUnits=[],selUnit=0,selected=0,worker=null,dirty=false,restoring=false,dragons=[],byId=new Map(),lastResult=null,resultPos=null;
+ let addQ=1,slots=Array(20).fill(null),spirits=[],units=[],freeUnits=[],selUnit=0,selected=0,worker=null,dirty=false,restoring=false,dragons=[],byId=new Map(),lastResult=null,resultPos=null;
  const blankSpirit=()=>({opts:[{stat:'hp',type:'%'},{stat:'atk',type:'%'},{stat:'def',type:'%'},{stat:'hp',type:'+'}],bonus:'hp'});
  let editing=blankSpirit();
 
@@ -44,8 +44,8 @@
   $('freeBoard').hidden=true;$('equipList').hidden=false;$('unitEditor').hidden=!eq;
   const tab=document.querySelector('[data-panel=spirit]');tab.hidden=eq;if(eq&&tab.getAttribute('aria-pressed')==='true')document.querySelector('[data-panel=place]').click();
   $('placeTitle').textContent=eq?'보유 드래곤 (정령 귀속)':'보유 드래곤';
-  $('placeHelp').textContent=eq?'아래 목록에서 드래곤을 눌러 추가하고, 추가한 드래곤을 눌러 귀속된 정령을 입력하세요. 자리는 계산기가 정합니다. (최대 20마리)':'아래 목록에서 보유 드래곤을 눌러 추가하세요. 정령은 정령 탭에 보유한 만큼 넣으면 계산기가 자리와 정령을 정합니다. (20마리 권장)';
-  $('clearSlot').textContent='선택한 드래곤 빼기';
+  $('placeHelp').textContent=eq?'오른쪽에서 드래곤을 눌러 추가하고, 왼쪽에서 드래곤을 눌러 귀속된 정령을 입력하세요. 자리는 계산기가 정합니다. (최대 20마리)':'오른쪽에서 드래곤을 눌러 추가하고 왼쪽에서 수량을 조절하세요. 정령은 정령 탭에 넣으면 계산기가 자리와 정령을 정합니다. (20마리 권장)';
+  $('clearSlot').textContent='선택한 드래곤 빼기';$('clearSlot').hidden=!eq;
   if(dragons.length){renderBoard();renderUnits();renderDragons();}}
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(v('mode')===b.dataset.mode)return;$('mode').value=b.dataset.mode;modeView();changed()});
  function changed(){dirty=true;save();if(!$('results').hidden)$('status').textContent='설정이 변경되었습니다. 아래 결과는 이전 조건입니다. 다시 계산해 주세요.';}
@@ -63,7 +63,7 @@
  function boardHTML(cell){return ['앞라인','뒷라인'].map((label,row)=>`<div class="jp-row"><span class="jp-row-label">${label}</span><div class="jp-cells">${Array.from({length:10},(_,i)=>cell(row*10+i)).join('')}</div></div>`).join('');}
  function renderBoard(){
   $('board').innerHTML=boardHTML(pos=>{const d=byId.get(slots[pos]);return slotCell(pos,d?`${icon(d)}<span>${esc(d.name)}</span>`:`<em>${posLabel(pos)}</em>`,(pos===selected?' on':'')+(d?'':' empty'));});
-  {const L=curList(),u=L[selUnit],d=u&&byId.get(u.id);$('placeCount').textContent=equipMode()?`${L.length}/20`:`${L.length}마리`;$('pickTitle').textContent=d?`선택: ${d.name}`:'드래곤을 눌러 추가';
+  {const L=curList(),u=L[selUnit],d=u&&byId.get(u.id);$('placeCount').textContent=equipMode()?`${L.length}/20`:`${L.length}마리`;$('pickTitle').textContent='드래곤 추가';
    $('unitWarn').hidden=equipMode()||L.length<=20;return;}
   $('placeCount').textContent=`${slots.filter(Boolean).length}/20`;
   $('pickTitle').textContent=`${posLabel(selected)} · ${roleLabel[roleOf(selected)]}${byId.get(slots[selected])?' · '+byId.get(slots[selected]).name:''}`;
@@ -84,11 +84,13 @@
  function renderDragons(){
   if(!dragons.length)return;const q=v('dragonSearch').trim(),t=v('dragonType'),el=v('dragonElement');
   const list=dragons.filter(d=>(!q||d.name.includes(q)||d.aliases.some(a=>a.includes(q)))&&(!t||d.type===t)&&(!el||d.element===el));
-  $('dragons').innerHTML=list.map(d=>`<button type="button" data-dragon="${d.id}" aria-pressed="${curList().some(u=>u.id===d.id)}">${icon(d)}<span>${esc(d.name)}<small>${esc(d.type)} · ${esc(d.element)}</small></span></button>`).join('')||'<p class="muted">조건에 맞는 드래곤이 없습니다.</p>';
+  const cnt=new Map();curList().forEach(u=>cnt.set(u.id,(cnt.get(u.id)||0)+1));
+  $('dragons').innerHTML=list.map(d=>`<button type="button" data-dragon="${d.id}" aria-pressed="${cnt.has(d.id)}">${icon(d)}<span>${esc(d.name)}<small>${esc(d.type)} · ${esc(d.element)}</small></span>${cnt.has(d.id)?`<em class="jp-cnt">×${cnt.get(d.id)}</em>`:''}</button>`).join('')||'<p class="muted">조건에 맞는 드래곤이 없습니다.</p>';
  }
  $('dragons').onclick=e=>{const b=e.target.closest('[data-dragon]');if(!b)return;
   {const L=curList();if(L.length>=MAX_UNITS()){$('status').textContent=`드래곤은 최대 ${MAX_UNITS()}마리까지 넣을 수 있습니다.`;return}
-   L.push(equipMode()?{id:Number(b.dataset.dragon),spirit:emptySpirit()}:{id:Number(b.dataset.dragon)});selUnit=L.length-1;renderUnits();renderBoard();renderDragons();changed();return;}
+   const k=Math.min(addQ,MAX_UNITS()-L.length);for(let i=0;i<k;i++)L.push(equipMode()?{id:Number(b.dataset.dragon),spirit:emptySpirit()}:{id:Number(b.dataset.dragon)});
+   if(k<addQ)$('status').textContent=`드래곤은 최대 ${MAX_UNITS()}마리까지 넣을 수 있습니다.`;selUnit=L.length-1;renderUnits();renderBoard();renderDragons();changed();return;}
   slots[selected]=Number(b.dataset.dragon);
   // Move to the next empty slot to speed up filling.
   const next=[...Array(20).keys()].map(i=>(selected+1+i)%20).find(i=>!slots[i]);if(next!==undefined)selected=next;
@@ -97,7 +99,13 @@
 
  /* ---------- equipped units ---------- */
  const spSummary=s=>{const o=(s.opts||[]).filter(x=>x.stat&&x.stat!=='none');return o.length?o.map(x=>`<i class="sp-${x.stat}">${names[x.stat][0]}${x.type==='%'?'%':'+'}</i>`).join(' ')+(s.bonus&&s.bonus!=='none'?` · 부가 <i class="sp-${s.bonus}">${names[s.bonus][0]}</i>`:''):'정령 없음';};
+ document.querySelector('.jp-addqty').onclick=e=>{const b=e.target.closest('[data-addq]');if(!b)return;addQ=Number(b.dataset.addq);document.querySelectorAll('[data-addq]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));};
+ // 정령 해제: 같은 드래곤을 한 줄로 묶어 수량으로 조절.
+ function renderGroups(){const order=[],cnt=new Map();freeUnits.forEach(u=>{if(!cnt.has(u.id))order.push(u.id);cnt.set(u.id,(cnt.get(u.id)||0)+1);});
+  $('units').innerHTML=order.map(id=>{const d=byId.get(id);return d?`<div class="jp-group">${icon(d)}<span><b>${esc(d.name)}</b><small>${esc(d.type)} · ${esc(d.element)}</small></span><div class="jp-qty"><button type="button" data-gq="-" data-id="${id}" aria-label="${esc(d.name)} 1마리 빼기">−</button><b>${cnt.get(id)}</b><button type="button" data-gq="+" data-id="${id}" aria-label="${esc(d.name)} 1마리 더하기">+</button></div><button type="button" class="jp-gx" data-gq="x" data-id="${id}" aria-label="${esc(d.name)} 모두 빼기">✕</button></div>`:'';}).join('')||'<p class="muted">아직 추가한 드래곤이 없습니다. 오른쪽에서 눌러 추가하세요.</p>';}
  function renderUnits(){const eq=equipMode(),L=curList();
+  if(!eq){$('units').classList.add('grouped');renderGroups();$('unitEditor').innerHTML='';return;}
+  $('units').classList.remove('grouped');
   $('units').innerHTML=L.map((u,i)=>{const d=byId.get(u.id);return d?`<button type="button" class="jp-unit" data-unit="${i}" aria-pressed="${i===selUnit}">${icon(d)}<span><b>${esc(d.name)}</b><small>${esc(d.type)} · ${esc(d.element)}</small>${eq?`<small class="jp-unit-sp">${spSummary(u.spirit)}</small>`:''}</span></button>`:'';}).join('')||'<p class="muted">아직 추가한 드래곤이 없습니다.</p>';
   if(!eq){$('unitEditor').innerHTML='';return;}
   const u=units[selUnit],d=u&&byId.get(u.id);
@@ -105,7 +113,12 @@
  }
  window.jpUnitOpt=(i,field,value)=>{const u=units[selUnit];if(!u)return;u.spirit.opts[i][field]=value;renderUnits();changed()};
  window.jpUnitBonus=value=>{const u=units[selUnit];if(!u)return;u.spirit.bonus=value;renderUnits();changed()};
- $('units').onclick=e=>{const b=e.target.closest('[data-unit]');if(!b)return;selUnit=Number(b.dataset.unit);renderUnits();renderBoard();};
+ $('units').onclick=e=>{const g=e.target.closest('[data-gq]');if(g){const id=Number(g.dataset.id),op=g.dataset.gq;
+   if(op==='+'){if(freeUnits.length>=MAX_UNITS()){$('status').textContent=`드래곤은 최대 ${MAX_UNITS()}마리까지 넣을 수 있습니다.`;return}freeUnits.push({id});}
+   else if(op==='-'){const i=freeUnits.map(u=>u.id).lastIndexOf(id);if(i>=0)freeUnits.splice(i,1);}
+   else freeUnits=freeUnits.filter(u=>u.id!==id);
+   renderUnits();renderBoard();renderDragons();changed();return;}
+  const b=e.target.closest('[data-unit]');if(!b)return;selUnit=Number(b.dataset.unit);renderUnits();renderBoard();};
  $('unitEditor').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.up;if(!k)return;const u=units[selUnit];if(!u)return;
   if(k==='none')u.spirit=emptySpirit();else{const p={last:['%','%','%','+'],all:['%','%','%','%'],'14':['+','%','%','+'],'24':['%','+','%','+']}[k];u.spirit.opts.forEach((o,i)=>o.type=p[i]);}
   renderUnits();changed();});

@@ -13,7 +13,7 @@
   function img(name, stage) {
     var p = window.LB_IMG ? window.LB_IMG(name) : null;
     if (!p) return null;
-    if (stage && p.indexOf('dragon/') === 0) p = p.replace(/\/profile\/\d+\.png$/, stage === 'adult' ? '/adult.png' : '/profile/' + stage + '.png');
+    if (stage && p.indexOf('dragon/') === 0) p = p.replace(/\/profile\/\d+\.png$/, stage === 'adult' ? '/adult.webp' : '/profile/' + stage + '.png');
     return './' + p;
   }
   function elem(name) { return window.LB_ELEM ? window.LB_ELEM(name) : null; }

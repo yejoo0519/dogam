@@ -58,7 +58,7 @@
  const roleOf=pos=>pos<10?'front':penOn()&&PEN.includes(pos)?'pen':'dealer';
  const posLabel=pos=>pos<10?`앞 ${pos+1}`:`뒤 ${pos-9}`;
  const roleLabel={front:'앞라인',pen:'관통',dealer:'딜러'};
- const icon=d=>`<img src="./dragon/${d.id}/profile/8.png" alt="" loading="lazy" onerror="this.onerror=null;this.src='./dragon/${d.id}/adult.png'">`;
+ const icon=d=>`<img src="./dragon/${d.id}/profile/8.png" alt="" loading="lazy" onerror="this.onerror=null;this.src='./dragon/${d.id}/adult.webp'">`;
  function slotCell(pos,inner,extra='',role=roleOf(pos)){return `<button type="button" class="jp-slot ${role}${extra}" data-pos="${pos}" aria-label="${posLabel(pos)} ${roleLabel[role]}">${inner}</button>`;}
  function boardHTML(cell){return ['앞라인','뒷라인'].map((label,row)=>`<div class="jp-row"><span class="jp-row-label">${label}</span><div class="jp-cells">${Array.from({length:10},(_,i)=>cell(row*10+i)).join('')}</div></div>`).join('');}
  function renderBoard(){

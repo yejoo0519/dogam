@@ -456,7 +456,8 @@ function profileUrl(name, stage){
 function fullUrl(name, stage){
   const n = getN(name);
   const f = STAGE_FILES[stage];
-  return (n && f) ? `${BASE}/dragon/${n}/${f}.png` : "";
+  // 단계 큰 그림은 WebP(품질 90), 알(profile/1)은 PNG
+  return (n && f) ? `${BASE}/dragon/${n}/${f}${f.startsWith('profile/')?'.png':'.webp'}` : "";
 }
 function stageAvail(d, i){
   if(i===6 && !d.aw) return false;
@@ -743,10 +744,18 @@ document.addEventListener("click", function(e){
   if(menu.classList.contains("open") && !menu.contains(e.target)) closeDlMenu();
 });
 
+// WebP 등으로 받은 그림을 PNG로 바꿔 저장합니다(파일 형식 유지).
+async function toPng(blob){
+  if(blob.type === "image/png") return blob;
+  const bmp = await createImageBitmap(blob);
+  const c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height;
+  c.getContext("2d").drawImage(bmp, 0, 0);
+  return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("PNG 변환 실패")), "image/png"));
+}
 async function saveBlob(url, filename){
   const resp = await fetch(url);
   if(!resp.ok) throw new Error("HTTP " + resp.status);
-  const blob = await resp.blob();
+  const blob = await toPng(await resp.blob());
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = filename;
@@ -802,7 +811,7 @@ async function dlAll(){
       try{
         const resp = await fetch(url);
         if(!resp.ok) continue;
-        zip.file(`${s.i}_${s.l}.png`, await resp.blob());
+        zip.file(`${s.i}_${s.l}.png`, await toPng(await resp.blob()));
         added++;
       }catch(_){}
     }

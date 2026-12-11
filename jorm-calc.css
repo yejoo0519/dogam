@@ -63,3 +63,4 @@
 @media(max-width:600px){.jorm .jc-role button{min-width:0}.jc-role small{white-space:normal}}
 .jorm .jc-card-spirit{border-top:3px solid #f0915a}.jorm .jc-card-spirit h2{color:#f0915a}.jorm .jc-card:first-child{border-top:3px solid #9aa4b2}
 .jc-panels.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:1000px){.jc-panels.two{grid-template-columns:1fr}}
+.jc-panels.one{grid-template-columns:minmax(0,560px)}

@@ -71,8 +71,6 @@
   for(const k of K3)stats[k]=E.stat(base[k],cnt[k]*g[k],pot[k],(acc[k]||0)+(ench===k?.21:0),pct[k],pend[k]/100,plus[k],spirit.bonus===k?D.bonus[k]:0,c[k]);
   return {stats,crit:Math.min(100,D.probability.dealer.base+(acc.crit||0)+(pot.crit||0)),eva:Math.min(100,D.probability.tank.base+(acc.eva||0)+(pot.eva||0)),gear:{acc:acc.n,ench,pend,pot:pot.n,gems:cnt,gemVal:D.gemNames[v('g-val')]}};
  }
- function directStats(){const s={hp:n('st-hp'),atk:n('st-atk'),def:n('st-def')};if(!(s.hp>0)||!(s.atk>=0)||!(s.def>=0))throw Error('체력·공격·방어를 확인해 주세요.');
-  return {stats:s,crit:Math.max(0,Math.min(100,n('st-crit')||0)),eva:Math.max(0,Math.min(100,n('st-eva')||0))};}
 
  function analyze(r){
   const {stats:s,crit,eva}=r,K=light()?20:16,dk=dark()?1.25:1;
@@ -108,27 +106,48 @@
  }
  const gearSummary=g=>`<div class="j-gear jc-gear"><div><small>장신구 · 인챈트</small><b>${esc(g.acc)}</b>${g.ench?` · ${names[g.ench]} +21%`:''}</div><div><small>젬 (${g.gemVal})</small>${K3.map(k=>`<span class="${k}">${names[k]} ${g.gems[k]}</span>`).join(' · ')}</div><div><small>펜던트</small>${esc(g.pend.name)} ${K3.filter(k=>g.pend[k]).map(k=>`<span class="${k}">${names[k]} ${g.pend[k]}%</span>`).join(' · ')}</div><div><small>물약</small>${esc(g.pot)}</div></div>`;
 
- function runAuto(){
-  const role=v('role'),sm=v('spiritMode');
+ let penRows=[],penSel=0,penLv='';
+ function autoConfig(role,accs){const sm=v('spiritMode');
   const c={topN:1,boss:'corrupted',grade:'9.0',type:v('type'),light:light(),dark:dark(),gem:v('a-gem'),enchant:'auto',potion:n('a-pot'),potionKind:role==='tank'?'eva':'crit',collection:col(),
    spirit:spirit.opts.map(o=>({stat:sm==='auto'?'auto':(sm==='manual'&&o.stat?o.stat:'none'),type:sm==='auto'?'auto':(o.type||'%')})),bonus:sm==='auto'?'auto':(sm==='manual'&&spirit.bonus?spirit.bonus:'none'),
-   accessories:D.accessories.map((_,i)=>i),pendantMode:'auto',pendants:[],role:role==='tank'?'tank':'dealer',...(role==='pen'?{minHits:{hits:penN(),guards:penM(),attack:2750}}:{})};
-  if(!c.potion)delete c.potionKind;
+   accessories:accs||D.accessories.map((_,i)=>i),pendantMode:'auto',pendants:[],role:role==='tank'?'tank':'dealer',...(role==='pen'?{minHits:{hits:penN(),guards:penM(),attack:2750}}:{})};
+  if(!c.potion)delete c.potionKind;return c;}
+ const spText=row=>row.spirit.opts.map(o=>o.stat==='none'?'-':`${names[o.stat][0]}${o.type==='+'?'+':'%'}`).join(' ')+(row.spirit.bonus&&row.spirit.bonus!=='none'?` · 부가 ${names[row.spirit.bonus][0]}`:'');
+ const rowGear=row=>({acc:D.accessories[row.acc].n,ench:row.enchant,pend:row.pend,pot:row.potion.n,gems:row.gems,gemVal:D.gemNames[v('a-gem')]});
+ const rowProb=row=>({stats:row.stats,crit:15+(D.accessories[row.acc].crit||0)+(row.potion.crit||0),eva:5+(D.accessories[row.acc].eva||0)+(row.potion.eva||0)});
+ function showRow(row,title){lastAuto=row;
+  render(rowProb(row),`<div class="jc-auto-head"><b>${title}</b><span class="muted">정령: ${esc(spText(row))}</span><button type="button" id="toGear">장비 직접 입력으로 가져오기</button></div>`+gearSummary(rowGear(row)));}
+ // 관통: 장신구마다 정타 n + 가드 m을 버티는 세팅 중 기대 딜이 가장 높은 것을 구해 딜 순으로 나열한다.
+ function renderPenList(){
+  const list=penRows.filter(r=>!penLv||accLevel(D.accessories[r.acc])===penLv),lvs=[...new Set(penRows.map(r=>accLevel(D.accessories[r.acc])).filter(Boolean))].sort((a,b)=>b-a);
+  if(!list.includes(penRows[penSel]))penSel=list.length?penRows.indexOf(list[0]):-1;
+  $('penList').innerHTML=`<div class="jc-pen-list"><h3>관통 칸 · 정타 ${penN()} + 가드 ${penM()} 버티는 세팅 ${list.length}개 (${esc(v('type'))})</h3><p class="muted">장신구마다 버티는 세팅 중 기대 딜이 가장 높은 것을 딜 순으로 보여 줍니다. 줄을 누르면 아래에 자세히 나옵니다.</p>
+  <label class="jc-inline">장신구 레벨<select id="penLv"><option value="">전체</option>${lvs.map(l=>`<option value="${l}"${l===penLv?' selected':''}>+${l}</option>`).join('')}</select></label>
+  <div class="jc-pen-scroll"><table class="jc-table"><thead><tr><th>#</th><th>기대 딜</th><th>체력</th><th>공격</th><th>방어</th><th class="l">장신구 · 인챈트</th><th class="l">젬</th><th class="l">펜던트</th></tr></thead><tbody>${list.map((r,i)=>{const idx=penRows.indexOf(r);return `<tr data-pen="${idx}" aria-selected="${idx===penSel}"><th>${i+1}</th><td><b>${fmt(r.dealt)}</b></td><td class="hp">${fmt(r.stats.hp)}</td><td class="atk">${fmt(r.stats.atk)}</td><td class="def">${fmt(r.stats.def)}</td><td class="l">${esc(D.accessories[r.acc].n)}${r.enchant?` · ${names[r.enchant]}`:''}</td><td class="l">${K3.map(k=>`<span class="${k}">${names[k][0]}${r.gems[k]}</span>`).join(' ')}</td><td class="l">${esc(r.pend.name)} ${K3.filter(k=>r.pend[k]).map(k=>`<span class="${k}">${names[k][0]}${r.pend[k]}</span>`).join(' ')}</td></tr>`;}).join('')}</tbody></table></div></div>`;
+  if(penSel>=0)showRow(penRows[penSel],`관통 칸 정타 ${penN()} + 가드 ${penM()} · ${esc(D.accessories[penRows[penSel].acc].n)}`);else $('out').innerHTML='';
+  $('penList').onclick=e=>{const tr=e.target.closest('[data-pen]');if(tr){const top=$('penList').querySelector('.jc-pen-scroll').scrollTop;penSel=Number(tr.dataset.pen);renderPenList();$('penList').querySelector('.jc-pen-scroll').scrollTop=top;}};
+  $('penLv').onchange=e=>{penLv=e.target.value;renderPenList();};}
+ function runAuto(){
+  const role=v('role');
   try{worker&&worker.terminate();worker=new Worker('./jorm-engine.js');}catch(_){$('status').textContent='계산기를 시작하지 못했습니다.';return;}
-  $('run').disabled=true;$('status').textContent='계산 중…';const t0=Date.now();
-  worker.onmessage=e=>{const d=e.data;if(d.progress){$('status').textContent=`계산 중… ${Math.min(99,Math.floor(d.progress.tested/d.progress.total*100))}%`;return;}
-   worker.terminate();worker=null;$('run').disabled=false;
-   if(d.error){$('status').textContent=d.error;return;}
-   const row=d.result.rows[0];if(!row){$('status').textContent=role==='pen'?`정타 ${penN()} + 가드 ${penM()}을 버티는 세팅이 없습니다.`:'세팅을 찾지 못했습니다.';$('results').hidden=true;return;}
-   lastAuto=row;
-   const g={acc:D.accessories[row.acc].n,ench:row.enchant,pend:row.pend,pot:row.potion.n,gems:row.gems,gemVal:D.gemNames[v('a-gem')]};
-   const spTxt=row.spirit.opts.map((o,i)=>o.stat==='none'?'-':`${names[o.stat][0]}${o.type==='+'?'+':'%'}`).join(' ')+(row.spirit.bonus&&row.spirit.bonus!=='none'?` · 부가 ${names[row.spirit.bonus][0]}`:'');
-   render({stats:row.stats,crit:15+(D.accessories[row.acc].crit||0)+(row.potion.crit||0),eva:5+(D.accessories[row.acc].eva||0)+(row.potion.eva||0)},
-    `<div class="jc-auto-head"><b>${{tank:'앞라인 탱커',dealer:'뒷라인 딜러',pen:`관통 칸 (정타 ${penN()} + 가드 ${penM()})`}[role]} 최적 세팅</b><span class="muted">정령: ${esc(spTxt)}</span><button type="button" id="toGear">장비 직접 입력으로 가져오기</button></div>`+gearSummary(g));
-   $('status').textContent=`계산 완료 (${((Date.now()-t0)/1000).toFixed(1)}초)`;
+  $('run').disabled=true;$('status').textContent='계산 중…';const t0=Date.now();$('penList').innerHTML='';penRows=[];penSel=0;
+  let ai=0;const AN=D.accessories.length;const done=msg=>{worker&&worker.terminate();worker=null;$('run').disabled=false;$('status').textContent=msg;};
+  worker.onmessage=e=>{const d=e.data;
+   if(d.progress){if(role!=='pen')$('status').textContent=`계산 중… ${Math.min(99,Math.floor(d.progress.tested/d.progress.total*100))}%`;return;}
+   if(d.error)return done(d.error);
+   const row=d.result.rows[0];
+   if(role==='pen'){
+    if(row)penRows.push(row);
+    if(++ai<AN){$('status').textContent=`계산 중… 장신구 ${ai}/${AN}`;worker.postMessage(autoConfig(role,[ai]));return;}
+    if(!penRows.length){$('results').hidden=true;$('penList').innerHTML='';return done(`정타 ${penN()} + 가드 ${penM()}을 버티는 세팅이 없습니다.`);}
+    penRows.sort((x,y)=>y.dealt-x.dealt);renderPenList();return done(`계산 완료 (${((Date.now()-t0)/1000).toFixed(1)}초) · ${penRows.length}개`);
+   }
+   if(!row){$('results').hidden=true;return done('세팅을 찾지 못했습니다.');}
+   showRow(row,`${{tank:'앞라인 탱커',dealer:'뒷라인 딜러'}[role]} 최적 세팅`);
+   done(`계산 완료 (${((Date.now()-t0)/1000).toFixed(1)}초)`);
   };
-  worker.onerror=()=>{worker&&worker.terminate();worker=null;$('run').disabled=false;$('status').textContent='계산 중 오류가 발생했습니다.';};
-  worker.postMessage(c);
+  worker.onerror=()=>done('계산 중 오류가 발생했습니다.');
+  worker.postMessage(autoConfig(role,role==='pen'?[0]:null));
  }
  // 자동 결과를 장비 직접 입력 칸으로 옮기기
  $('out').addEventListener('click',e=>{if(e.target.id!=='toGear'||!lastAuto)return;const r=lastAuto;
@@ -142,14 +161,14 @@
 
  $('config').addEventListener('submit',e=>{e.preventDefault();
   try{if(mode==='auto')return runAuto();
-   const r=mode==='gear'?gearStats():directStats();render(r,mode==='gear'?gearSummary(r.gear):'');$('status').textContent='계산 완료';}
+   $('penList').innerHTML='';const r=gearStats();render(r,gearSummary(r.gear));$('status').textContent='계산 완료';}
   catch(err){$('status').textContent=err.message;}});
 
  /* ---------- 저장 ---------- */
- const FIELDS=['type','element','role','penHits','penGuards','st-hp','st-atk','st-def','st-crit','st-eva','spiritMode','g-val','g-hp','g-atk','g-def','accLevel','acc','enchant','pd-type','potLv','potKind','a-gem','a-pot','col-hp','col-atk','col-def'];
+ const FIELDS=['type','element','role','penHits','penGuards','spiritMode','g-val','g-hp','g-atk','g-def','accLevel','acc','enchant','pd-type','potLv','potKind','a-gem','a-pot','col-hp','col-atk','col-def'];
  function save(){if(restoring)return;try{localStorage.setItem(STORE,JSON.stringify({v:1,mode,spirit,pdOpts,fields:Object.fromEntries(FIELDS.map(id=>[id,v(id)]))}));window.CalcCloud&&CalcCloud.push(STORE);}catch(_){}}
  function restore(){restoring=true;try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s&&s.v===1){
-   if(['auto','gear','stat'].includes(s.mode))mode=s.mode;
+   if(['auto','gear'].includes(s.mode))mode=s.mode;
    if(s.spirit&&Array.isArray(s.spirit.opts)&&s.spirit.opts.length===4)spirit={opts:s.spirit.opts.map((o,i)=>({stat:K3.includes(o.stat)?o.stat:'',type:o.type==='+'||o.type==='%'?o.type:(i===3?'+':'%')})),bonus:K3.includes(s.spirit.bonus)?s.spirit.bonus:''};
    if(Array.isArray(s.pdOpts))pdOpts=s.pdOpts.filter(o=>o&&K3.includes(o.stat)).map(o=>({stat:o.stat,val:Math.max(1,Math.min(6,Math.trunc(o.val)||6))}));
    const f=s.fields||{};for(const id of FIELDS){if(f[id]==null||id==='acc'||id==='potKind')continue;const el=$(id);if(el.tagName==='SELECT'&&!el.querySelector(`option[value="${CSS.escape(String(f[id]))}"]`))continue;el.value=f[id];}

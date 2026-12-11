@@ -1,5 +1,5 @@
 /* 잠욜문 직접 계산기 — jorm.css 위에 추가 */
-.jc-mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.jc-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 16px}
 .jorm .jc-mode button{text-align:left;padding:12px 14px;opacity:.65}.jc-mode b{display:block;font-size:14px}.jc-mode small{display:block;margin-top:3px;font-size:11px}
 .jorm .jc-mode button[aria-pressed=true]{opacity:1;border-color:var(--accent);background:var(--accent-bg)}
 .jc .fields.jc-3{grid-template-columns:repeat(3,minmax(0,1fr))}.jc .fields.jc-4{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -16,5 +16,7 @@
 .jc-table th,.jc-table td{padding:6px 6px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}.jc-table thead th{color:var(--text2);font-weight:600}.jc-table tbody th{text-align:left;font-weight:500;white-space:normal}
 .jc-auto-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.jc-auto-head b{font-size:15px}.jorm .jc-auto-head button{margin-left:auto}
 .jc-gear b{font-weight:700}
+.jc-pen-list{margin-bottom:18px}.jc-pen-scroll{max-height:440px;overflow:auto;border:1px solid var(--border);border-radius:8px}.jc-pen-scroll .jc-table{margin:0}.jc-pen-scroll thead th{position:sticky;top:0;background:var(--bg2);z-index:1}.jc-pen-list .jc-table td,.jc-pen-list .jc-table th{vertical-align:middle}.jc-pen-list .jc-table .l{text-align:left;white-space:normal;min-width:120px}
+.jc-pen-list tbody tr{cursor:pointer}.jc-pen-list tbody tr:hover{background:var(--bg2)}.jc-pen-list tbody th{white-space:nowrap}.jc-pen-list tbody tr[aria-selected=true]{background:var(--accent-bg)}.jc-pen-list tbody tr[aria-selected=true] th{color:var(--accent);font-weight:700}
 @media(max-width:900px){.jc-panels{grid-template-columns:1fr}}
 @media(max-width:760px){.jc-mode{grid-template-columns:1fr}.jc .fields.jc-3,.jc .fields.jc-4{grid-template-columns:repeat(2,minmax(0,1fr))}.jc-big strong{font-size:22px}}

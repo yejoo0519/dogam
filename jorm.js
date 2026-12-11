@@ -50,7 +50,9 @@
  function roleChanged(){
   const tank=v('role')==='tank',keep=v('element');$('element').replaceChildren(new Option(tank?'빛':'어둠',tank?'light':'dark'),new Option(tank?'비빛':'비어둠','other'));if(restoring&&keep)$('element').value=keep;
   $('roleNote').textContent=tank?'생존 점수가 높은 세팅을 비교합니다.':'기대 피해가 높은 세팅을 비교합니다.';probView();
+  document.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.role===v('role'))));
  }
+ document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{if(v('role')===b.dataset.role)return;$('role').value=b.dataset.role;roleChanged();changed()});
  $('role').onchange=()=>{roleChanged();changed()};
  // 잠식된 요르문간드: 9.0 stats fixed.
  let normalGrade=null;

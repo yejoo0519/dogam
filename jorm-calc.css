@@ -61,3 +61,4 @@
 .jorm .jc-role button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-bg)}.jorm .jc-role button[aria-pressed=true] b{color:var(--accent)}
 @media(max-width:600px){.jc-role{grid-template-columns:repeat(3,minmax(0,1fr))}.jc-role>span{grid-column:1/-1}.jorm .jc-role button{padding:8px 9px}.jc-role b{font-size:13px}}
 @media(max-width:600px){.jorm .jc-role button{min-width:0}.jc-role small{white-space:normal}}
+.jorm .jc-card-spirit{border-top:3px solid #f0915a}.jorm .jc-card-spirit h2{color:#f0915a}.jorm .jc-card:first-child{border-top:3px solid #9aa4b2}

@@ -114,3 +114,5 @@
 .jp-attr{margin-left:6px;font-size:.62em;font-weight:700;color:#9fd18b;vertical-align:middle}
 .jp-warn{color:#f0b46a!important;margin:8px 0}
 .jp-summary .jp-bench strong{font-size:13px!important;line-height:1.5;color:var(--text)!important}
+.jorm .jp-mode.jx-pick{grid-template-columns:auto repeat(2,minmax(0,1fr));max-width:none;margin:0 0 14px}
+@media(max-width:760px){.jorm .jp-mode.jx-pick{grid-template-columns:repeat(2,minmax(0,1fr))}}

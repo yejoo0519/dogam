@@ -130,7 +130,7 @@
   $('penLv').onchange=e=>{penLv=e.target.value;renderPenList();};}
  function runAuto(){
   const role=v('role');
-  try{worker&&worker.terminate();worker=new Worker('./jorm-engine.js?v=20261212f');}catch(_){$('status').textContent='계산기를 시작하지 못했습니다.';return;}
+  try{worker&&worker.terminate();worker=new Worker('./jorm-engine.js?v=20261212g');}catch(_){$('status').textContent='계산기를 시작하지 못했습니다.';return;}
   $('run').disabled=true;$('status').textContent='계산 중…';const t0=Date.now();$('penList').innerHTML='';penRows=[];penSel=0;
   let ai=0;const AN=D.accessories.length;const done=msg=>{worker&&worker.terminate();worker=null;$('run').disabled=false;$('status').textContent=msg;};
   worker.onmessage=e=>{const d=e.data;

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>잠욜문 직접 계산기</title><link id="theme-css" rel="stylesheet" href="./theme-dark.css"><script src="./theme.js"></script><link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./spirit-input.css"><link rel="stylesheet" href="./jorm.css"><link rel="stylesheet" href="./jorm-calc.css?v=20261212f"></head>
+<html lang="ko" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>잠욜문 직접 계산기</title><link id="theme-css" rel="stylesheet" href="./theme-dark.css"><script src="./theme.js"></script><link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./spirit-input.css"><link rel="stylesheet" href="./jorm.css?v=20261212a"><link rel="stylesheet" href="./jorm-calc.css?v=20261212g"></head>
 <body class="u"><div class="u-app"><main class="u-wrap full jorm jc"><div class="jc-head"><div><h1>잠욜문 직접 계산기</h1><p class="muted">잠식된 요르문간드(20축복 · 9.0) 기준 · 드래곤 한 마리의 탱 · 딜 · 관통 수치</p></div>
 <div class="jc-mode" role="group" aria-label="계산 방식"><button type="button" data-mode="auto" aria-pressed="true">자동 최적화</button><button type="button" data-mode="gear" aria-pressed="false">장비 직접 입력</button></div></div>
 <form id="config">
@@ -23,8 +23,8 @@
 <div class="jc-group g-pot"><h3>물약</h3><div class="fields jc-2"><label>단계<select id="potLv"></select></label><label>종류<select id="potKind"></select></label></div></div>
 </div>
 </section>
-<section class="jc-card"><div class="jc-card-head"><h2>정령</h2><select id="spiritMode" data-show="auto" aria-label="정령"><option value="manual">직접 입력</option><option value="auto">최적화</option><option value="none">정령 없음</option></select></div><div id="spiritBox"></div></section>
+<section class="jc-card jc-card-spirit"><div class="jc-card-head"><h2>정령</h2><select id="spiritMode" data-show="auto" aria-label="정령"><option value="manual">직접 입력</option><option value="auto">최적화</option><option value="none">정령 없음</option></select></div><div id="spiritBox"></div></section>
 </div>
 <div class="runbar"><button id="run" type="submit">계산</button><button id="resetSaved" type="button">입력 초기화</button><span id="status" role="status" aria-live="polite"></span></div></form>
 <section id="results" hidden><div id="penList"></div><div id="out"></div></section></main></div>
-<script src="./jorm-data.js"></script><script src="./jorm-engine.js"></script><script src="./spirit-input.js"></script><script src="./sb_config.js?v=20261126c"></script><script src="./calc-cloud.js"></script><script src="./jorm-calc.js?v=20261212f"></script><script src="./ui.js"></script><script>UI.shell({page:'jorm-calc',title:'잠욜문 직접 계산기',sub:'탱 · 딜 · 관통 수치'});</script></body></html>
+<script src="./jorm-data.js"></script><script src="./jorm-engine.js"></script><script src="./spirit-input.js"></script><script src="./sb_config.js?v=20261126c"></script><script src="./calc-cloud.js"></script><script src="./jorm-calc.js?v=20261212g"></script><script src="./ui.js"></script><script>UI.shell({page:'jorm-calc',title:'잠욜문 직접 계산기',sub:'탱 · 딜 · 관통 수치'});</script></body></html>

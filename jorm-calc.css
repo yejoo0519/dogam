@@ -46,3 +46,10 @@
 .jc .champ-sp-row,.jc .legacy-sp-row{flex-wrap:nowrap;padding:6px 8px;gap:5px}
 .jc .champ-sp-row>span:first-child,.jc .legacy-sp-row>span:first-child{flex:0 0 auto;width:34px;padding:0;margin:0;border:0}
 .jc .champ-value{font-size:12px}.jc .spirit-bonus{margin-top:0}
+/* 장비 구역: 젬 · 장신구 · 펜던트 · 물약 색으로 구분 */
+.g-gem{--g:#b48cf2}.g-acc{--g:#4fd1c5}.g-pend{--g:#e8b84a}.g-pot{--g:#f28cb4}
+.jc-groups{display:grid;gap:8px;margin-top:14px}.jc-groups-3{grid-template-columns:repeat(3,minmax(0,1fr))}.jc-groups-3>.jc-note{grid-column:1/-1;margin:2px 0 0}
+.jc-group{border:1px solid var(--border);border-left:3px solid var(--g);border-radius:9px;background:var(--bg);padding:10px 12px;min-width:0}
+.jorm .jc-group h3{margin:0 0 6px;font-size:12px;font-weight:800;color:var(--g)}.jorm .jc-group .jc-note{margin-top:6px}
+.jorm .jc-gear>div{border-left:3px solid var(--g)}.jorm .jc-gear>div small{color:var(--g);font-weight:700}
+@media(max-width:600px){.jc-groups-3{grid-template-columns:repeat(3,minmax(0,1fr))}.jc-group{padding:8px 9px}}

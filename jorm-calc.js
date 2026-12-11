@@ -103,7 +103,7 @@
   <div class="jc-panels">${order.map(k=>panels[k]).join('')}</div>`;
   $('results').hidden=false;
  }
- const gearSummary=g=>`<div class="j-gear jc-gear"><div><small>장신구 · 인챈트</small><b>${esc(g.acc)}</b>${g.ench?` · ${names[g.ench]} +21%`:''}</div><div><small>젬 (${g.gemVal})</small>${K3.map(k=>`<span class="${k}">${names[k]} ${g.gems[k]}</span>`).join(' · ')}</div><div><small>펜던트</small>${esc(g.pend.name)} ${K3.filter(k=>g.pend[k]).map(k=>`<span class="${k}">${names[k]} ${g.pend[k]}%</span>`).join(' · ')}</div><div><small>물약</small>${esc(g.pot)}</div></div>`;
+ const gearSummary=g=>`<div class="j-gear jc-gear"><div class="g-acc"><small>장신구 · 인챈트</small><b>${esc(g.acc)}</b>${g.ench?` · ${names[g.ench]} +21%`:''}</div><div class="g-gem"><small>젬 (${g.gemVal})</small>${K3.map(k=>`<span class="${k}">${names[k]} ${g.gems[k]}</span>`).join(' · ')}</div><div class="g-pend"><small>펜던트</small>${esc(g.pend.name)} ${K3.filter(k=>g.pend[k]).map(k=>`<span class="${k}">${names[k]} ${g.pend[k]}%</span>`).join(' · ')}</div><div class="g-pot"><small>물약</small>${esc(g.pot)}</div></div>`;
 
  let penRows=[],penSel=0,penLv='';
  function autoConfig(role,accs){const sm=v('spiritMode');
@@ -128,7 +128,7 @@
   $('penLv').onchange=e=>{penLv=e.target.value;renderPenList();};}
  function runAuto(){
   const role=v('role');
-  try{worker&&worker.terminate();worker=new Worker('./jorm-engine.js?v=20261212d');}catch(_){$('status').textContent='계산기를 시작하지 못했습니다.';return;}
+  try{worker&&worker.terminate();worker=new Worker('./jorm-engine.js?v=20261212e');}catch(_){$('status').textContent='계산기를 시작하지 못했습니다.';return;}
   $('run').disabled=true;$('status').textContent='계산 중…';const t0=Date.now();$('penList').innerHTML='';penRows=[];penSel=0;
   let ai=0;const AN=D.accessories.length;const done=msg=>{worker&&worker.terminate();worker=null;$('run').disabled=false;$('status').textContent=msg;};
   worker.onmessage=e=>{const d=e.data;

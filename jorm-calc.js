@@ -52,7 +52,9 @@
  const spiritParts=sp=>{const plus={hp:0,atk:0,def:0},pct={hp:0,atk:0,def:0};sp.opts.forEach((o,i)=>{if(!o.stat)return;if(o.type==='+')plus[o.stat]+=D.plus[o.stat][i+1];else pct[o.stat]+=D.pct[i+1];});return {plus,pct};};
 
  /* ---------- 모드 ---------- */
- function modeView(){document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ const roleView=()=>document.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.role===v('role'))));
+ document.querySelector('.jc-role').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(!b)return;$('role').value=b.dataset.role;roleView();save();});
+ function modeView(){roleView();document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
   document.querySelectorAll('[data-show]').forEach(el=>{el.hidden=!el.dataset.show.split(' ').includes(mode);});
   $('run').textContent=mode==='auto'?'최적 세팅 계산':'계산';renderSpirit();}
  document.querySelector('.jc-mode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;modeView();save();});
@@ -128,7 +130,7 @@
   $('penLv').onchange=e=>{penLv=e.target.value;renderPenList();};}
  function runAuto(){
   const role=v('role');
-  try{worker&&worker.terminate();worker=new Worker('./jorm-engine.js?v=20261212e');}catch(_){$('status').textContent='계산기를 시작하지 못했습니다.';return;}
+  try{worker&&worker.terminate();worker=new Worker('./jorm-engine.js?v=20261212f');}catch(_){$('status').textContent='계산기를 시작하지 못했습니다.';return;}
   $('run').disabled=true;$('status').textContent='계산 중…';const t0=Date.now();$('penList').innerHTML='';penRows=[];penSel=0;
   let ai=0;const AN=D.accessories.length;const done=msg=>{worker&&worker.terminate();worker=null;$('run').disabled=false;$('status').textContent=msg;};
   worker.onmessage=e=>{const d=e.data;

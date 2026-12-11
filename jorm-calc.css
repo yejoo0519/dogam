@@ -53,3 +53,11 @@
 .jorm .jc-group h3{margin:0 0 6px;font-size:12px;font-weight:800;color:var(--g)}.jorm .jc-group .jc-note{margin-top:6px}
 .jorm .jc-gear>div{border-left:3px solid var(--g)}.jorm .jc-gear>div small{color:var(--g);font-weight:700}
 @media(max-width:600px){.jc-groups-3{grid-template-columns:repeat(3,minmax(0,1fr))}.jc-group{padding:8px 9px}}
+/* 최적화 기준 (상단) */
+.jc-role{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:stretch;gap:8px;margin:0 0 14px}
+.jc-role>span{align-self:center;font-size:13px;font-weight:700;color:var(--text2);padding-right:4px}
+.jorm .jc-role button{text-align:left;padding:10px 14px;background:var(--bg2);border:1px solid var(--border3);border-radius:9px}
+.jc-role b{display:block;font-size:14px}.jc-role small{display:block;margin-top:2px;font-size:11px}
+.jorm .jc-role button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-bg)}.jorm .jc-role button[aria-pressed=true] b{color:var(--accent)}
+@media(max-width:600px){.jc-role{grid-template-columns:repeat(3,minmax(0,1fr))}.jc-role>span{grid-column:1/-1}.jorm .jc-role button{padding:8px 9px}.jc-role b{font-size:13px}}
+@media(max-width:600px){.jorm .jc-role button{min-width:0}.jc-role small{white-space:normal}}

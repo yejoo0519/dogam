@@ -178,8 +178,12 @@
  const accLevel=a=>{const m=a.n.match(/\+\s?(\d+)/);return m?m[1]:'';};
  [...new Set(D.accessories.map(accLevel).filter(Boolean))].sort((a,b)=>b-a).forEach(l=>$('accLevel').add(new Option('+'+l,l)));
  const accPct=a=>[...['hp','atk','def'].filter(k=>a[k]).map(k=>`<span class="${k}">${names[k]} ${Math.round(a[k]*100)}%</span>`),...(a.crit?[`<span>크리 ${a.crit}%</span>`]:[]),...(a.eva?[`<span>회피 ${a.eva}%</span>`]:[])].join(' · ')||'—';
+ // 표시 순서: 회피 깃털(아르하 +13·+14) → 황혼 수호자의 보주 → 빛의 뿔 → 나머지(레벨 높은 순). 같은 그룹은 레벨 높은 순.
+ const accLv=a=>Number(accLevel(a))||0,accImg=a=>a.img||(a.n.startsWith('아르하의 깃털')?(D.accessories.find(x=>x.n.startsWith('아르하의 깃털')&&x.img)||{}).img:'');
+ const accRank=a=>a.n.startsWith('아르하의 깃털')?0:a.n.startsWith('황혼 수호자의 보주')?1:a.n.startsWith('빛의 뿔')?2:3;
+ const accOrder=D.accessories.map((a,i)=>i).sort((x,y)=>{const a=D.accessories[x],b=D.accessories[y];return accRank(a)-accRank(b)||(accRank(a)===0?accLv(a)-accLv(b):accLv(b)-accLv(a))||x-y;});
  function renderAccList(){
-  if(!$('accList').children.length)$('accList').innerHTML=D.accessories.map((a,i)=>`<div class="acc-item jp-acc" data-item="${i}">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy">`:''}<span>${esc(a.n)}<small>${accPct(a)}</small></span><div class="jp-qty"><button type="button" data-acc="${i}" data-d="-1" aria-label="수량 줄이기">−</button><b data-accn="${i}">0</b><button type="button" data-acc="${i}" data-d="1" aria-label="수량 늘리기">+</button></div></div>`).join('');
+  if(!$('accList').children.length)$('accList').innerHTML=accOrder.map(i=>[D.accessories[i],i]).map(([a,i])=>`<div class="acc-item jp-acc" data-item="${i}">${accImg(a)?`<img src="${esc(accImg(a))}" alt="" loading="lazy">`:''}<span>${esc(a.n)}<small>${accPct(a)}</small></span><div class="jp-qty"><button type="button" data-acc="${i}" data-d="-1" aria-label="수량 줄이기">−</button><b data-accn="${i}">0</b><button type="button" data-acc="${i}" data-d="1" aria-label="수량 늘리기">+</button></div></div>`).join('');
   const q=v('accSearch').trim(),lv=v('accLevel'),own=$('accOwned').checked;
   $('accList').querySelectorAll('[data-item]').forEach(el=>{const a=D.accessories[Number(el.dataset.item)],n=accStock[a.n]||0;el.hidden=!((!q||a.n.includes(q))&&(!lv||accLevel(a)===lv)&&(!own||n>0));el.classList.toggle('on',n>0);el.querySelector('[data-accn]').textContent=n;});
   const t=Object.values(accStock).reduce((a,b)=>a+b,0);$('accCount').textContent=t?`${t}개`:'';

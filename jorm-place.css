@@ -135,3 +135,4 @@
 .jorm .jp-dragons button{position:relative}.jp-cnt{position:absolute;top:3px;right:5px;font-style:normal;font-size:11px;font-weight:800;color:var(--accent)}
 .jp-owned .jp-unit-editor{margin-top:10px}
 @media(max-width:900px){.jp-place-grid{grid-template-columns:1fr}.jp-owned .jp-units{max-height:300px}.jp-place-grid .jp-dragons{height:340px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jorm .jp-ld{white-space:nowrap;font-weight:700}.jorm .jp-ld[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}

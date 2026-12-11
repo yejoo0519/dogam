@@ -83,7 +83,8 @@
  }
  function renderDragons(){
   if(!dragons.length)return;const q=v('dragonSearch').trim(),t=v('dragonType'),el=v('dragonElement');
-  const list=dragons.filter(d=>(!q||d.name.includes(q)||d.aliases.some(a=>a.includes(q)))&&(!t||d.type===t)&&(!el||d.element===el));
+  const ld=$('ldOnly').getAttribute('aria-pressed')==='true';
+  const list=dragons.filter(d=>(!q||d.name.includes(q)||d.aliases.some(a=>a.includes(q)))&&(!t||d.type===t)&&(!el||d.element===el)&&(!ld||d.element==='빛'||d.element==='어둠'));
   const cnt=new Map();curList().forEach(u=>cnt.set(u.id,(cnt.get(u.id)||0)+1));
   $('dragons').innerHTML=list.map(d=>`<button type="button" data-dragon="${d.id}" aria-pressed="${cnt.has(d.id)}">${icon(d)}<span>${esc(d.name)}<small>${esc(d.type)} · ${esc(d.element)}</small></span>${cnt.has(d.id)?`<em class="jp-cnt">×${cnt.get(d.id)}</em>`:''}</button>`).join('')||'<p class="muted">조건에 맞는 드래곤이 없습니다.</p>';
  }
@@ -95,7 +96,7 @@
   // Move to the next empty slot to speed up filling.
   const next=[...Array(20).keys()].map(i=>(selected+1+i)%20).find(i=>!slots[i]);if(next!==undefined)selected=next;
   renderBoard();renderDragons();changed();};
- $('dragonSearch').oninput=renderDragons;$('dragonType').onchange=e=>{e.stopPropagation();renderDragons()};$('dragonElement').onchange=e=>{e.stopPropagation();renderDragons()};
+ $('ldOnly').onclick=()=>{const b=$('ldOnly');b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));renderDragons();};$('dragonSearch').oninput=renderDragons;$('dragonType').onchange=e=>{e.stopPropagation();renderDragons()};$('dragonElement').onchange=e=>{e.stopPropagation();renderDragons()};
 
  /* ---------- equipped units ---------- */
  const spSummary=s=>{const o=(s.opts||[]).filter(x=>x.stat&&x.stat!=='none');return o.length?o.map(x=>`<i class="sp-${x.stat}">${names[x.stat][0]}${x.type==='%'?'%':'+'}</i>`).join(' ')+(s.bonus&&s.bonus!=='none'?` · 부가 <i class="sp-${s.bonus}">${names[s.bonus][0]}</i>`:''):'정령 없음';};

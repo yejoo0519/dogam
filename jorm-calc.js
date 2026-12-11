@@ -99,10 +99,10 @@
     <div class="jc-kv"><div><small>정타</small><b>${fmt(p.pn)}</b></div><div><small>가드</small><b>${fmt(p.pg)}</b></div><div><small>크리</small><b>${fmt(p.pc)}</b></div></div>
     <div class="jc-kv"><div><small>정타만</small><b>${p.pure}대</b></div><div><small>가드 1회 섞이면</small><b>${p.withG<0?'—':(p.withG+1)+'대'}</b></div></div>
     <p class="muted">관통 뒷열 · 전체 생존자 공격 = X 2750.</p></div>`};
-  const order=role==='tank'?['tank','dealer','pen']:role==='dealer'?['dealer','pen','tank']:role==='pen'?['pen','dealer','tank']:['tank','dealer','pen'];
+  const order=role==='tank'?['tank','dealer','pen']:role==='dealer'?['dealer','pen','tank']:role==='pen'?['pen','dealer']:['tank','dealer','pen'];
   $('out').innerHTML=`${gearHtml||''}
   <div class="jc-summary">${K3.map(k=>`<div><small>${names[k]}</small><b class="${k}">${fmt(s[k])}</b>${bonusTag(k,s[k])}</div>`).join('')}<div class="jc-prob"><small>크리 · 회피</small><b>${fmt(a.crit)}% · ${fmt(a.eva)}%</b></div></div>
-  <div class="jc-panels">${order.map(k=>panels[k]).join('')}</div>`;
+  <div class="jc-panels${order.length===2?' two':''}">${order.map(k=>panels[k]).join('')}</div>`;
   $('results').hidden=false;
  }
  const gearSummary=g=>`<div class="j-gear jc-gear"><div class="g-acc"><small>장신구 · 인챈트</small><b>${esc(g.acc)}</b>${g.ench?` · ${names[g.ench]} +21%`:''}</div><div class="g-gem"><small>젬 (${g.gemVal})</small>${K3.map(k=>`<span class="${k}">${names[k]} ${g.gems[k]}</span>`).join(' · ')}</div><div class="g-pend"><small>펜던트</small>${esc(g.pend.name)} ${K3.filter(k=>g.pend[k]).map(k=>`<span class="${k}">${names[k]} ${g.pend[k]}%</span>`).join(' · ')}</div><div class="g-pot"><small>물약</small>${esc(g.pot)}</div></div>`;
@@ -130,7 +130,7 @@
   $('penLv').onchange=e=>{penLv=e.target.value;renderPenList();};}
  function runAuto(){
   const role=v('role');
-  try{worker&&worker.terminate();worker=new Worker('./jorm-engine.js?v=20261212h');}catch(_){$('status').textContent='계산기를 시작하지 못했습니다.';return;}
+  try{worker&&worker.terminate();worker=new Worker('./jorm-engine.js?v=20261212i');}catch(_){$('status').textContent='계산기를 시작하지 못했습니다.';return;}
   $('run').disabled=true;$('status').textContent='계산 중…';const t0=Date.now();$('penList').innerHTML='';penRows=[];penSel=0;
   let ai=0;const AN=D.accessories.length;const done=msg=>{worker&&worker.terminate();worker=null;$('run').disabled=false;$('status').textContent=msg;};
   worker.onmessage=e=>{const d=e.data;

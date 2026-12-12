@@ -66,7 +66,8 @@
         ]],
         ['jorm', '요르문간드', null, null, [
           ['jorm', '세팅', 'jorm.html'],
-          ['jorm-place', '배치', 'jorm-place.html']
+          ['jorm-place', '배치', 'jorm-place.html'],
+          ['jorm-calc', '수동', 'jorm-calc.html']
         ]]
       ] : [])
     ] },

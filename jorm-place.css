@@ -136,3 +136,20 @@
 .jp-owned .jp-unit-editor{margin-top:10px}
 @media(max-width:900px){.jp-place-grid{grid-template-columns:1fr}.jp-owned .jp-units{max-height:300px}.jp-place-grid .jp-dragons{height:340px;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .jorm .jp-ld{white-space:nowrap;font-weight:700}.jorm .jp-ld[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+/* 정령 탭: 왼쪽 만들기 · 오른쪽 추가한 정령(주옵션별 묶음) */
+.jp-sp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start;margin-top:12px}
+.jorm .jp-sp-make,.jorm .jp-sp-own{padding:12px 14px;border:1px solid var(--border);border-left:3px solid var(--g,#f0915a);border-radius:10px;background:var(--bg);min-width:0}
+.jorm .jp-sp-own{--g:#9aa4b2}.jp-sp-make .toolbar{margin:0 0 8px}.jp-sp-make .jp-add{margin:10px 0 0}
+.jp-sp-own .jp-spirits{display:flex;flex-direction:column;gap:12px;max-height:640px;overflow:auto}
+.st-atk{--s:#f08a7a}.st-hp{--s:#9fd18b}.st-def{--s:#8ab4f0}.st-mix{--s:#c9a6f0}.st-none{--s:#9aa4b2}
+.jorm .jp-spg h4{margin:0 0 6px;font-size:12px;font-weight:800;color:var(--s)}.jp-spg h4 small{color:var(--text2);font-weight:600;margin-left:4px}
+.jp-spg-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.jp-spc{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 6px 6px 8px;border:1px solid var(--border3);border-left:3px solid var(--s);border-radius:8px;background:var(--bg2)}
+.jp-spc-opts{display:flex;gap:3px}.jp-spc-opts span{display:flex;flex-direction:column;align-items:center;min-width:26px;line-height:1.15}
+.jp-spc-opts b{font-size:14px;color:var(--text2)}.jp-spc-opts span.hp b{color:#9fd18b}.jp-spc-opts span.atk b{color:#f08a7a}.jp-spc-opts span.def b{color:#8ab4f0}
+.jp-spc-opts small{font-size:10px;color:var(--text2)}.jp-spc-bonus{margin-left:4px;padding-left:6px;border-left:1px solid var(--border3)}
+.jorm .jp-spc .jp-qty{gap:3px}.jorm .jp-spc .jp-qty button{padding:3px 8px}.jp-spc .jp-qty b{min-width:20px;text-align:center;color:var(--accent)}
+.jorm .jp-spc .jp-gx{padding:3px 7px;font-size:11px;color:var(--text2)}.jorm .jp-spc .jp-gx:hover{color:#f08a7a;border-color:#f08a7a}
+@media(max-width:900px){.jp-sp-grid{grid-template-columns:1fr}.jp-sp-own .jp-spirits{max-height:none}}
+.jx .jp-sp-make .spirit-option-grid{grid-template-columns:1fr 1fr}
+@media(max-width:760px){.jx .jp-sp-make .spirit-option-grid{grid-template-columns:1fr}}

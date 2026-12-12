@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>요르문간드 배치 계산기</title><link id="theme-css" rel="stylesheet" href="./theme-dark.css"><script src="./theme.js"></script><link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./spirit-input.css"><link rel="stylesheet" href="./jorm.css?v=20261212d"><link rel="stylesheet" href="./jorm-place.css?v=20261212d"></head>
+<html lang="ko" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>요르문간드 배치 계산기</title><link id="theme-css" rel="stylesheet" href="./theme-dark.css"><script src="./theme.js"></script><link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./spirit-input.css"><link rel="stylesheet" href="./jorm.css?v=20261212e"><link rel="stylesheet" href="./jorm-place.css?v=20261212e"></head>
 <body class="u"><div class="u-app"><main class="u-wrap full jorm jp jx"><form id="config"><input type="hidden" id="boss" value="corrupted">
 <div class="jx-head"><div><h1>요르문간드 배치 계산기</h1><p class="muted">앞라인 10칸 · 뒷라인 10칸 · 젬·장신구·펜던트는 칸마다 자동 · 층 버프는 계산 제외(필요 여부만 안내) · 입력은 이 브라우저에 저장</p></div><div class="j-boss-toggle jx-boss-one" role="group" aria-label="보스 선택"><button type="button" data-boss="normal" aria-pressed="false" hidden><img src="./dragon/662/profile/8.png" alt="" width="44" height="44"><span><small>보스</small>요르문간드</span></button><button type="button" data-boss="corrupted" aria-pressed="true"><img src="./dragon/664/profile/8.png" alt="" width="44" height="44"><span><small>보스 · 9.0 고정</small>잠식된 요르문간드</span></button></div></div>
 <input type="hidden" id="mode" value="free"><div class="jp-mode jx-pick" role="group" aria-label="계산 방식"><span>정령 상태</span><button type="button" data-mode="free" aria-pressed="true"><b>정령 해제 상태 (귀속X)</b><small>칸에 드래곤을 놓고 보유 정령을 나눠 줍니다</small></button><button type="button" data-mode="equip" aria-pressed="false"><b>정령 귀속 상태</b><small>정령을 낀 드래곤들을 계산기가 자리에 배치합니다</small></button></div>
@@ -16,10 +16,13 @@
 <div class="jp-dragons" id="dragons"><p class="muted">드래곤 목록을 불러오는 중…</p></div></div>
 </div></section>
 
-<section data-input-panel="spirit" hidden><h2>보유 정령 <small id="spiritCount"></small></h2><p class="muted">가진 정령을 하나씩 추가하세요. 정령은 한 마리에게만 들어가며, 남는 칸은 정령 없이 계산합니다.</p>
+<section data-input-panel="spirit" hidden><h2>보유 정령 <small id="spiritCount"></small></h2><p class="muted">왼쪽에서 정령을 만들어 추가하면 오른쪽에 주옵션별로 묶여 나옵니다. 정령은 한 마리에게만 들어가며, 남는 칸은 정령 없이 계산합니다.</p>
+<div class="jp-sp-grid">
+<div class="jp-sp-make"><div class="jp-col-head"><strong>정령 만들기</strong></div>
 <div class="toolbar" id="spPresets"><button type="button" data-preset="last">막플</button><button type="button" data-preset="all">올퍼</button><button type="button" data-preset="14">14플</button><button type="button" data-preset="24">24플</button></div>
-<div id="spiritEditor"></div><div class="toolbar jp-add"><label>수량<input id="spiritQty" type="number" min="1" max="20" value="1"></label><button type="button" id="addSpirit">정령 추가</button></div>
-<div id="spiritList" class="jp-spirits"></div></section>
+<div id="spiritEditor"></div><div class="toolbar jp-add"><label>수량<input id="spiritQty" type="number" min="1" max="20" value="1"></label><button type="button" id="addSpirit">정령 추가</button></div></div>
+<div class="jp-sp-own"><div class="jp-col-head"><strong>추가한 정령 <small id="spiritCount2"></small></strong></div><div id="spiritList" class="jp-spirits"></div></div>
+</div></section>
 
 <section data-input-panel="accessory" hidden><h2>장신구 <small id="accCount"></small></h2><p class="muted">가진 장신구 수량을 넣으세요. 계산기가 칸마다 나눠 주고, 모자라는 칸은 장신구 없이 계산합니다. 하나도 넣지 않으면 장신구 제한 없이 칸마다 최적의 장신구로 계산합니다.</p>
 <div class="toolbar"><input id="accSearch" type="search" placeholder="장신구 이름 검색" aria-label="장신구 검색"><select id="accLevel" aria-label="장신구 레벨"><option value="">전체 레벨</option></select><label class="jp-acc-own"><input type="checkbox" id="accOwned"> 보유만</label><button type="button" id="accClear">수량 초기화</button></div>
@@ -48,4 +51,4 @@
 
 <div class="runbar"><button id="run" type="submit">배치 계산</button><button id="cancel" type="button" hidden>계산 중단</button><button id="resetSaved" type="button">입력 초기화</button><span id="status" role="status" aria-live="polite">드래곤을 배치하고 보유 정령을 추가해 주세요.</span></div></form>
 <section id="results" hidden><h2>추천 배치</h2><p id="resultConditions" class="muted"></p><div id="resultSummary" class="jp-summary"></div><div id="buffAdvice"></div><div class="jp-board" id="resultBoard"></div><div id="resultList"></div></section></main></div>
-<script src="./jorm-data.js"></script><script src="./spirit-input.js"></script><script src="./dragons.js" defer></script><script src="./sb_config.js?v=20261126c"></script><script src="./calc-cloud.js"></script><script src="./jorm-place.js?v=20261212d" defer></script><script src="./ui.js"></script><script>UI.shell({page:'jorm-place',title:'요르문간드 배치 계산기',sub:'앞라인 · 관통 · 딜러 정령 배분'});</script></body></html>
+<script src="./jorm-data.js"></script><script src="./spirit-input.js"></script><script src="./dragons.js" defer></script><script src="./sb_config.js?v=20261126c"></script><script src="./calc-cloud.js"></script><script src="./jorm-place.js?v=20261212e" defer></script><script src="./ui.js"></script><script>UI.shell({page:'jorm-place',title:'요르문간드 배치 계산기',sub:'앞라인 · 관통 · 딜러 정령 배분'});</script></body></html>

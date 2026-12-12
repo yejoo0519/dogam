@@ -138,9 +138,16 @@
   const same=spirits.find(x=>spKey(x)===spKey(s));if(same)same.count=Math.min(20,same.count+qty);else spirits.push(s);
   renderSpirits();changed();$('status').textContent='정령을 추가했습니다.';
  };
+ // 추가한 정령: 주옵션(4옵 중 가장 많은 스탯)별로 묶어 카드로 보여 준다.
+ const spMain=s=>{const c={hp:0,atk:0,def:0};s.opts.forEach(o=>{if(c[o.stat]!==undefined)c[o.stat]++;});const m=Math.max(c.hp,c.atk,c.def);if(!m)return'none';const top=Object.keys(c).filter(k=>c[k]===m);return top.length===1?top[0]:'mix';};
+ const SP_GROUPS=[['atk','공격 위주'],['hp','체력 위주'],['def','방어 위주'],['mix','혼합'],['none','옵션 없음']];
  function renderSpirits(){
-  const total=spirits.reduce((a,s)=>a+s.count,0);$('spiritCount').textContent=total?`${total}개`:'';
-  $('spiritList').innerHTML=spirits.map((s,i)=>`<div class="jp-spirit"><div class="jp-spirit-opts">${s.opts.map((o,j)=>`<span class="${o.stat}"><small>${j+1}옵</small>${optText(o,j)}</span>`).join('')}<span class="${s.bonus}"><small>부가</small>${names[s.bonus]||'없음'}</span></div><div class="jp-qty"><button type="button" data-sp="${i}" data-d="-1" aria-label="수량 줄이기">−</button><b>${s.count}</b><button type="button" data-sp="${i}" data-d="1" aria-label="수량 늘리기">+</button><button type="button" data-del="${i}">삭제</button></div></div>`).join('')||'<p class="muted">추가한 정령이 없습니다. 정령 없이도 계산할 수 있습니다.</p>';
+  const total=spirits.reduce((a,s)=>a+s.count,0);$('spiritCount').textContent=total?`${total}개`:'';$('spiritCount2').textContent=total?`${total}개 · ${spirits.length}종`:'';
+  const card=(s,i)=>`<div class="jp-spc st-${spMain(s)}"><div class="jp-spc-opts">${s.opts.map((o,j)=>{const on=o.stat&&o.stat!=='none';return `<span class="${on?o.stat:''}"><b>${on?names[o.stat][0]:'—'}</b><small>${on?(o.type==='%'?Math.round(D.pct[j+1]*100)+'%':'+'+D.plus[o.stat][j+1]):''}</small></span>`;}).join('')}<span class="jp-spc-bonus ${s.bonus}"><b>${s.bonus&&s.bonus!=='none'?names[s.bonus][0]:'—'}</b><small>부가</small></span></div>
+   <div class="jp-qty"><button type="button" data-sp="${i}" data-d="-1" aria-label="수량 줄이기">−</button><b>${s.count}</b><button type="button" data-sp="${i}" data-d="1" aria-label="수량 늘리기">+</button><button type="button" class="jp-gx" data-del="${i}" aria-label="삭제">✕</button></div></div>`;
+  const html=SP_GROUPS.map(([k,label])=>{const items=spirits.map((s,i)=>[s,i]).filter(([s])=>spMain(s)===k);if(!items.length)return'';const n=items.reduce((a,[s])=>a+s.count,0);
+   return `<div class="jp-spg st-${k}"><h4>${label} <small>${n}개</small></h4><div class="jp-spg-list">${items.map(([s,i])=>card(s,i)).join('')}</div></div>`;}).join('');
+  $('spiritList').innerHTML=html||'<p class="muted">추가한 정령이 없습니다. 정령 없이도 계산할 수 있습니다.</p>';
  }
  $('spiritList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.del!==undefined)spirits.splice(Number(b.dataset.del),1);

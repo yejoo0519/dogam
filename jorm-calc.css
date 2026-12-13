@@ -64,3 +64,13 @@
 .jorm .jc-card-spirit{border-top:3px solid #f0915a}.jorm .jc-card-spirit h2{color:#f0915a}.jorm .jc-card:first-child{border-top:3px solid #9aa4b2}
 .jc-panels.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:1000px){.jc-panels.two{grid-template-columns:1fr}}
 .jc-panels.one{grid-template-columns:minmax(0,560px)}
+/* 탱 · 딜 탭 */
+.jc-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0 0 14px;border-bottom:2px solid var(--border3)}
+.jorm .jc-tabs button{position:relative;text-align:center;padding:12px 10px 11px;background:none;border:0;border-radius:10px 10px 0 0;color:var(--text2)}
+.jorm .jc-tabs button b{display:block;font-size:18px;color:inherit}.jorm .jc-tabs button small{display:block;margin-top:2px;font-size:11px;color:var(--text2)}
+.jorm .jc-tabs button[data-role=tank]{--t:#d6a637}.jorm .jc-tabs button[data-role=pen]{--t:#e87979}
+.jorm .jc-tabs button[aria-pressed=true]{color:var(--t);background:color-mix(in srgb,var(--t) 12%,transparent)}
+.jorm .jc-tabs button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;border-radius:3px;background:var(--t)}
+.jorm .jc-tabs button:hover{color:var(--text)}
+@media(max-width:600px){.jc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.jorm .jc-tabs button b{font-size:16px}}
+.jorm .jc-tabs button[aria-pressed=true] b{color:var(--t)}

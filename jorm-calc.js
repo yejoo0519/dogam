@@ -52,8 +52,8 @@
  const spiritParts=sp=>{const plus={hp:0,atk:0,def:0},pct={hp:0,atk:0,def:0};sp.opts.forEach((o,i)=>{if(!o.stat)return;if(o.type==='+')plus[o.stat]+=D.plus[o.stat][i+1];else pct[o.stat]+=D.pct[i+1];});return {plus,pct};};
 
  /* ---------- 모드 ---------- */
- const roleView=()=>document.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.role===v('role'))));
- document.querySelector('.jc-role').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(!b)return;$('role').value=b.dataset.role;roleView();save();});
+ const roleView=()=>{document.querySelectorAll('[data-role]').forEach(b=>{const on=b.dataset.role===v('role');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-selected',String(on));});document.querySelectorAll('.jc-pen-only').forEach(x=>x.hidden=v('role')!=='pen');};
+ document.querySelector('.jc-role').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(!b)return;if($('role').value===b.dataset.role)return;$('role').value=b.dataset.role;roleView();save();$('results').hidden=true;$('penList').innerHTML='';$('status').textContent='';if(mode==='gear')$('config').requestSubmit();});
  function modeView(){roleView();document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
   document.querySelectorAll('[data-show]').forEach(el=>{el.hidden=!el.dataset.show.split(' ').includes(mode);});
   $('run').textContent=mode==='auto'?'최적 세팅 계산':'계산';renderSpirit();}
@@ -88,7 +88,7 @@
  }
  function bonusTag(k,val){if(k==='atk'&&dark())return `<span class="jc-attr">+${fmt(fl(val*1.25)-val)} (어둠 버프)</span>`;if(k==='def'&&light())return `<span class="jc-attr">+${fmt(fl(val*1.25)-val)} (빛 버프)</span>`;return '';}
  function render(r,gearHtml){
-  const a=analyze(r),s=a.s,p=a.pen,role=mode==='auto'?v('role'):'';
+  const a=analyze(r),s=a.s,p=a.pen,role=v('role');
   const panels={tank:`<div class="jc-panel${role==='tank'?' main':''}"><h3>앞라인 탱커</h3><div class="jc-big"><small>생존 점수 (회피 반영)</small><strong>${fmt(a.score)}</strong></div>
     <table class="jc-table"><thead><tr><th>패턴</th><th>정타</th><th>가드</th><th>크리</th><th>버팀</th></tr></thead><tbody>${a.patterns.map(x=>`<tr><th>${x.name}</th><td>${fmt(x.h)}</td><td>${fmt(x.guard)}</td><td>${fmt(x.crit)}</td><td><b>${x.hold}대</b></td></tr>`).join('')}</tbody></table>
     <p class="muted">생존 점수: 체력 3000 · 방어 500 = 100 기준 상대 점수.</p></div>`,
@@ -130,7 +130,7 @@
   $('penLv').onchange=e=>{penLv=e.target.value;renderPenList();};}
  function runAuto(){
   const role=v('role');
-  try{worker&&worker.terminate();worker=new Worker('./jorm-engine.js?v=20261212j');}catch(_){$('status').textContent='계산기를 시작하지 못했습니다.';return;}
+  try{worker&&worker.terminate();worker=new Worker('./jorm-engine.js?v=20261214a');}catch(_){$('status').textContent='계산기를 시작하지 못했습니다.';return;}
   $('run').disabled=true;$('status').textContent='계산 중…';const t0=Date.now();$('penList').innerHTML='';penRows=[];penSel=0;
   let ai=0;const AN=D.accessories.length;const done=msg=>{worker&&worker.terminate();worker=null;$('run').disabled=false;$('status').textContent=msg;};
   worker.onmessage=e=>{const d=e.data;

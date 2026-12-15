@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-14",
+  "checkedAt": "2026-12-16",
   "source": "https://www.dragonvillage.net/notice",
-  "totalCount": 3991,
-  "scannedCount": 3991,
+  "totalCount": 3993,
+  "scannedCount": 3993,
   "scannedIds": [
     283,
     284,
@@ -3995,9 +3995,34 @@
     21482,
     21483,
     21484,
-    21485
+    21485,
+    21486,
+    21487
   ],
   "notices": [
+    {
+      "id": 21487,
+      "title": "[공지] (드래곤 합성 결과 스킬 추가)12월 16일(수) 업데이트 안내",
+      "date": "2026-12-15",
+      "url": "https://www.dragonvillage.net/notice/21487",
+      "events": [
+        {
+          "dragonId": 500,
+          "name": "이터널",
+          "start": "2026-12-17",
+          "end": "2026-12-30",
+          "noticeId": 21487
+        }
+      ],
+      "periods": [
+        {
+          "start": "2026-12-17",
+          "end": "2026-12-30",
+          "label": "이터널 패키지 판매"
+        }
+      ],
+      "hasImages": true
+    },
     {
       "id": 21477,
       "title": "[공지] (수정 및 추가)12월 9일(수) 업데이트 안내",

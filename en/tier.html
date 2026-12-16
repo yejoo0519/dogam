@@ -222,7 +222,7 @@ const data=DV1_DRAGON_VIEWS.tierRows();
 
 const tierElemOrder=["땅","물","불","바람","빛","어둠","황혼","여명","악몽"];
 const tierTypes=["전체","공방","공격","방어","체공","체방","체력"];
-let eTFilters=new Set(); let tTFilters=new Set();
+let eTFilters=new Set(); let tTFilters=new Set(); let lvFilters=new Set();
 
 function buildFilters(){
   const fr=document.getElementById("filter-row");
@@ -262,6 +262,25 @@ function buildFilters(){
     b.onclick=()=>{
       if(tTFilters.has(t)) tTFilters.delete(t);
       else tTFilters.add(t);
+      render();
+    };
+    fr.appendChild(b);
+  });
+  // 레벨업 필터
+  const sep2=document.createElement("div");
+  sep2.style="width:100%;height:6px";
+  fr.appendChild(sep2);
+  const lLabel=document.createElement("span");
+  lLabel.textContent="레벨업";
+  lLabel.style="font-size:11px;color:#888;align-self:center;margin-right:2px";
+  fr.appendChild(lLabel);
+  [["일업","O"],["비일업","X"]].forEach(([label,v])=>{
+    const b=document.createElement("button");
+    b.className="ftag"+(lvFilters.has(v)?" active":"");
+    b.textContent=label;
+    b.onclick=()=>{
+      if(lvFilters.has(v)) lvFilters.delete(v);
+      else lvFilters.add(v);
       render();
     };
     fr.appendChild(b);
@@ -315,6 +334,7 @@ function render(){
   filteredElems.forEach(elem=>{
     let list=data.filter(d=>d.e===elem);
     if(tTFilters.size>0) list=list.filter(d=>tTFilters.has(d.t));
+    if(lvFilters.size>0) list=list.filter(d=>lvFilters.has(d.lv));
     if(q) list=list.filter(d=>d.n.includes(q));
     if(gMin!=null) list=list.filter(d=>d.g>=gMin-1e-9);
     if(gMax!=null) list=list.filter(d=>d.g<=gMax+1e-9);

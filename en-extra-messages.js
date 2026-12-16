@@ -5,6 +5,8 @@ window.EN_EXTRA_MESSAGES={
   "누적": "Total",
   "회원": "Members",
   "초등": "Tiers",
+  "일업": "Lv-up",
+  "비일업": "No Lv-up",
   "Element별 초월 Dragon grade Info · Element · Type 필터": "Transcendence tiers by element · Element and type filters",
   "도감": "Dex",
   "All 697 dragons Dragon Info · Element · Type · 단계 필터": "697 dragons · Element, type and stage filters",

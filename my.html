@@ -251,6 +251,7 @@ button{white-space:nowrap}
  </div>
 
  <div id="shot-root"></div>
+ <div id="owned-root"></div>
  <!-- 스펙 3열 -->
  <div class="spec-grid">
 
@@ -466,6 +467,7 @@ const mkSpec=()=>({
  pendants:[],
  coll:{hp:0,atk:0,def:0},
  dragonCards:Object.fromEntries(DRAGON_CATS.map(c=>[c,[]])),
+ ownedDragons:[],
 });
 
 let S=mkSpec();
@@ -486,7 +488,7 @@ function wrapSpec(raw){
  return {v:2,activeId:'p1',presets:[{id:'p1',name:"기본",data:raw||mkSpec()}]};
 }
 function activePreset(){return P.presets.find(x=>x.id===P.activeId)||P.presets[0];}
-function specData(){return {accCards:S.accCards,gems:S.gems,pendants:S.pendants,coll:S.coll,dragonCards:S.dragonCards};}
+function specData(){return {accCards:S.accCards,gems:S.gems,pendants:S.pendants,coll:S.coll,dragonCards:S.dragonCards,ownedDragons:S.ownedDragons||[]};}
 function syncActive(){if(P)activePreset().data=specData();}
 function savePresetsLocal(){if(!P)return;syncActive();try{localStorage.setItem(PRESET_KEY,JSON.stringify(P));}catch(e){}}
 function cloudBody(){syncActive();return JSON.stringify(P);}
@@ -565,7 +567,8 @@ function applySpec(p){
  gems:{...mkSpec().gems,...(p.gems||{})},
  pendants:p.pendants||[],
  coll:{...mkSpec().coll,...(p.coll||{})},
- dragonCards:{...mkSpec().dragonCards,...(p.dragonCards||{})}
+ dragonCards:{...mkSpec().dragonCards,...(p.dragonCards||{})},
+ ownedDragons:Array.isArray(p.ownedDragons)?p.ownedDragons:[]
  };
 }
 function doLoad(){
@@ -837,7 +840,7 @@ async function doExport(){
  const specRaw=localStorage.getItem('dv1sim_spec');
  if(specRaw){const spec=JSON.parse(specRaw);if(spec.dragonCards)dragonCards=spec.dragonCards;}
  }catch(e){}
- const data={accCards:S.accCards,gems:S.gems,pendants:S.pendants,coll:S.coll,dragonCards};
+ const data={accCards:S.accCards,gems:S.gems,pendants:S.pendants,coll:S.coll,dragonCards,ownedDragons:S.ownedDragons||[]};
  await supabase('POST','spec_shares',{code,spec_data:data});
  codeEl.textContent=code;
  try{await navigator.clipboard.writeText(code);showToast('코드가 클립보드에 복사됐어요!');}
@@ -861,6 +864,7 @@ async function doImport(){
  S.pendants=data.pendants||[];
  S.coll={...mkSpec().coll,...(data.coll||{})};
  S.dragonCards={...mkSpec().dragonCards,...(data.dragonCards||{})};
+ if(Array.isArray(data.ownedDragons))S.ownedDragons=data.ownedDragons;
  // dv1sim_spec에 dragonCards 먼저 반영 (doSave가 dv1sim_spec을 읽으므로)
  try{
  const specRaw=localStorage.getItem('dv1sim_spec');
@@ -1175,5 +1179,6 @@ UI.shell({page:'my',title:'내 스펙 관리',sub:'장신구 · 젬 · 펜던트
 <script src="./my-shot-engine.js?v=20261125c"></script>
 <script src="./guild-link.js"></script>
 <script src="./my-shot.js?v=20261125b"></script>
-<script src="./my-layout.js"></script></body>
+<script src="./my-drg-shot.js?v=20261216"></script>
+<script src="./my-layout.js?v=20261216"></script></body>
 </html>

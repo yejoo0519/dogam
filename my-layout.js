@@ -19,6 +19,7 @@
     panels.get('pendants').append(columns[2]);
     const shot=document.getElementById('shot-root');if(shot)panels.get('shot').append(shot);
     panels.get('dragons').append(document.getElementById('dragon-section').closest('.toggle-sec'));
+    const owned=document.getElementById('owned-root');if(owned)panels.get('dragons').append(owned);
     panels.get('accessories').append(document.getElementById('acc-section').closest('.toggle-sec'));
     panels.get('transfer').append(host.querySelector('.io-wrap'));
     grid.remove();

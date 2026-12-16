@@ -79,7 +79,11 @@
     var grade=(growth==='강림'||growth==='진각')?growth:(c.grade||'9.0');
     var opts=(c.opts||[]).slice(0,4).map(function(o){return (o&&o.stat||'')+'/'+(o&&o.type||'');});
     while(opts.length<4)opts.push('/');
-    return [c.name||'',c.dtype||'',growth,grade,opts.join(','),c.bonus||'',c.dupe?1:0].join('|');
+    var sig=[c.name||'',c.dtype||'',growth,grade,opts.join(','),c.bonus||'',c.dupe?1:0].join('|');
+    // 추가 정령이 있을 때만 붙인다 (없는 카드는 예전 서명 그대로)
+    var alts=Array.isArray(c.altSpirits)?c.altSpirits.filter(Boolean):[];
+    if(alts.length)sig+='|'+alts.map(function(a){return (a.opts||[]).slice(0,4).map(function(o){return (o&&o.stat||'')+'/'+(o&&o.type||'');}).join(',')+'~'+(a.bonus||'');}).join(';');
+    return sig;
   }
   function canon(dc){
     dc=dc||{};

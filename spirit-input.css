@@ -29,3 +29,13 @@ html[data-spirit-input="legacy"] .spirit-buttons{display:none!important}
 .u .champ-sp-row[data-stat]:not([data-stat=""]),.u .legacy-sp-row[data-stat]:not([data-stat=""]){border-color:var(--sp-color);background:linear-gradient(var(--sp-tint),var(--sp-tint)),var(--sf2)}
 .u [data-stat]:not([data-stat=""])>.champ-value,.u .champ-sp-row[data-stat]:not([data-stat=""])>span:first-child,.u .legacy-sp-row[data-stat]:not([data-stat=""])>span:first-child,.u .legacy-sp-row[data-stat]:not([data-stat=""]) select{color:var(--sp-color)}
 .u .champ-sp-row[data-stat]:not([data-stat=""]) .champ-chip[aria-pressed="true"],.u .champ-sp-row[data-stat]:not([data-stat=""]) .champ-type{color:var(--sp-color);border-color:var(--sp-color);background:var(--sp-tint)}
+/* 길드전 계산기 — 한 드래곤에 정령 여러 개 */
+.drsp-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.drsp-tab{background:var(--sf2);border:1px solid var(--bd);border-radius:5px;padding:5px 10px;min-height:30px;color:var(--text);font-size:12px;cursor:pointer;white-space:nowrap}
+.drsp-tab:hover{border-color:var(--gold)}
+.drsp-tab.on{border-color:var(--gold);background:rgba(232,184,75,.14);font-weight:700}
+.drsp-tab.empty:not(.on){color:var(--dim)}
+.drsp-tab.drsp-add{border-style:dashed;color:var(--dim)}
+.drsp-del{margin-left:auto;min-height:30px;padding:4px 10px;font-size:12px}
+.drsp-hint{font-size:11.5px;color:var(--dim);margin:-2px 0 8px}
+.sp-chip.drsp-more{border:1px solid var(--gold);color:var(--gold);background:none}

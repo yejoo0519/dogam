@@ -340,6 +340,7 @@ const DRAGON_TYPE_DB=window.DRAGON_TYPE_DB||{};
 const DRAGON_ATTR_DB=window.DRAGON_ATTR_DB||{};
 const newDragonUid=()=>`dragon-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
 const mkDragonCard=()=>({uid:newDragonUid(),name:'',dtype:'',dupe:false,grade:'9.0',growth:'강림(축복)',opts:[{stat:'',type:''},{stat:'',type:''},{stat:'',type:''},{stat:'',type:''}],bonus:''});
+const newAltSpUid=()=>`sp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,6)}`;
 const mkDragonCards=()=>Object.fromEntries(DRAGON_CATS.map(c=>[c,[]]));
 const mkSettingBuffs=()=>({
   buff:{attr:'어둠',type:'체공형',stat1:'hp',stat2:'hp'},
@@ -999,6 +1000,13 @@ function normalizeDragonCards(){
       card.name=card.name||'';
       card.dtype=card.dtype||'';
       card.dupe=!!card.dupe;
+      // 추가 정령(후보): 한 드래곤에 정령을 여러 개 넣어두면 계산 때 가장 좋은 정령을 고른다
+      card.altSpirits=(Array.isArray(card.altSpirits)?card.altSpirits:[]).filter(Boolean).map(a=>{
+        const opts=(a.opts||[]).slice(0,4).map(o=>({stat:o?.stat||'',type:o?.type||''}));
+        while(opts.length<4)opts.push({stat:'',type:''});
+        return {uid:a.uid||newAltSpUid(),opts,bonus:a.bonus||''};
+      });
+      if(!card.altSpirits.length)delete card.altSpirits;
       if(!card.grade&&BASE[card.growth])card.grade=card.growth;
       card.grade=BASE[card.grade]?card.grade:'9.0';
       card.growth=['강림(축복)','강림','진각'].includes(card.growth)?card.growth:'강림(축복)';
@@ -1143,18 +1151,54 @@ function renderDragonCounts(){
   });
 }
 
+// 드래곤 편집 칸에서 지금 고른 정령 (0 = 정령 1, 1~ = 추가 정령)
+const G_SP={};
+function gSpIdx(card){
+  const n=(card.altSpirits||[]).length,i=G_SP[card.uid]||0;
+  return i>n?n:i;
+}
+function gSpTarget(card){const i=gSpIdx(card);return i?card.altSpirits[i-1]:card;}
+function gSpTabs(cat,ci,card){
+  const alts=card.altSpirits||[],cur=gSpIdx(card);
+  const a=`'${cat}',${ci}`;
+  const tabs=[card,...alts].map((sp,i)=>`<button type="button" class="drsp-tab${i===cur?' on':''}${spiritHasOpt(sp)?'':' empty'}" onclick="gSelSp(${a},${i})">정령 ${i+1}</button>`).join('');
+  return `<div class="drsp-tabs">${tabs}<button type="button" class="drsp-tab drsp-add" onclick="addDragonAltSpirit(${a})">+ 정령 추가</button>${cur?`<button type="button" class="btn-red drsp-del" onclick="delDragonAltSpirit(${a},${cur})">이 정령 삭제</button>`:''}</div>${alts.length?'<div class="drsp-hint">정령을 여러 개 넣으면 계산할 때 이 드래곤에 가장 좋은 정령으로 골라요.</div>':''}`;
+}
+function gSelSp(cat,ci,i){
+  const card=(S.dragonCards[cat]||[])[ci];if(!card)return;
+  G_SP[card.uid]=i;renderDragonInfo();
+}
+function addDragonAltSpirit(cat,ci){
+  normalizeDragonCards();
+  const card=(S.dragonCards[cat]||[])[ci];if(!card)return;
+  if(!card.altSpirits)card.altSpirits=[];
+  card.altSpirits.push({uid:newAltSpUid(),opts:[{stat:'',type:''},{stat:'',type:''},{stat:'',type:''},{stat:'',type:''}],bonus:''});
+  G_SP[card.uid]=card.altSpirits.length;
+  renderDragonInfo();qSave();
+}
+function delDragonAltSpirit(cat,ci,i){
+  normalizeDragonCards();
+  const card=(S.dragonCards[cat]||[])[ci];if(!card||!card.altSpirits||!card.altSpirits[i-1])return;
+  if(spiritHasOpt(card.altSpirits[i-1])&&!confirm('이 정령을 삭제할까요?'))return;
+  card.altSpirits.splice(i-1,1);
+  if(!card.altSpirits.length)delete card.altSpirits;
+  G_SP[card.uid]=Math.max(0,i-1);
+  renderDragonInfo();qSave();
+}
+
 function gCardHtml(cat,ci){
   const card=(S.dragonCards[cat]||[])[ci];
   if(!card)return '';
+  const spT=gSpTarget(card);
 
       const presets=SP_PRESETS.map(p=>{
         const desc=p.types.map(spPresetLabel).join('');
-        return `<button class="sp-preset-btn ${isDragonSpiritPresetActive(card,p)?'active':''}" onclick="applyDragonSpiritPreset('${cat}',${ci},'${p.id}')">
+        return `<button class="sp-preset-btn ${isDragonSpiritPresetActive(spT,p)?'active':''}" onclick="applyDragonSpiritPreset('${cat}',${ci},'${p.id}')">
           <span class="sp-preset-name">${p.name}</span>
           <span class="sp-preset-desc">${desc}</span>
         </button>`;
       }).join('');
-      const opts=SpiritInput.options(card,'onDragonOpt',[cat,ci],fmtDragonSpVal);
+      const opts=SpiritInput.options(spT,'onDragonOpt',[cat,ci],fmtDragonSpVal);
       return `
         <div class="dragon-card">
           <div class="dragon-card-hd">
@@ -1178,12 +1222,13 @@ function gCardHtml(cat,ci){
             </select>
             <button class="btn-red dragon-delete-btn" onclick="delDragonCard('${cat}',${ci})">용 정보 삭제</button>
           </div>
+          ${gSpTabs(cat,ci,card)}
           <div class="dragon-preset-row">
             ${presets}
             <button class="btn-reset dragon-reset-btn" onclick="resetDragonCard('${cat}',${ci})"></button>
           </div>
           <div class="dragon-spirit-grid">${opts}</div>
-          ${SpiritInput.bonus(card,'onDragonBonus',[cat,ci])}
+          ${SpiritInput.bonus(spT,'onDragonBonus',[cat,ci])}
         </div>`;
 
 }
@@ -1216,6 +1261,8 @@ function gSpChips(card){
     return `<span class="sp-chip ${o.stat}">${M[o.stat]||''}${o.type==='+'?'+':'%'}</span>`;
   });
   if(card.bonus)out.push(`<span class="sp-chip ${card.bonus} bn">부가</span>`);
+  const nAlt=(card.altSpirits||[]).length;
+  if(nAlt)out.push(`<span class="sp-chip drsp-more" title="정령 ${nAlt+1}개 중 가장 좋은 정령으로 계산">+${nAlt}</span>`);
   return `<span class="sp-chips">${out.join('')}</span>`;
 }
 
@@ -1463,7 +1510,7 @@ function onDragonDupe(cat,idx,checked){
 
 function onDragonOpt(cat,idx,optIdx,field,val){
   normalizeDragonCards();
-  S.dragonCards[cat][idx].opts[optIdx][field]=val;
+  gSpTarget(S.dragonCards[cat][idx]).opts[optIdx][field]=val;
   renderDragonInfo();
   qSave();
 }
@@ -1473,8 +1520,9 @@ function applyDragonSpiritPreset(cat,idx,presetId){
   const preset=SP_PRESETS.find(p=>p.id===presetId);
   const card=S.dragonCards[cat][idx];
   if(!preset||!card)return;
-  card.opts=preset.types.map((type,i)=>({
-    stat:card.opts[i]?.stat||'',
+  const sp=gSpTarget(card);
+  sp.opts=preset.types.map((type,i)=>({
+    stat:sp.opts[i]?.stat||'',
     type
   }));
   renderDragonInfo();
@@ -1483,7 +1531,7 @@ function applyDragonSpiritPreset(cat,idx,presetId){
 
 function onDragonBonus(cat,idx,val){
   normalizeDragonCards();
-  S.dragonCards[cat][idx].bonus=val;
+  gSpTarget(S.dragonCards[cat][idx]).bonus=val;
   renderDragonInfo();
   qSave();
 }
@@ -1893,7 +1941,7 @@ function runSim(){
       if(reserves.length){
         const keyed=filtered.map(d=>({...d,_dk:d.uid||`${d.attr}#${d.idx}`}));
         const altOf=(d,r)=>({opts:r.opts.map(o=>({...o})),bonus:r.bonus||'',_rsv:r.uid,_rsvName:r.name,_hadSpirit:spiritHasOpt(d)});
-        const allVariants=keyed.flatMap(d=>reserves.map(r=>({...d,...altOf(d,r)})));
+        const allVariants=keyed.flatMap(d=>reserves.map(r=>({...d,...altOf(d,r),_alts:null})));
         const ubs=await doSimDeck(ownedAcc,[...keyed,...allVariants],excSun,(p,stage)=>CalcProgress.update(50+p*0.05,'예비 정령 후보 거르기'),encMode,true);
         const baseScores=deck.map(r=>score(r));
         const T=baseScores.reduce((t,v)=>t+v,0),T3=Math.min(...baseScores);
@@ -1903,8 +1951,8 @@ function runSim(){
         const others2=dk=>ubDesc.filter(([k])=>k!==dk).slice(0,2).reduce((t,[,v])=>t+v,0);
         const floorOf=dk=>guildDistMode()==='focus'?T3:T-others2(dk);
         const pass=new Set(ubs.filter(u=>u.dragon._rsv&&u.ubS>=floorOf(u.dragon._dk)-1e-9).map(u=>u.dragon._dk+'|'+u.dragon._rsv));
-        const withAlts=keyed.map(d=>({...d,_minUbS:floorOf(d._dk),_alts:reserves.filter(r=>pass.has(d._dk+'|'+r.uid)).map(r=>altOf(d,r))}));
-        const liveCount=withAlts.filter(d=>d._alts.length).length;
+        const withAlts=keyed.map(d=>({...d,_minUbS:floorOf(d._dk),_alts:[...(d._alts||[]),...reserves.filter(r=>pass.has(d._dk+'|'+r.uid)).map(r=>altOf(d,r))]}));
+        const liveCount=withAlts.filter(d=>d._alts.some(a=>a._rsv)).length;
         let rsvDeck=null,searched=1;
         if(liveCount){
           // 승계 가능이면 승계 가능 한 번만 돈다 (인챈트를 고를 수 있는 쪽이 보유 인챈트 경우를 포함한다).
@@ -2003,7 +2051,9 @@ function getSimDragonCandidates(){
   DRAGON_CATS.forEach(attr=>{
     (S.dragonCards?.[attr]||[]).forEach((card,idx)=>{
       if(!card.name||!card.dtype||!BASE[card.grade]?.[card.dtype])return;
-      dragons.push({...card,attr,idx});
+      // 추가 정령은 이 드래곤만 쓰는 정령 후보(_alts)로 넘긴다 (정령 1 = 카드 본체)
+      const alts=(card.altSpirits||[]).filter(spiritHasOpt).map((a,i)=>({opts:a.opts.map(o=>({...o})),bonus:a.bonus||'',_altNo:(card.altSpirits.indexOf(a))+2}));
+      dragons.push({...card,attr,idx,_alts:alts.length?alts:null});
     });
   });
   return dragons;
@@ -2351,9 +2401,13 @@ async function doSimDeck(ownedAcc,dragons,excSun,onProgress=()=>{},encModeOverri
               };
               cands.sort((x,y)=>y.r.bv-x.r.bv);
               const ownSp=spirits[0].sp;kept=[];
+              // 이 드래곤 자신의 정령(정령 1 + 추가 정령)은 다른 용이 가져갈 수 없으므로, 그중 하나에 지배되면 빼도 된다
+              const ownC=cands.filter(c=>!c.dr._rsv);
+              const ownDom=c=>ownC.some(q=>q!==c&&dom(q.sp,c.sp));
               for(const c of cands){
+                if(!c.dr._rsv&&ownC.length>1&&ownDom(c))continue;
                 if(c.dr._rsv){
-                  if(dom(ownSp,c.sp))continue;
+                  if(dom(ownSp,c.sp)||ownDom(c))continue;
                   let n=0;for(const q of kept)if(q.dr._rsv&&dom(q.sp,c.sp)&&++n>=3)break;
                   if(n>=3)continue;
                 }

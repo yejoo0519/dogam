@@ -286,6 +286,7 @@ let curPageNum = Math.max(1, parseInt(params.get("p") || sessionStorage.getItem(
 let filterName = "";
 let filterElems = new Set();
 let filterTypes = new Set();
+let filterLv = new Set();
 const ELEMS = ["땅","물","불","바람","빛","어둠","황혼","여명","악몽"];
 const TYPES = ["체력","공격","방어","체공","체방","공방","중립"];
 
@@ -351,6 +352,7 @@ function getFiltered(){
     if(filterName && !d.n.includes(filterName)) return false;
     if(filterElems.size > 0 && !filterElems.has(d.e)) return false;
     if(filterTypes.size > 0 && !filterTypes.has(d.t)) return false;
+    if(filterLv.size > 0 && !filterLv.has(d.lv?"O":"X")) return false;
     if(!statFilterPass(d)) return false;
     return true;
   });
@@ -362,6 +364,7 @@ function buildFilterUI(){
 
   const line1 = document.createElement("div"); line1.className = "filter-line";
   const line2 = document.createElement("div"); line2.className = "filter-line";
+  const line3 = document.createElement("div"); line3.className = "filter-line";
 
   const lbl = (t, target) => {
     const s=document.createElement("span"); s.className="filter-label"; s.textContent=t; target.appendChild(s);
@@ -387,8 +390,18 @@ function buildFilterUI(){
     line2.appendChild(b);
   });
 
+  lbl("레벨업", line3);
+  [["일업","O"],["비일업","X"]].forEach(([t,v]) => {
+    const b=document.createElement("button");
+    b.className="ftag"+(filterLv.has(v)?" active":"");
+    b.textContent=t;
+    b.onclick=()=>{ filterLv.has(v)?filterLv.delete(v):filterLv.add(v); onFilter(); };
+    line3.appendChild(b);
+  });
+
   fr.appendChild(line1);
   fr.appendChild(line2);
+  fr.appendChild(line3);
 }
 
 function onFilter(){

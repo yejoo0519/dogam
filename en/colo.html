@@ -5,7 +5,7 @@
 
 <script src="../en-messages.js?v=20261217"></script>
 <script src="../en-extra-messages.js?v=20261217"></script>
-<script src="../en-new-messages.js?v=20261218b"></script>
+<script src="../en-new-messages.js?v=20261218c"></script>
 <script src="../en-locale.js?v=20261217"></script>
 <link rel="stylesheet" href="../en-locale.css?v=20261217">
 <script src="../dragons.js"></script>
@@ -476,6 +476,20 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
     <div class="sec-bd">
       <div class="sim-cfg">
         <div>
+          <div class="cfg-lbl">계산 대상</div>
+          <div class="sp-priority colo-target" role="group" aria-label="계산 대상"><button type="button" data-target="attr" onclick="setColoTarget('attr')">속성 선택</button><button type="button" data-target="slot" onclick="setColoTarget('slot')">자리별 속성</button><button type="button" data-target="pick" onclick="setColoTarget('pick')">드래곤 선택</button></div>
+        </div>
+        <div id="colo-tg-slot">
+          <div class="cfg-lbl">자리별 속성</div>
+          <div class="colo-slots" id="colo-slots"></div>
+          <p class="sp-help">1·2·3번째 자리마다 속성을 정하면 그 속성 드래곤으로 3마리를 맞춰요. 결과도 자리 순서대로 보여줘요.</p>
+        </div>
+        <div id="colo-tg-pick">
+          <div class="cfg-lbl colo-attr-hd"><span>계산할 드래곤 <b class="colo-pick-n" id="colo-pick-n"></b></span><span class="colo-attr-btns"><button type="button" onclick="coloPickAll(true)">전체</button><button type="button" onclick="coloPickAll(false)">해제</button></span></div>
+          <div class="colo-picks" id="colo-picks"></div>
+          <p class="sp-help">고른 드래곤만 계산해요. 태그는 세 마리 이상 골라야 해요.</p>
+        </div>
+        <div id="colo-tg-attr">
           <div class="cfg-lbl colo-attr-hd"><span>계산할 속성</span><span class="colo-attr-btns"><button type="button" onclick="coloAttrAll(true)">전체</button><button type="button" onclick="coloAttrAll(false)">해제</button></span></div>
           <div class="colo-attrs" id="colo-attrs"></div>
           <p class="sp-help">길드전 계산기 '내 용 정보'의 드래곤 중 고른 속성만 계산해요. 콜로세움은 주간 버프·디버프 없이 계산해요.</p>
@@ -550,6 +564,23 @@ html.colo-ok .colo-noaccess{display:none}
 .calc-mode .sp-priority{flex:0 1 360px;margin-top:0}
 .calc-mode .sp-priority button{font-weight:700}
 .calc-mode-help{margin:0}
+.colo-target{margin-top:0}
+.colo-target button{padding:9px 4px;font-weight:700}
+.colo-slots{display:flex;flex-direction:column;gap:6px}
+.colo-slot{display:grid;grid-template-columns:54px 22px 1fr;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--dim)}
+.colo-slot img{width:22px;height:22px;object-fit:contain}
+.colo-slot select{width:100%;min-width:0}
+.colo-pick-n{color:var(--gold);font-weight:700;margin-left:4px}
+.colo-picks{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding-right:2px}
+.colo-pick-g h5{display:flex;align-items:center;gap:5px;margin:0 0 5px;font-size:11.5px;color:var(--dim)}
+.colo-pick-g h5 img{width:15px;height:15px;object-fit:contain}
+.colo-pick-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.colo-pick{display:flex;align-items:center;gap:6px;padding:5px 7px;border:1px solid var(--bd);border-radius:8px;background:var(--sf2);color:var(--dim);font-size:12px;font-weight:700;cursor:pointer;min-width:0;text-align:left}
+.colo-pick img{width:26px;height:26px;object-fit:contain;flex:none}
+.colo-pick span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.colo-pick small{display:block;font-size:10px;font-weight:600;color:var(--dimmer)}
+.colo-pick.on{border-color:var(--gold);color:var(--text);background:rgba(224,177,91,.08)}
+.colo-pick-empty{font-size:12px;color:var(--dim);padding:8px 0}
 .colo-attr-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .colo-attr-btns{display:flex;gap:4px}
 .colo-attr-btns button{padding:2px 8px;border:1px solid var(--bd);border-radius:999px;background:var(--sf2);color:var(--dim);font-size:11px;cursor:pointer}
@@ -635,12 +666,15 @@ if (!globalThis.DV1_GUILD_READY) throw new Error("드래곤 데이터 로드 실
    솔로: 고른 속성의 드래곤 중 가장 높은 1마리 · 태그: 3마리 (길드전과 같은 장신구·펜던트·젬 중복 제한)
    드래곤은 길드전 계산기(오리지널) 저장 데이터를 읽기만 하고, 주간 버프·디버프는 없다. */
 const COLO_KEY=LS_PRE+'_colo_cfg';
-const COLO_CFG={mode:'solo',attrs:DRAGON_CATS.slice()};
+const COLO_CFG={mode:'solo',attrs:DRAGON_CATS.slice(),target:'attr',slots:['','',''],picked:[]};
 try{
   const v=JSON.parse(localStorage.getItem(COLO_KEY)||'null');
   if(v){
     if(v.mode==='solo'||v.mode==='tag')COLO_CFG.mode=v.mode;
     if(Array.isArray(v.attrs))COLO_CFG.attrs=v.attrs.filter(a=>DRAGON_CATS.includes(a));
+    if(['attr','slot','pick'].includes(v.target))COLO_CFG.target=v.target;
+    if(Array.isArray(v.slots))COLO_CFG.slots=[0,1,2].map(i=>DRAGON_CATS.includes(v.slots[i])?v.slots[i]:'');
+    if(Array.isArray(v.picked))COLO_CFG.picked=v.picked.filter(k=>typeof k==='string');
   }
 }catch(e){}
 {const m=new URLSearchParams(location.search).get('mode');if(m==='solo'||m==='tag')COLO_CFG.mode=m;}
@@ -649,6 +683,47 @@ function coloSolo(){return COLO_CFG.mode==='solo';}
 function coloEsc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function coloAttrCount(attr){
   return (S.dragonCards?.[attr]||[]).filter(c=>c&&c.name&&c.dtype&&BASE[c.grade]?.[c.dtype]).length;
+}
+// 계산 대상: attr(속성 선택) · slot(태그 자리별 속성) · pick(드래곤 직접 선택). 솔로에는 자리별 속성이 없다
+function coloTarget(){return coloSolo()&&COLO_CFG.target==='slot'?'attr':COLO_CFG.target;}
+function setColoTarget(t){
+  if(!['attr','slot','pick'].includes(t))return;
+  COLO_CFG.target=t;coloSaveCfg();renderColoCfg();
+}
+// 드래곤 고정 키 (속성|이름|같은 이름 순번) — 길드전 데이터의 uid가 없어도 다시 열 때 같은 드래곤을 가리킨다
+function coloKeyed(list){
+  const seen={};
+  return list.map(d=>{const b=d.attr+'|'+d.name;seen[b]=(seen[b]||0)+1;return {...d,_ck:b+'|'+seen[b]};});
+}
+function coloCands(){return coloKeyed(getSimDragonCandidates());}
+function toggleColoPick(k){
+  const i=COLO_CFG.picked.indexOf(k);
+  if(i>=0)COLO_CFG.picked.splice(i,1);else COLO_CFG.picked.push(k);
+  coloSaveCfg();renderColoCfg();
+}
+function coloPickAll(on){
+  COLO_CFG.picked=on?coloCands().map(d=>d._ck):[];
+  coloSaveCfg();renderColoCfg();
+}
+function setColoSlot(i,a){
+  COLO_CFG.slots[i]=DRAGON_CATS.includes(a)?a:'';
+  coloSaveCfg();renderColoCfg();
+}
+// 자리별 속성 — 엔진(guild-calculator.js)이 조합을 고를 때 부른다
+const COLO_PERMS=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+function coloSlots(){return !coloSolo()&&coloTarget()==='slot'?COLO_CFG.slots:null;}
+function coloFits(ds,sl){return COLO_PERMS.some(p=>ds.every((d,i)=>!sl[p[i]]||sl[p[i]]===d.attr));}
+function coloTripleOk(a,b,c){const sl=coloSlots();return !sl||coloFits([a,b,c],sl);}
+// 몰빵(1등부터 차례로 고르기)용: 지금까지 고른 드래곤으로 나머지 자리를 채울 수 있는지
+function coloPickOk(part,all){
+  const sl=coloSlots();if(!sl)return true;
+  if(!coloFits(part,sl))return false;
+  const rest=all.filter(d=>!part.includes(d)),need=3-part.length;
+  if(need<=0)return true;
+  if(need===1)return rest.some(x=>coloFits([...part,x],sl));
+  if(need===2){for(let i=0;i<rest.length;i++)for(let j=i+1;j<rest.length;j++)if(coloFits([...part,rest[i],rest[j]],sl))return true;return false;}
+  for(let i=0;i<rest.length;i++)for(let j=i+1;j<rest.length;j++)for(let k=j+1;k<rest.length;k++)if(coloFits([rest[i],rest[j],rest[k]],sl))return true;
+  return false;
 }
 function setColoMode(m){
   if(m!=='solo'&&m!=='tag')return;
@@ -674,9 +749,32 @@ function renderColoCfg(){
   document.getElementById('colo-mode-solo').setAttribute('aria-pressed',String(solo));
   document.getElementById('colo-mode-tag').setAttribute('aria-pressed',String(!solo));
   document.getElementById('colo-mode-help').textContent=solo
-    ?'고른 속성의 드래곤 중 가장 높게 나오는 1마리와 그 세팅을 보여줘요.'
-    :'고른 속성의 드래곤 중 3마리 조합과 각 세팅을 보여줘요.';
+    ?'계산 대상 중 가장 높게 나오는 1마리와 그 세팅을 보여줘요.'
+    :'계산 대상 중 3마리 조합과 각 세팅을 보여줘요.';
   document.getElementById('colo-dist-row').style.display=solo?'none':'';
+  const tg=coloTarget();
+  document.querySelectorAll('.colo-target button').forEach(b=>{
+    b.setAttribute('aria-pressed',String(b.dataset.target===tg));
+    if(b.dataset.target==='slot')b.hidden=solo;
+  });
+  ['attr','slot','pick'].forEach(t=>{document.getElementById('colo-tg-'+t).hidden=t!==tg;});
+  const cands=coloCands();
+  // 자리별 속성
+  document.getElementById('colo-slots').innerHTML=[0,1,2].map(i=>{
+    const a=COLO_CFG.slots[i];
+    return `<label class="colo-slot"><span>${i+1}번째</span>${a?`<img src="${coloEsc(elIcon(a))}" alt="" onerror="this.hidden=true">`:'<span></span>'}<select aria-label="${i+1}번째 자리 속성" onchange="setColoSlot(${i},this.value)"><option value="">상관없음</option>${DRAGON_CATS.map(x=>`<option value="${x}"${x===a?' selected':''}>${x}</option>`).join('')}</select></label>`;
+  }).join('');
+  // 드래곤 선택
+  const live=new Set(cands.map(d=>d._ck));
+  const picked=COLO_CFG.picked.filter(k=>live.has(k));
+  document.getElementById('colo-pick-n').textContent=picked.length+'/'+cands.length;
+  document.getElementById('colo-picks').innerHTML=cands.length?DRAGON_CATS.map(a=>{
+    const ds=cands.filter(d=>d.attr===a);if(!ds.length)return '';
+    return `<div class="colo-pick-g"><h5><img src="${coloEsc(elIcon(a))}" alt="" onerror="this.hidden=true">${a}</h5><div class="colo-pick-row">${ds.map(d=>{
+      const on=picked.includes(d._ck),img=getDragonImgUrl(d.name);
+      return `<button type="button" class="colo-pick${on?' on':''}" aria-pressed="${on}" onclick='toggleColoPick(${coloEsc(JSON.stringify(d._ck))})'>${img?`<img src="${coloEsc(img)}" alt="" onerror="this.style.visibility='hidden'">`:''}<span>${coloEsc(dragonDispName(d))}<small>${coloEsc(d.dtype)}</small></span></button>`;
+    }).join('')}</div></div>`;
+  }).join(''):'<div class="colo-pick-empty">길드전 계산기 내 용 정보에 계산 가능한 드래곤이 없어요.</div>';
   const box=document.getElementById('colo-attrs');
   box.innerHTML=DRAGON_CATS.map(a=>{
     const n=coloAttrCount(a),on=COLO_CFG.attrs.includes(a);
@@ -688,8 +786,10 @@ function runColoSim(){
   const btn=document.getElementById('sim-btn');
   if(btn.disabled)return;
   const solo=coloSolo(),need=solo?1:3;
+  const tg=coloTarget();
   const attrs=COLO_CFG.attrs.slice();
-  if(!attrs.length){alert('계산할 속성을 1개 이상 골라주세요.');return;}
+  if(tg==='attr'&&!attrs.length){alert('계산할 속성을 1개 이상 골라주세요.');return;}
+  if(tg==='pick'&&!COLO_CFG.picked.length){alert('계산할 드래곤을 골라주세요.');return;}
   const encMode=document.querySelector('input[name="enc-mode"]:checked')?.value||'fixed';
   const ownedAcc=S.accCards
     .map((c,i)=>({...ACC_DB.find(a=>a.n===c.name),_accId:i,_enc:encMode==='infinite'?'none':c.enchant}))
@@ -700,9 +800,20 @@ function runColoSim(){
   setTimeout(async()=>{
     let completed=false;
     try{
-      const list=getSimDragonCandidates().filter(d=>attrs.includes(d.attr));
-      if(!list.length)throw new Error('고른 속성에 계산 가능한 용이 없습니다. 길드전 계산기 내 용 정보에서 용을 추가하세요.');
-      if(list.length<need)throw new Error('태그는 고른 속성에 계산 가능한 용이 세 마리 이상 있어야 합니다.');
+      const all=coloCands(),sl=COLO_CFG.slots;
+      let list;
+      if(tg==='pick'){
+        list=all.filter(d=>COLO_CFG.picked.includes(d._ck));
+        if(!list.length)throw new Error('고른 드래곤이 길드전 계산기 내 용 정보에 없습니다. 드래곤을 다시 골라주세요.');
+        if(list.length<need)throw new Error('태그는 드래곤을 세 마리 이상 골라야 합니다.');
+      }else if(tg==='slot'){
+        list=sl.some(a=>!a)?all:all.filter(d=>sl.includes(d.attr));
+        if(!coloPickOk([],list))throw new Error('자리별 속성에 맞는 드래곤이 부족합니다. 같은 속성을 여러 자리에 넣으면 그 속성 드래곤이 그만큼 있어야 합니다.');
+      }else{
+        list=all.filter(d=>attrs.includes(d.attr));
+        if(!list.length)throw new Error('고른 속성에 계산 가능한 용이 없습니다. 길드전 계산기 내 용 정보에서 용을 추가하세요.');
+        if(list.length<need)throw new Error('태그는 고른 속성에 계산 가능한 용이 세 마리 이상 있어야 합니다.');
+      }
       const score=r=>typeof guildScore==='function'?guildScore(r):r.bv;
       const tot=d=>!solo&&guildDistMode()==='focus'?[...d.map(o=>score(o)).sort((x,y)=>y-x),d.reduce((t,o)=>t+o.bv,0)]:[d.reduce((t,o)=>t+score(o),0),d.reduce((t,o)=>t+o.bv,0)];
       const lexGt=(x,y)=>{for(let i=0;i<x.length;i++){if(x[i]>y[i])return true;if(x[i]<y[i])return false;}return false;};
@@ -717,7 +828,11 @@ function runColoSim(){
         deck=await doSimDeck(ownedAcc,list,false,(p,stage)=>CalcProgress.update(p,stage),'fixed');
       }
       if(deck.length<need)throw new Error(solo?'계산 가능한 세팅을 찾지 못했습니다.':'장신구/펜던트/젬 중복 제한을 만족하는 3마리 조합을 찾지 못했습니다.');
-      renderColoResult(deck,solo,attrs);
+      if(tg==='slot'&&!solo){ // 자리 순서대로 (그대로 맞으면 순서 유지)
+        const p=COLO_PERMS.find(p=>deck.every((r,i)=>!sl[p[i]]||sl[p[i]]===r.dragon.attr));
+        if(p){const o=[];deck.forEach((r,i)=>{o[p[i]]=r;});deck=o;}
+      }
+      renderColoResult(deck,solo,attrs,tg,list.length);
       const rs=document.getElementById('res-sec');
       rs.style.display='';
       rs.scrollIntoView({behavior:'smooth',block:'start'});
@@ -744,12 +859,14 @@ function coloCardHtml(r,i){
   return `<article class="sp-result-card"><header><div class="sp-card-label"><span class="sp-rank">${i+1}</span>${identity}<span class="sp-buff-tag">${coloEsc(r.dragon.dtype)} · ${coloEsc(r.dragon.growth)} ${coloEsc(r.dragon.grade)}</span>${r.dragon._altNo?`<span class="sp-rsv-tag drsp-used">정령 ${r.dragon._altNo}</span>`:''}</div><div class="sp-metrics"><div class="${guildPriority==='bv'?'is-primary':''}"><small>비밸 · 백만</small><b>${(r.bv/1e6).toFixed(1)}</b></div><div class="${guildPriority==='tar'?'is-primary':''}"><small>TAR</small><b>${tar===null?'—':tar.toFixed(1)}</b></div></div></header>
   <div class="sp-card-body"><div class="sp-equipment">${acc?.img?`<img src="${coloEsc(acc.img)}" alt="">`:''}<div><small>장신구 / 인챈트</small><strong>${coloEsc(r.accN)}</strong>${fmtAccEnc(r.enc)}</div></div><div><small>젬 배분</small><div class="gem-tags">${fmtGem(r.alloc)}</div></div><div><small>펜던트</small>${fmtPend(r.pend)}</div>${coloSpiritHtml(r.dragon)}<div class="sp-final-stats">${[['체력',r.fH,'hp'],['공격',r.fA,'atk'],['방어',r.fD,'def']].map(([l,n,k])=>`<div class="stat-${k}"><small>${l}</small><strong>${n.toLocaleString('ko-KR')}</strong></div>`).join('')}</div></div></article>`;
 }
-function renderColoResult(deck,solo,attrs){
+function renderColoResult(deck,solo,attrs,tg,nList){
   document.getElementById('res-title').textContent=solo?'솔로 결과':'태그 결과';
   const sum=deck.reduce((t,r)=>t+r.bv,0);
   // 문장마다 따로 span — 영문판 번역이 문장 단위로 맞도록
   const sp=t=>`<span>${coloEsc(t)}</span>`;
-  const attrTxt=attrs.length===DRAGON_CATS.length?sp('전체 속성'):attrs.map(sp).join(' · ');
+  const attrTxt=tg==='slot'?sp('자리별 속성')+' '+COLO_CFG.slots.map(a=>sp(a||'상관없음')).join(' → ')
+    :tg==='pick'?sp('고른 드래곤')+' '+sp(nList+'마리')
+    :attrs.length===DRAGON_CATS.length?sp('전체 속성'):attrs.map(sp).join(' · ');
   const dist=document.getElementById('guild-dist')?.value||'even';
   const how=solo
     ?sp(guildPriority==='tar'?'TAR이 가장 높은 1마리입니다.':'비밸이 가장 높은 1마리입니다.')

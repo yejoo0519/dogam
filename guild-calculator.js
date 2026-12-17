@@ -2249,6 +2249,49 @@ function guildTripleOk(a,b,c){
   return true;
 }
 
+// 콜로: 계산에 영향을 주는 값이 같은 드래곤은 같은 묶음 (자리별 속성을 쓰면 속성도 포함)
+function coloClassKey(d){
+  const sl=typeof coloSlots==='function'?coloSlots():null;
+  return JSON.stringify([d.grade,d.dtype,(d.opts||[]).map(o=>[o.stat,o.type]),d.bonus||'',(d._alts||[]).map(a=>[(a.opts||[]).map(o=>[o.stat,o.type]),a.bonus||'']),sl?d.attr:'']);
+}
+// 콜로: 같은 드래곤·같은 정령·같은 젬 개수 분배에서 장신구(+인챈트)%와 펜던트%가 체·공·방 모두 낮거나 같은 셋팅은
+// 그보다 좋은 셋팅으로 바꿔도 손해가 없다. 다만 다른 두 마리가 장신구·펜던트를 2개씩 가져갈 수 있으므로,
+// 그래도 남는 더 좋은 셋팅이 확실히 있을 때만 뺀다 → 결과는 그대로, 후보만 줄어든다
+function pruneDominatedOptions(options){
+  const groups=new Map();
+  for(const o of options){
+    let m=groups.get(o.dragon);if(!m){m=new Map();groups.set(o.dragon,m);}
+    const k=o.shape.join(',');let g=m.get(k);if(!g){g=[];m.set(k,g);}g.push(o);
+  }
+  const keep=[];
+  for(const m of groups.values())for(const g of m.values()){
+    const v=g.map(o=>{const c=o._calc;return [c.aH,c.aA,c.aD,c.pH,c.pA,c.pD];});
+    for(let x=0;x<g.length;x++){
+      const X=v[x],doms=[];
+      for(let y=0;y<g.length;y++){
+        if(y===x)continue;
+        const Y=v[y];let ge=true,gt=false;
+        for(let t=0;t<6;t++){if(Y[t]<X[t]-1e-12){ge=false;break;}if(Y[t]>X[t]+1e-12)gt=true;}
+        if(ge&&(gt||y<x))doms.push(g[y]);
+      }
+      if(!doms.length||!safeDominated(doms))keep.push(g[x]);
+    }
+  }
+  return keep;
+}
+function safeDominated(doms){
+  // 장신구·펜던트 개수가 3개 이상이면 다른 두 마리가 가져가도 남는다
+  if(doms.some(d=>(d.accCnt||1)>=3&&(d.pendId==null||(d.pendCnt||1)>=3)))return true;
+  // 장신구·펜던트가 서로 다른 지배 셋팅이 5개면, 다른 두 마리가 무엇을 가져가도 하나는 남는다
+  const ua=new Set(),up=new Set();let n=0;
+  for(const d of doms){
+    if(ua.has(d.accId)||(d.pendId!=null&&up.has(d.pendId)))continue;
+    ua.add(d.accId);if(d.pendId!=null)up.add(d.pendId);
+    if(++n>=5)return true;
+  }
+  return false;
+}
+
 // 콜로세움 솔로: 한 마리만 쓰므로 젬은 스탯마다 가장 높은 것부터 다 받는다 → 상한(ub)이 곧 실제 값.
 // 후보는 용마다 점수 높은 순으로 정렬돼 있으니 각 용의 첫 후보 중 가장 높은 하나를 고른다.
 function soloPick(sets,stock){
@@ -2300,6 +2343,7 @@ function focusDeck(sets,stock,score){
     const usedDragons=new Set(picked.map(p=>p.dragon));
     for(const set of sets){
       if(usedDragons.has(set.dragon)||picked.some(p=>sameDragonSlot(p.dragon,set.dragon)))continue;
+      if(COLO&&typeof coloPickOk==='function'&&!coloPickOk([...picked.map(p=>p.dragon),set.dragon],sets.map(x=>x.dragon)))continue; // 콜로 태그 자리별 속성
       for(const o of set.options){
         if(top&&o.ubS<top.sc-1e-9)break; // 상한이 현재 최고보다 낮으면 이 용은 더 볼 필요 없음
         if(!accOk(o,picked))continue;
@@ -2450,6 +2494,7 @@ async function doSimDeck(ownedAcc,dragons,excSun,onProgress=()=>{},encModeOverri
         }
       }
     }
+    if(COLO&&!ubOnly&&options.length>1){const kept=pruneDominatedOptions(options);options.length=0;for(const o of kept)options.push(o);}
     if(ubOnly){if(ubMaxS>-Infinity)sets.push({dragon,ubS:ubMaxS,ub:ubMax});}
     else{
       options.sort((x,y)=>y.ubS-x.ubS||y.ub-x.ub);
@@ -2472,21 +2517,29 @@ async function doSimDeck(ownedAcc,dragons,excSun,onProgress=()=>{},encModeOverri
   // deadline: 예비 정령 탐색은 시간 제한이 있다. 넘으면 그때까지 찾은 최고 조합을 돌려주고 얼마나 확인했는지 표시한다
   let timedOut=false;
   const late=()=>deadline&&performance.now()>deadline&&(timedOut=true);
+  // 콜로: 계산상 똑같은 드래곤(등급·타입·정령이 같음)끼리는 결과도 같다 → 같은 묶음 조합은 한 번만, 같은 드래곤끼리는 후보 순서를 고정해 중복 탐색을 없앤다
+  const cls=COLO?sets.map(st=>coloClassKey(st.dragon)):null,seenT=new Set();
   search:
   for(let i=0;i<n-2;i++)for(let j=i+1;j<n-1;j++)for(let k=j+1;k<n;k++){
     done++;
+    if(cls){const tk=[cls[i],cls[j],cls[k]].sort().join('\u0001');if(seenT.has(tk))continue;seenT.add(tk);}
+    const sAB=!!cls&&cls[i]===cls[j],sAC=!!cls&&cls[i]===cls[k],sBC=!!cls&&cls[j]===cls[k];
     if(sameDragonSlot(sets[i].dragon,sets[j].dragon)||sameDragonSlot(sets[i].dragon,sets[k].dragon)||sameDragonSlot(sets[j].dragon,sets[k].dragon))continue;
+    if(COLO&&typeof coloTripleOk==='function'&&!coloTripleOk(sets[i].dragon,sets[j].dragon,sets[k].dragon))continue; // 콜로 태그 자리별 속성
     const A=sets[i].options,B=sets[j].options,C=sets[k].options;
     if(!canBeat(A[0].ubS+B[0].ubS+C[0].ubS,A[0].ub+B[0].ub+C[0].ub))continue;
-    for(const a of A){
+    for(let ai=0;ai<A.length;ai++){
+      const a=A[ai];
       if(!canBeat(a.ubS+B[0].ubS+C[0].ubS,a.ub+B[0].ub+C[0].ub))break;
-      for(const b of B){
+      for(let bi=sAB?ai:0;bi<B.length;bi++){
+        const b=B[bi];
         if(!canBeat(a.ubS+b.ubS+C[0].ubS,a.ub+b.ub+C[0].ub))break;
         if((++steps&4095)===0&&performance.now()-lastYield>=100){onProgress(20+79*done/Math.max(1,totalTriples),'3마리 조합 탐색');await CalcProgress.yield();lastYield=performance.now();if(late())break search;}
         if(!guildPairOk(a,b))continue;
         const abLoss=lossLB([a,b]);
         if(!canBeat(a.ubS+b.ubS+C[0].ubS-abLoss,a.ub+b.ub+C[0].ub))continue;
-        for(const c of C){
+        for(let ci=Math.max(sBC?bi:0,sAC?ai:0);ci<C.length;ci++){
+          const c=C[ci];
           if(!canBeat(a.ubS+b.ubS+c.ubS-abLoss,a.ub+b.ub+c.ub))break;
           if(!guildTripleOk(a,b,c))continue;
           if(!canBeat(a.ubS+b.ubS+c.ubS-lossLB([a,b,c]),a.ub+b.ub+c.ub))continue;

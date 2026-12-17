@@ -102,7 +102,7 @@
   var TASK_GO = null;
 
   function navHref(f) {
-    return (EN && ['score-guide.html','index.html','calculator.html','spirit-peak.html','pvp.html','noob.html','cham_auto.html','cham_manual.html','dex.html','tier.html','sss.html','cham.html','raid.html','raid_info.html','my.html','aura-preview.html','essence.html','patchnote.html','pkgeff.html','item.html','raid_reward.html','rookie_auto.html','rookie_manual.html','jorm.html','jorm-place.html','jorm-calc.html','monster.html','spirit-draw.html','spirit-evo.html','lucky-box.html','dragon-draw.html','event-draw.html','sim-luck.html'].includes(f) ? './' : UP) + f;
+    return (EN && ['score-guide.html','index.html','calculator.html','spirit-peak.html','pvp.html','noob.html','colo.html','cham_auto.html','cham_manual.html','dex.html','tier.html','sss.html','cham.html','raid.html','raid_info.html','my.html','aura-preview.html','essence.html','patchnote.html','pkgeff.html','item.html','raid_reward.html','rookie_auto.html','rookie_manual.html','jorm.html','jorm-place.html','jorm-calc.html','monster.html','spirit-draw.html','spirit-evo.html','lucky-box.html','dragon-draw.html','event-draw.html','sim-luck.html'].includes(f) ? './' : UP) + f;
   }
 
   function el(tag, cls, html) {

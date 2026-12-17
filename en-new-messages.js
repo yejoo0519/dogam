@@ -3659,3 +3659,36 @@ Object.assign(window.EN_MESSAGES=window.EN_MESSAGES||{},{
 "하드 증탑 대리 1판 180~₩200(중간 ₩190)에 약 80개 획득 → 190 ÷ 80": "A Hard tower boost run costs ₩180–200 (midpoint ₩190) for about 80 → 190 ÷ 80",
 "구성품 가치는 각 구성품 수량 × 단가의 합이고, 이득률은 (구성품 가치 ÷ 패키지 가격 − 1)입니다. 유저 거래 기준은 다이아·황금 다이아를 유저 간 거래가(다이아 100개 ₩800, 황금 다이아 7,400개 ₩55,000)로, 인게임 재화값 기준은 다이아 상점(₩33,000에 1,500개, 1개 ₩22)과 황다 상점(₩33,000에 1,100개, 1개 ₩30) 가격으로 환산합니다. 아이템별 단가와 계산 방법은 위의 \"단가 근거 보기\"에 유저 거래가·인게임 상점·추정·₩0 지정으로 나눠 정리했습니다. 추정 단가는 확정 가격이 아니라 뽑기 확률·제작식·패키지 가격 차이로 역산한 값입니다. 단가가 없는 구성품은 ₩0으로 계산하고 카드에 미환산으로 표시합니다. 아이템 단가·알 시세·내 계산 기록은 로그인한 계정에 저장되고(로그인하지 않으면 이 기기 브라우저에만) 다른 기기에서도 이어 쓸 수 있습니다. 목록에는 지금 구성으로 바뀐 2025년 7월 14일(야누스 패키지) 이후 판매된 패키지와 상시 패키지·패스만 표시합니다. 패키지 가격과 구성은 공식 공지의 구성표, 상시·일일 패키지와 패스는 인게임 상점 화면에서 확인한 값입니다.": "Contents value is the sum of quantity × unit price for each item, and gain % is (contents value ÷ package price − 1). The player trade basis converts diamonds and golden diamonds at player trade prices (100 diamonds ₩800, 7,400 golden diamonds ₩55,000); the in-game currency basis uses the diamond shop (1,500 for ₩33,000, ₩22 each) and golden diamond shop (1,100 for ₩33,000, ₩30 each) prices. Unit prices and how they were worked out are listed above under \"Show price basis\", split into player trade price · in-game shop · estimated · set ₩0. Estimated prices are not confirmed prices but reverse-calculated from draw odds, crafting recipes and package price gaps. Contents without a unit price count as ₩0 and are marked Not converted on the card. Item prices, egg prices and your calculations are saved to your account when signed in (otherwise only in this browser) and can be continued on other devices. The list only shows packages sold since July 14, 2025 (Janus Package), when the current contents format began, plus always-on packages and passes. Package prices and contents come from the official notices’ contents tables; always-on and daily packages and passes were checked on the in-game shop screen."
 });
+/* Colosseum calculator (colo.html) */
+Object.assign(window.EN_MESSAGES,{
+"콜로세움 계산기": "Colosseum Calculator",
+"솔로 · 태그 · 버프 없음": "Solo · Tag · No buffs",
+"솔로 · 태그 · 버프 없음 · 관리자 전용": "Solo · Tag · No buffs · Admin only",
+"콜로세움 세팅": "Colosseum setup",
+"콜로세움 설정": "Colosseum settings",
+"모드": "Mode",
+"솔로": "Solo",
+"태그": "Tag",
+"솔로 결과": "Solo results",
+"태그 결과": "Tag results",
+"계산할 속성": "Elements to calculate",
+"해제": "Clear",
+"전체 속성": "All elements",
+"고른 속성의 드래곤 중 가장 높게 나오는 1마리와 그 세팅을 보여줘요.": "Shows the single highest dragon among the selected elements and its setup.",
+"고른 속성의 드래곤 중 3마리 조합과 각 세팅을 보여줘요.": "Shows the best 3-dragon combination among the selected elements and each setup.",
+"길드전 계산기 '내 용 정보'의 드래곤 중 고른 속성만 계산해요. 콜로세움은 주간 버프·디버프 없이 계산해요.": "Only dragons of the selected elements from the Guild War Calculator's 'My Dragons' are calculated. Colosseum has no weekly buffs or debuffs.",
+"모든 등급의 TAR은 같은 타입의 최고 세팅(버프 없음) 대비 점수입니다.": "TAR for every grade is a score against the best setup of the same type (no buffs).",
+"· 길드전 계산기와 같은 드래곤": "· Same dragons as the Guild War Calculator",
+"길드전 계산기에서 수정 →": "Edit in Guild War Calculator →",
+"길드전 계산기에서 수정": "Edit in Guild War Calculator",
+"왼쪽에서 모드와 속성을 고르고 [계산 실행]을 눌러주세요.": "Pick a mode and elements on the left, then press [Calculate].",
+"합계 비밸 · 백만": "Total B-Val · million",
+"비밸이 가장 높은 1마리입니다.": "The single dragon with the highest B-Val.",
+"TAR이 가장 높은 1마리입니다.": "The single dragon with the highest TAR.",
+"장신구·펜던트·젬 중복 제한을 적용합니다.": "Accessory, pendant and gem limits apply.",
+"계산할 속성을 1개 이상 골라주세요.": "Pick at least one element to calculate.",
+"내 스펙에서 장신구를 1개 이상 추가하세요.": "Add at least one accessory in My Spec.",
+"고른 속성에 계산 가능한 용이 없습니다. 길드전 계산기 내 용 정보에서 용을 추가하세요.": "No dragons to calculate in the selected elements. Add dragons in the Guild War Calculator's My Dragons.",
+"태그는 고른 속성에 계산 가능한 용이 세 마리 이상 있어야 합니다.": "Tag needs at least three dragons in the selected elements.",
+"계산 가능한 세팅을 찾지 못했습니다.": "No setup could be calculated."
+});

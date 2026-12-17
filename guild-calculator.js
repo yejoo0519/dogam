@@ -23,6 +23,8 @@ function getDragonImgUrl(name){
   return DRAGON_IMG_BASE+"/dragon/"+n+"/profile/8.png";
 }
 const GUILD_MODE=location.pathname.endsWith('/noob.html')?'noob':'pvp';
+// 콜로세움 계산기(colo.html): 길드전(오리지널) 저장 데이터를 읽기만 하고, 주간 버프·디버프 없이 계산한다
+const COLO=!!globalThis.DV1_COLO;
 const DRAGON_ALLOWED=DV1_DRAGON_VIEWS.allowed(GUILD_MODE);
 function isAllowedDragon(cat,name){
   const strip=n=>String(n||'').replace(/\s*드래곤$/,'').trim();
@@ -366,7 +368,7 @@ let simGrade='9.0', simBuf=2;
 
 // EN 페이지(/en/)는 영문판 저장 데이터(dv1simEN_)를 따로 사용
 const LS_PRE=/\/en\//.test(location.pathname)?'dv1simEN':'dv1sim';
-const SAVE_KEY=LS_PRE+'_'+location.pathname.split('/').pop().replace(/\.[^.]+$/,'');
+const SAVE_KEY=LS_PRE+'_'+(COLO?'pvp':location.pathname.split('/').pop().replace(/\.[^.]+$/,''));
 /* 예비 정령은 계정(로그인 계정 + 내 스펙 계정 프리셋)마다 따로 보관한다.
    계정이 바뀌면 지금 목록은 이전 계정 몫으로 넣어 두고, 새 계정의 목록을 꺼낸다. */
 function rsvOwnerKey(pre){
@@ -393,7 +395,7 @@ function rsvOwnerSync(pre,storeKey,o){
 
 // ── [일회성 마이그레이션 v2] EN 키(dv1simEN_) 데이터 복구 + 드래곤 셋팅 보존/복원 ──
 (function(){
-  if(LS_PRE!=='dv1sim')return; // EN은 en-storage-migrate.js에서 이름 정규화
+  if(LS_PRE!=='dv1sim'||COLO)return; // EN은 en-storage-migrate.js에서 이름 정규화
   try{
     var MIG_ACC={'Horn of light +18 (Crit/HP)':'빛뿔 (크/체) 18','Horn of light +18 (Crit/ATK)':'빛뿔 (크/공) 18','Horn of light +18 (Crit/DEF)':'빛뿔 (크/방) 18','Horn of light +20 (Crit/HP)':'빛뿔 (크/체) 20','Horn of light +20 (Crit/ATK)':'빛뿔 (크/공) 20','Horn of light +20 (Crit/DEF)':'빛뿔 (크/방) 20','Nightmare Orb +16 (HP)':'악몽 수호자의 보주 (악보) 16','Dusk Orb +16 (ATK)':'황혼 수호자의 보주 (황보) 16','Dawn Orb +16 (DEF)':'여명 수호자의 보주 (여보) 16','Horn of water +16 (HP/ATK)':'물뿔 (체/공) 16','Horn of water +16 (HP/DEF)':'물뿔 (체/방) 16','Horn of fire +16 (ATK/HP)':'불뿔 (공/체) 16','Horn of fire +16 (ATK/DEF)':'불뿔 (공/방) 16','Horn of earth +16 (DEF/HP)':'대뿔 (방/체) 16','Horn of earth +16 (DEF/ATK)':'대뿔 (방/공) 16','Horn of wind +16 (HP/DEF)':'바뿔 (체/방) 16','Horn of wind +16 (ATK/HP)':'바뿔 (공/체) 16','Horn of wind +16 (ATK/DEF)':'바뿔 (공/방) 16','Nightmare Orb +17 (HP)':'악몽 수호자의 보주 (악보) 17','Dusk Orb +17 (ATK)':'황혼 수호자의 보주 (황보) 17','Dawn Orb +17 (DEF)':'여명 수호자의 보주 (여보) 17','Horn of water +17 (HP/ATK)':'물뿔 (체/공) 17','Horn of water +17 (HP/DEF)':'물뿔 (체/방) 17','Horn of fire +17 (ATK/HP)':'불뿔 (공/체) 17','Horn of fire +17 (ATK/DEF)':'불뿔 (공/방) 17','Horn of earth +17 (DEF/HP)':'대뿔 (방/체) 17','Horn of earth +17 (DEF/ATK)':'대뿔 (방/공) 17','Horn of wind +17 (HP/DEF)':'바뿔 (체/방) 17','Horn of wind +17 (ATK/HP)':'바뿔 (공/체) 17','Horn of wind +17 (ATK/DEF)':'바뿔 (공/방) 17','Nightmare Orb +18 (HP)':'악몽 수호자의 보주 (악보) 18','Dusk Orb +18 (ATK)':'황혼 수호자의 보주 (황보) 18','Dawn Orb +18 (DEF)':'여명 수호자의 보주 (여보) 18','Horn of water +18 (HP/ATK)':'물뿔 (체/공) 18','Horn of water +18 (HP/DEF)':'물뿔 (체/방) 18','Horn of fire +18 (ATK/HP)':'불뿔 (공/체) 18','Horn of fire +18 (ATK/DEF)':'불뿔 (공/방) 18','Horn of earth +18 (DEF/HP)':'대뿔 (방/체) 18','Horn of earth +18 (DEF/ATK)':'대뿔 (방/공) 18','Horn of wind +18 (HP/DEF)':'바뿔 (체/방) 18','Horn of wind +18 (ATK/HP)':'바뿔 (공/체) 18','Horn of wind +18 (ATK/DEF)':'바뿔 (공/방) 18','Nightmare Orb +19 (HP)':'악몽 수호자의 보주 (악보) 19','Dusk Orb +19 (ATK)':'황혼 수호자의 보주 (황보) 19','Dawn Orb +19 (DEF)':'여명 수호자의 보주 (여보) 19','Horn of water +19 (HP/ATK)':'물뿔 (체/공) 19','Horn of water +19 (HP/DEF)':'물뿔 (체/방) 19','Horn of fire +19 (ATK/HP)':'불뿔 (공/체) 19','Horn of fire +19 (ATK/DEF)':'불뿔 (공/방) 19','Horn of earth +19 (DEF/HP)':'대뿔 (방/체) 19','Horn of earth +19 (DEF/ATK)':'대뿔 (방/공) 19','Horn of wind +19 (HP/DEF)':'바뿔 (체/방) 19','Horn of wind +19 (ATK/HP)':'바뿔 (공/체) 19','Horn of wind +19 (ATK/DEF)':'바뿔 (공/방) 19','Nightmare Orb +20 (HP)':'악몽 수호자의 보주 (악보) 20','Dusk Orb +20 (ATK)':'황혼 수호자의 보주 (황보) 20','Dawn Orb +20 (DEF)':'여명 수호자의 보주 (여보) 20','Horn of water +20 (HP/ATK)':'물뿔 (체/공) 20','Horn of water +20 (HP/DEF)':'물뿔 (체/방) 20','Horn of fire +20 (ATK/HP)':'불뿔 (공/체) 20','Horn of fire +20 (ATK/DEF)':'불뿔 (공/방) 20','Horn of earth +20 (DEF/HP)':'대뿔 (방/체) 20','Horn of earth +20 (DEF/ATK)':'대뿔 (방/공) 20','Horn of wind +20 (HP/DEF)':'바뿔 (체/방) 20','Horn of wind +20 (ATK/HP)':'바뿔 (공/체) 20','Horn of wind +20 (ATK/DEF)':'바뿔 (공/방) 20'};
     var MIG_DRG=DV1_DRAGON_VIEWS.savedNameMap(GUILD_MODE);
@@ -485,9 +487,13 @@ function doLoad(){
         if(_sp.coll)Object.assign(S.coll,_sp.coll);
       }catch(_e){}
     })();
-    if(!r)return;
+    if(!r){
+      // 콜로세움: 이 기기에서 길드전 계산기를 연 적이 없으면 내 스펙에 저장된 드래곤을 쓴다
+      if(COLO){try{const _sp=JSON.parse(localStorage.getItem(LS_PRE+'_spec')||'{}');if(_sp.dragonCards){S.dragonCards={...mkDragonCards(),..._sp.dragonCards};normalizeDragonCards();}}catch(_e){}}
+      return;
+    }
     const p=JSON.parse(r);
-    if(rsvOwnerSync(LS_PRE,SAVE_KEY,p)){try{localStorage.setItem(SAVE_KEY,JSON.stringify(p));}catch(_e){}}
+    if(rsvOwnerSync(LS_PRE,SAVE_KEY,p)&&!COLO){try{localStorage.setItem(SAVE_KEY,JSON.stringify(p));}catch(_e){}}
     S={...mkState(),...p,accCards:p.accCards||[],gems:{...mkState().gems,...(p.gems||{})},spirit:{...mkState().spirit,...(p.spirit||{})},coll:{...mkState().coll,...(p.coll||{})},dragonCards:{...mkDragonCards(),...(p.dragonCards||{})},settingBuffs:{...mkSettingBuffs(),...(p.settingBuffs||{})},reserveSpirits:Array.isArray(p.reserveSpirits)?p.reserveSpirits:[]};
     while(S.spirit.opts.length<4)S.spirit.opts.push({stat:'',type:''});
     normalizeDragonCards();
@@ -526,6 +532,7 @@ function saveDragonToSpec(){
 let saveT=null;
 function doSave(){
   clearTimeout(saveT);
+  if(COLO)return; // 콜로세움은 길드전 데이터를 읽기만 한다
   localStorage.setItem(SAVE_KEY,JSON.stringify(S));
   try{rsvCloudPush();}catch(_e){}
   const el=document.getElementById('save-msg');
@@ -2071,6 +2078,7 @@ function isDebuffedDragon(dragon){
 function getDragonBuffCounts(dragon){
   if(dragon?._buff)return {...dragon._buff}; // 예비 정령 '원래 최적' 계산용 가상 용
   const counts={hp:0,atk:0,def:0};
+  if(COLO)return counts; // 콜로세움: 주간 버프 없음
   const cfg=S.settingBuffs?.buff;
   if(!dragon||!cfg)return counts;
   if(dragon.attr===cfg.attr&&counts[cfg.stat1]!=null)counts[cfg.stat1]++;
@@ -2080,7 +2088,7 @@ function getDragonBuffCounts(dragon){
 
 function getDragonDebuffCounts(dragon){
   const counts={hp:0,atk:0,def:0};
-  if(dragon?._buff)return counts;
+  if(dragon?._buff||COLO)return counts;
   const cfg=S.settingBuffs?.debuff;
   if(!dragon||!cfg)return counts;
   if(dragon.attr===cfg.attr&&counts[cfg.stat1]!=null)counts[cfg.stat1]++;
@@ -2239,6 +2247,21 @@ function guildTripleOk(a,b,c){
   if(a.accId===b.accId&&b.accId===c.accId&&c.accCnt<3)return false;
   if(c.pendId!=null&&a.pendId===b.pendId&&b.pendId===c.pendId&&c.pendCnt<3)return false;
   return true;
+}
+
+// 콜로세움 솔로: 한 마리만 쓰므로 젬은 스탯마다 가장 높은 것부터 다 받는다 → 상한(ub)이 곧 실제 값.
+// 후보는 용마다 점수 높은 순으로 정렬돼 있으니 각 용의 첫 후보 중 가장 높은 하나를 고른다.
+function soloPick(sets,stock){
+  let best=null;
+  for(const set of sets){
+    const o=set.options[0];
+    if(o&&(!best||o.ubS>best.ubS+1e-9||(Math.abs(o.ubS-best.ubS)<=1e-9&&o.ub>best.ub)))best=o;
+  }
+  if(!best)return [];
+  const r=guildOptStats(best._calc,stock.hp.pre[best.shape[0]],stock.atk.pre[best.shape[1]],stock.def.pre[best.shape[2]]);
+  const items=[];
+  SKEYS.forEach((s,si)=>{for(let k=0;k<best.shape[si];k++)items.push(stock[s].items[k]);});
+  return [{...best,...r,alloc:compressGemItems(items)}];
 }
 
 // 몰빵: 1등 드래곤 점수를 최대로 → 그 안에서 2등 최대 → 3등 최대 (사전식).
@@ -2437,6 +2460,7 @@ async function doSimDeck(ownedAcc,dragons,excSun,onProgress=()=>{},encModeOverri
   if(ubOnly)return sets.sort((x,y)=>y.ubS-x.ubS);
   sets.sort((x,y)=>y.options[0].ubS-x.options[0].ubS);
 
+  if(COLO&&typeof coloSolo==='function'&&coloSolo()){onProgress(60,'최고 1마리 찾기');return soloPick(sets,stock);}
   if(guildDistMode()==='focus'){onProgress(60,'1등부터 순서대로 배정');return focusDeck(sets,stock,score);}
   // 분기 한정 탐색
   // seedDeck(예비 정령 계산 때 지금 추천 3마리)으로 시작하면 그보다 못한 조합은 처음부터 잘린다

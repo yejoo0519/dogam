@@ -56,7 +56,10 @@
       ['calculator',  EN ? 'Spirit calc'  : '정령 계산/배분', 'calculator.html'],
       ['spirit-peak', EN ? 'Spirit peak' : '정령 고점', 'spirit-peak.html'],
       ['pvp',         EN ? 'Guild war'    : '길드전', 'pvp.html'],
-      ['colo',        EN ? 'Colosseum'    : '콜로세움', 'colo.html'],
+      ['colo', EN ? 'Colosseum' : '콜로세움', null, null, [
+        ['colo_auto',   EN ? 'Auto' : '자동', 'colo.html'],
+        ['colo_manual', EN ? 'Manual' : '수동', 'colo_manual.html']
+      ]],
       ...(EN ? [['noob','Guild (new)','noob.html']] : []),
       ['cham', EN ? 'Champ' : '챔피언대전', null, null, [
         ['cham_auto',   EN ? 'Auto' : '자동', 'cham_auto.html'],
@@ -103,7 +106,7 @@
   var TASK_GO = null;
 
   function navHref(f) {
-    return (EN && ['score-guide.html','index.html','calculator.html','spirit-peak.html','pvp.html','noob.html','colo.html','cham_auto.html','cham_manual.html','dex.html','tier.html','sss.html','cham.html','raid.html','raid_info.html','my.html','aura-preview.html','essence.html','patchnote.html','pkgeff.html','item.html','raid_reward.html','rookie_auto.html','rookie_manual.html','jorm.html','jorm-place.html','jorm-calc.html','monster.html','spirit-draw.html','spirit-evo.html','lucky-box.html','dragon-draw.html','event-draw.html','sim-luck.html'].includes(f) ? './' : UP) + f;
+    return (EN && ['score-guide.html','index.html','calculator.html','spirit-peak.html','pvp.html','noob.html','colo.html','colo_manual.html','cham_auto.html','cham_manual.html','dex.html','tier.html','sss.html','cham.html','raid.html','raid_info.html','my.html','aura-preview.html','essence.html','patchnote.html','pkgeff.html','item.html','raid_reward.html','rookie_auto.html','rookie_manual.html','jorm.html','jorm-place.html','jorm-calc.html','monster.html','spirit-draw.html','spirit-evo.html','lucky-box.html','dragon-draw.html','event-draw.html','sim-luck.html'].includes(f) ? './' : UP) + f;
   }
 
   function el(tag, cls, html) {

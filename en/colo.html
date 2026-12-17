@@ -5,7 +5,7 @@
 
 <script src="../en-messages.js?v=20261217"></script>
 <script src="../en-extra-messages.js?v=20261217"></script>
-<script src="../en-new-messages.js?v=20261218e"></script>
+<script src="../en-new-messages.js?v=20261218f"></script>
 <script src="../en-locale.js?v=20261217"></script>
 <link rel="stylesheet" href="../en-locale.css?v=20261217">
 <script src="../dragons.js"></script>
@@ -25,7 +25,7 @@ if (!globalThis.DV1_DRAGON_VIEWS) {
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>드래곤빌리지1 콜로세움 계산기</title>
+<title>드래곤빌리지1 콜로세움 자동 계산기</title>
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
 <link id="theme-css" rel="stylesheet" href="../theme-dark.css">
 <link rel="stylesheet" href="../ui.css">
@@ -888,7 +888,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <script>
 if (!globalThis.DV1_GUILD_READY) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
 
-UI.shell({page:'colo',title:'콜로세움 계산기',sub:'솔로 · 태그 · 버프 없음',tasks:{
+UI.shell({page:'colo_auto',title:'콜로세움',sub:'자동 계산기 · 솔로 · 태그',tasks:{
   on:'spec', items:[['spec','내 스펙'],['dragon','내 용 정보'],['sim','콜로세움 세팅']],
   go:function(k){ if(typeof switchTab==='function') switchTab(k); }
 }});

@@ -464,7 +464,7 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
 <div class="cm-top">
   <div class="sp-guild-summary colo-solo-sum" id="cm-sum"></div>
   <div class="cm-top-row">
-    <p class="sp-help">길드전 계산기 '내 용 정보'의 드래곤을 골라 젬 · 장신구 · 펜던트를 직접 넣어 계산해요. 1칸만 넣으면 솔로, 3칸을 다 넣으면 태그예요. 버프 없이 계산하고, 컬렉션은 내 스펙 값을 써요.</p>
+    <p class="sp-help">칸마다 타입 · 등급을 고르면 그 타입 기본 스탯으로 계산해요. 정령 · 젬 · 장신구 · 펜던트는 직접 넣어요. 길드전 계산기 드래곤을 고르면 타입 · 등급이 자동으로 들어가요. 1칸만 넣으면 솔로, 3칸을 다 넣으면 태그예요. 버프 없이 계산하고, 컬렉션은 내 스펙 값을 써요.</p>
     <button type="button" class="btn-white" onclick="cmReset()">전체 초기화</button>
   </div>
 </div>
@@ -513,19 +513,24 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
 if (!globalThis.DV1_GUILD_READY) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
 
 /* ── 콜로세움 수동 계산기 ──
-   드래곤은 길드전 계산기(오리지널) 저장 데이터를 읽기만 한다. 정령은 길드전에 달린 정령(정령 1)을 그대로 쓰고,
-   여기서 바꾼 정령은 이 계산기에만 따로 저장한다 (길드전 계산기에는 반영되지 않음). 버프 없음. */
+   칸마다 타입·등급 기본 스탯 + 직접 입력한 정령·젬·장신구·펜던트로 계산한다. 버프 없음.
+   드래곤은 길드전 계산기(오리지널) 저장 데이터에서 골라 타입·등급을 채우는 용도로만 쓴다 (읽기만 함). */
 const CM_KEY=LS_PRE+'_colo_manual';
 const CM_POT={hp:24,atk:6,def:6};
 const CM_GEM_LVS=[40,39,38,37,36,35,34];
-const mkCmSlot=()=>({key:'',gems:Array.from({length:5},()=>({stat:'',lv:40})),acc:'',enc:'none',pend:{hp:0,atk:0,def:0}});
-let CM={slots:[mkCmSlot(),mkCmSlot(),mkCmSlot()],spirits:{}};
+const mkCmSp=()=>({opts:Array.from({length:4},()=>({stat:'',type:''})),bonus:''});
+const mkCmSlot=()=>({key:'',dtype:'',grade:'9.0',sp:mkCmSp(),gems:Array.from({length:5},()=>({stat:'',lv:40})),acc:'',enc:'none',pend:{hp:0,atk:0,def:0}});
+let CM={slots:[mkCmSlot(),mkCmSlot(),mkCmSlot()]};
 try{
   const v=JSON.parse(localStorage.getItem(CM_KEY)||'null');
   if(v){
-    CM.slots=CM.slots.map((s,i)=>{const q=(v.slots||[])[i]||{};return {...s,...q,
-      gems:s.gems.map((g,j)=>({...g,...((q.gems||[])[j]||{})})),pend:{...s.pend,...(q.pend||{})}};});
-    if(v.spirits&&typeof v.spirits==='object')CM.spirits=v.spirits;
+    CM.slots=CM.slots.map((s,i)=>{const q=(v.slots||[])[i]||{};
+      // 예전 저장(드래곤별 정령)은 그 칸 정령으로 옮긴다
+      const oldSp=q.key&&v.spirits&&v.spirits[q.key];
+      const qs=q.sp||oldSp||{};
+      return {...s,...q,
+        sp:{opts:s.sp.opts.map((o,j)=>({...o,...((qs.opts||[])[j]||{})})),bonus:qs.bonus||''},
+        gems:s.gems.map((g,j)=>({...g,...((q.gems||[])[j]||{})})),pend:{...s.pend,...(q.pend||{})}};});
   }
 }catch(e){}
 let cmSaveT=null;
@@ -538,25 +543,19 @@ function cmDragons(){
 }
 let CM_DR=[];
 function cmDragon(key){return key?CM_DR.find(d=>d._ck===key)||null:null;}
-function cmOwnSpirit(key){return !!(key&&CM.spirits[key]);}
-function cmSpirit(key,d){
-  const own=CM.spirits[key];
-  const src=own||d||{};
-  const opts=Array.from({length:4},(_,i)=>({stat:src.opts?.[i]?.stat||'',type:src.opts?.[i]?.type||''}));
-  return {opts,bonus:src.bonus||''};
-}
-// 정령을 고치면 그 드래곤 정령을 이 계산기에만 따로 저장한다
 function cmSpEdit(i,field,j,val){
-  const key=CM.slots[i].key,d=cmDragon(key);if(!d)return;
-  const sp=cmSpirit(key,d);
+  const sp=CM.slots[i].sp;
   if(field==='bonus')sp.bonus=val;else sp.opts[j][field]=val;
-  CM.spirits[key]=sp;cmSave();cmRender();
+  cmSave();cmRender();
 }
-function cmSpReset(i){
-  const key=CM.slots[i].key;if(!key)return;
-  delete CM.spirits[key];cmSave();cmRender();
+function cmTypeEdit(i,field,val){CM.slots[i][field]=val;cmSave();cmRender();}
+// 드래곤을 고르면 그 드래곤의 타입·등급을 채운다 (바꿔도 됨)
+function cmSetDragon(i,key){
+  const s=CM.slots[i];s.key=key;
+  const d=cmDragon(key);
+  if(d){if(DTYPES.includes(d.dtype))s.dtype=d.dtype;if(BASE[d.grade])s.grade=d.grade;}
+  cmSave();cmRender();
 }
-function cmSetDragon(i,key){CM.slots[i].key=key;cmSave();cmRender();}
 function cmSet(i,path,val){
   const s=CM.slots[i];
   if(path[0]==='gems')s.gems[path[1]][path[2]]=path[2]==='lv'?+val:val;
@@ -565,14 +564,13 @@ function cmSet(i,path,val){
   cmSave();cmResults();
 }
 function cmReset(){
-  if(!confirm('3칸의 드래곤 · 젬 · 장신구 · 펜던트 입력이 초기화됩니다. (따로 저장한 정령은 남아요) 계속할까요?'))return;
+  if(!confirm('3칸의 입력이 모두 초기화됩니다. 계속할까요?'))return;
   CM.slots=[mkCmSlot(),mkCmSlot(),mkCmSlot()];cmSave();cmRender();
 }
 
 function cmCalc(s){
-  const d=cmDragon(s.key);if(!d)return null;
-  const b=BASE[d.grade]?.[d.dtype];if(!b)return null;
-  const sp=procSpiritFrom(cmSpirit(s.key,d));
+  const b=BASE[s.grade]?.[s.dtype];if(!b)return null;
+  const sp=procSpiritFrom(s.sp);
   const acc=ACC_DB.find(a=>a.n===s.acc)||{hp:0,atk:0,def:0};
   const out={};
   SKEYS.forEach(st=>{
@@ -591,22 +589,20 @@ const cmStatOpts=cur=>cmOpt('','—',cur)+SKEYS.map(s=>cmOpt(s,CM_SL[s],cur)).jo
 function cmCardHtml(i){
   const s=CM.slots[i],d=cmDragon(s.key);
   const img=d?getDragonImgUrl(d.name):'';
-  const dsel=`<select aria-label="${i+1}번 드래곤" onchange="cmSetDragon(${i},this.value)">${cmOpt('','드래곤 선택',s.key)}${DRAGON_CATS.map(a=>{
+  const dsel=`<select aria-label="${i+1}번 드래곤" onchange="cmSetDragon(${i},this.value)">${cmOpt('','드래곤 선택 안 함',s.key)}${DRAGON_CATS.map(a=>{
     const ds=CM_DR.filter(x=>x.attr===a);if(!ds.length)return '';
     return `<optgroup label="${cmEsc(a)}">${ds.map(x=>cmOpt(x._ck,dragonDispName(x)+' · '+x.dtype,s.key)).join('')}</optgroup>`;
   }).join('')}</select>`;
-  let spH='';
-  if(d){
-    const sp=cmSpirit(s.key,d),own=cmOwnSpirit(s.key);
-    spH=`<div><div class="cm-t">정령<span class="cm-badge${own?' own':''}">${own?'콜로 수동 저장':'길드전 정령'}</span>${own?`<button type="button" onclick="cmSpReset(${i})">길드전 정령으로</button>`:''}</div>${sp.opts.map((o,j)=>`<div class="cm-row sp"><span>${j+1}옵</span><select onchange="cmSpEdit(${i},'stat',${j},this.value)">${cmStatOpts(o.stat)}</select><select onchange="cmSpEdit(${i},'type',${j},this.value)">${cmOpt('','—',o.type)}${cmOpt('%','%',o.type)}${cmOpt('+','+',o.type)}</select><span class="v">${fmtSpVal(j+1,o.stat,o.type)}</span></div>`).join('')}<div class="cm-row two"><span>부가옵</span><select onchange="cmSpEdit(${i},'bonus',0,this.value)">${cmOpt('','—',sp.bonus)}${SKEYS.map(st=>cmOpt(st,CM_SL[st]+' +'+SP_BONUS[st],sp.bonus)).join('')}</select></div></div>`;
-  }
+  const tsel=`<div class="cm-row two"><select aria-label="${i+1}번 타입" onchange="cmTypeEdit(${i},'dtype',this.value)">${cmOpt('','타입 선택',s.dtype)}${DTYPES.map(t=>cmOpt(t,t,s.dtype)).join('')}</select><select aria-label="${i+1}번 등급" onchange="cmTypeEdit(${i},'grade',this.value)">${Object.keys(BASE).map(g=>cmOpt(g,g,s.grade)).join('')}</select></div>`;
+  const sp=s.sp;
+  const spH=`<div><div class="cm-t">정령</div>${sp.opts.map((o,j)=>`<div class="cm-row sp"><span>${j+1}옵</span><select onchange="cmSpEdit(${i},'stat',${j},this.value)">${cmStatOpts(o.stat)}</select><select onchange="cmSpEdit(${i},'type',${j},this.value)">${cmOpt('','—',o.type)}${cmOpt('%','%',o.type)}${cmOpt('+','+',o.type)}</select><span class="v">${fmtSpVal(j+1,o.stat,o.type)}</span></div>`).join('')}<div class="cm-row two"><span>부가옵</span><select onchange="cmSpEdit(${i},'bonus',0,this.value)">${cmOpt('','—',sp.bonus)}${SKEYS.map(st=>cmOpt(st,CM_SL[st]+' +'+SP_BONUS[st],sp.bonus)).join('')}</select></div></div>`;
   const gems=s.gems.map((g,j)=>`<div class="cm-row"><span>젬 ${j+1}</span><select onchange="cmSet(${i},['gems',${j},'stat'],this.value)">${cmStatOpts(g.stat)}</select><select onchange="cmSet(${i},['gems',${j},'lv'],this.value)">${CM_GEM_LVS.map(l=>cmOpt(l,GEM_NAME[l]+'젬',g.lv)).join('')}</select></div>`).join('');
   const acc=`<div class="cm-row two"><select aria-label="장신구" onchange="cmSet(${i},['acc'],this.value)">${cmOpt('','장신구 없음',s.acc)}${ACC_DB.map(a=>cmOpt(a.n,a.n,s.acc)).join('')}</select><select aria-label="인챈트" onchange="cmSet(${i},['enc'],this.value)">${cmOpt('none','인챈트 없음',s.enc)}${SKEYS.map(st=>cmOpt(st,CM_SL[st]+' +21%',s.enc)).join('')}</select></div>`;
   const pend=`<div class="cm-pend">${SKEYS.map(st=>`<label class="c-${st}">${CM_SL[st]} %<input type="number" min="0" step="1" value="${Number(s.pend[st])||0}" oninput="cmSet(${i},['pend','${st}'],this.value)"></label>`).join('')}</div>`;
   return `<div class="cm-card">
-    <div class="cm-hd">${img?`<img src="${cmEsc(img)}" alt="" onerror="this.style.visibility='hidden'">`:'<div class="cm-noimg"></div>'}<div><b>${d?cmEsc(dragonDispName(d)):'드래곤 미선택'}</b><small>${d?cmEsc([d.attr,d.dtype,d.growth+' '+d.grade].join(' · ')):''}</small></div><span class="cm-slot">${i+1}번</span></div>
+    <div class="cm-hd">${img?`<img src="${cmEsc(img)}" alt="" onerror="this.style.visibility='hidden'">`:'<div class="cm-noimg"></div>'}<div><b>${d?cmEsc(dragonDispName(d)):s.dtype?cmEsc(s.dtype):'타입 미선택'}</b><small>${[d?d.attr:'',s.dtype&&d?s.dtype:'',s.dtype?s.grade:''].filter(Boolean).map(t=>`<span>${cmEsc(t)}</span>`).join(' · ')}</small></div><span class="cm-slot">${i+1}번</span></div>
     <div class="cm-bd">
-      <div><div class="cm-t">드래곤</div>${dsel}</div>
+      <div><div class="cm-t">타입 · 등급</div>${tsel}<div style="margin-top:6px">${dsel}</div></div>
       ${spH}
       <div><div class="cm-t">젬</div>${gems}</div>
       <div><div class="cm-t">장신구 · 인챈트</div>${acc}</div>
@@ -620,7 +616,7 @@ function cmResults(){
   rs.forEach((r,i)=>{
     const el=document.getElementById('cm-res-'+i);if(!el)return;
     el.innerHTML=r?`<div class="cm-res-stats">${SKEYS.map(st=>`<div><small class="c-${st}">${CM_SL[st]}</small><b class="c-${st}">${r[st].toLocaleString('ko-KR')}</b></div>`).join('')}</div><div class="cm-res-bv"><span>비밸 · 백만</span><b>${(r.bv/1e6).toFixed(1)}</b></div>`
-      :`<div class="cm-empty">드래곤을 고르면 계산돼요</div>`;
+      :`<div class="cm-empty">타입을 고르면 계산돼요</div>`;
   });
   const ok=rs.filter(Boolean);
   const avg=ok.length?ok.reduce((t,r)=>t+r.bv,0)/ok.length:0;
@@ -629,6 +625,8 @@ function cmResults(){
 }
 function cmRender(){
   CM_DR=cmDragons();
+  // 드래곤만 있고 타입이 비어 있는 칸(예전 저장)은 그 드래곤 타입·등급으로 채운다
+  CM.slots.forEach(sl=>{const d=!sl.dtype&&cmDragon(sl.key);if(d&&DTYPES.includes(d.dtype)){sl.dtype=d.dtype;if(BASE[d.grade])sl.grade=d.grade;cmSave();}});
   document.getElementById('cm-cards').innerHTML=[0,1,2].map(cmCardHtml).join('');
   cmResults();
 }

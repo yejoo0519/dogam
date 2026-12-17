@@ -1,9 +1,10 @@
+var __DVR=/\/en\//.test(location.pathname)?'../':'./';
 /* spirit-draw.js — 정령 뽑기 시뮬 (인게임 정령 뽑기 화면 배치: RenewalSpiritMain/SpiritPullLayer, 800×480) */
 (function () {
   'use strict';
   var S = window.SPIRIT, esc = S.esc;
   var $ = function (id) { return document.getElementById(id); };
-  var A = './assets/spirit-pull/';
+  var A = __DVR+'assets/spirit-pull/';
 
   var CUR = {
     gold:    { icon: 'gold_dia' }
@@ -26,7 +27,7 @@
   var lastBtn = null, busy = false, lastRes = [];
   // 우리 속성 순서(땅 불 물 바람 어둠 빛) → 인게임 elemen_N 번호(땅1 물2 불3 바람4 빛5 어둠6)
   var ELEM_ICON = { 1: 1, 2: 3, 3: 2, 4: 4, 5: 6, 6: 5 };
-  var SPI = './assets/spirits/';
+  var SPI = __DVR+'assets/spirits/';
 
   function gradeTable() { return state.type === 'premium' && state.up6 ? S.PREMIUM_6UP : S.DRAW[state.type].grades; }
   function accKey() { return state.type === 'premium' && state.up6 ? 'premium6' : state.type; }
@@ -83,21 +84,21 @@
   }
 
   function elemBadge(lk, cls) {
-    return '<img class="' + cls + '" src="./assets/spirit-pull/elem_' + ELEM_ICON[lk.elem.id] + '.png" alt="">';
+    return '<img class="' + cls + '" src="' + __DVR + 'assets/spirit-pull/elem_' + ELEM_ICON[lk.elem.id] + '.png" alt="">';
   }
   function optText(g, i, id) { return S.slotValue(g, i, id).replace('+', '+ '); }
 
   function bigCard(sp) {
     var lk = sp.look, g = lk.grade;
     var stars = '';
-    for (var i = 0; i < g; i++) stars += '<img src="./assets/spirit-pull/icon_star.png" alt="">';
+    for (var i = 0; i < g; i++) stars += '<img src="' + __DVR + 'assets/spirit-pull/icon_star.png" alt="">';
     var opts = '';
     for (var k = 0; k < 4; k++) {
       var id = sp.stats[k];
       opts += '<div class="pl-bc-opt" style="left:' + (k % 2 ? 128 : 17) + 'px;top:' + (k < 2 ? 270 : 298) + 'px">' +
         (id ? '<img src="' + S.ICON[S.STAT_BY_ID[id].base] + '" alt=""><span>' + esc(optText(g, k, id)) + '</span>' : '') + '</div>';
     }
-    return '<div class="pl-bc"><img class="pl-bc-bg" src="./assets/spirit-pull/' + (g >= 5 ? 'big_card_high' : 'big_card_normal') + '.png" alt="">' +
+    return '<div class="pl-bc"><img class="pl-bc-bg" src="' + __DVR + 'assets/spirit-pull/' + (g >= 5 ? 'big_card_high' : 'big_card_normal') + '.png" alt="">' +
       '<div class="pl-bc-stars">' + stars + '</div>' +
       '<img class="pl-bc-sp" src="' + lk.img + '" alt="">' + elemBadge(lk, 'pl-bc-el') +
       (lk.bonus ? '<div class="pl-bc-bn"><img src="' + S.ICON[lk.bonus.base] + '" alt="">+' + lk.bonus.v + ' ▲</div>' : '') +
@@ -110,7 +111,7 @@
       var s = S.STAT_BY_ID[id];
       return '<span><img src="' + S.ICON[s.base] + '" alt=""><img src="' + SPI + (s.kind === '%' ? 'icon_percent' : 'icon_plus') + '.png" alt=""></span>';
     }).join('');
-    return '<div class="pl-hx' + (lk.grade >= 6 ? ' g6' : '') + '" data-idx="' + idx + '" style="left:' + x + 'px;top:' + y + 'px"><img class="pl-hx-bg" src="./assets/spirit-pull/big_element_select.png" alt="">' +
+    return '<div class="pl-hx' + (lk.grade >= 6 ? ' g6' : '') + '" data-idx="' + idx + '" style="left:' + x + 'px;top:' + y + 'px"><img class="pl-hx-bg" src="' + __DVR + 'assets/spirit-pull/big_element_select.png" alt="">' +
       '<img class="pl-hx-sp" src="' + lk.img + '" alt="">' + elemBadge(lk, 'pl-hx-el') + '<div class="pl-hx-op">' + opts + '</div></div>';
   }
 

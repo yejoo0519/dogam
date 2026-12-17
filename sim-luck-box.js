@@ -1,3 +1,4 @@
+var __DVR=/\/en\//.test(location.pathname)?'../':'./';
 /* sim-luck-box.js — 행운의 상자: 인게임 화면 배치 (800×480) + 결과 칸 + 확률 정보 팝업
    뽑기 자체는 sim-luck.js의 bDrawOne / bDrawTen (ITEMS 확률표) 그대로 사용 */
 (function () {
@@ -12,7 +13,7 @@
     if (!p) return null;
     // 드래곤은 알 이미지로 (인게임 보상 칸처럼)
     if (p.indexOf('dragon/') === 0) p = p.replace(/\/profile\/\d+\.png$/, '/profile/1.png');
-    return './' + p;
+    return __DVR + p;
   }
   // 보상 드래곤 속성별 칸 색
   var EL = { '땅': 'earth', '물': 'water', '불': 'fire', '바람': 'wind', '빛': 'light', '어둠': 'dark', '여명': 'dawn', '황혼': 'dusk', '악몽': 'night' };
@@ -20,7 +21,7 @@
     var src = icon(h.name), aura = AURA[h.name];
     var el = window.LB_ELEM ? EL[window.LB_ELEM(h.name)] : null;
     return '<div class="lk-tile' + (el ? ' el-' + el : '') + (aura ? ' aura' : '') + '"' + (i != null ? ' data-i="' + i + '"' : '') + ' style="left:' + x + 'px;top:' + y + 'px" title="' + esc(h.name) + '">' +
-      (aura ? '<img class="lk-rays" src="./assets/lucky-box/effect.png" alt="">' : '') +
+      (aura ? '<img class="lk-rays" src="' + __DVR + 'assets/lucky-box/effect.png" alt="">' : '') +
       '<div class="lk-tile-in">' + (src ? '<img src="' + src + '" alt="">' : '<span class="lk-tile-nm">' + esc(h.name) + '</span>') +
       '<b>x' + h.qty + '</b></div></div>';
   }
@@ -39,7 +40,7 @@
     if (one) {
       var h = got[0], src = icon(h.name);
       html = '<div class="lk-one-nm">' + esc(h.name) + ' x' + h.qty + '</div><div class="lk-one" data-i="0">' +
-        '<img class="lk-rays" src="./assets/lucky-box/effect.png" alt="">' +
+        '<img class="lk-rays" src="' + __DVR + 'assets/lucky-box/effect.png" alt="">' +
         (src ? '<img class="lk-one-img" src="' + src + '" alt="">' : '<div class="lk-one-txt">' + esc(h.name) + '</div>') + '</div>';
     }
     else got.forEach(function (h, i) { html += tile(h, 163 + (i % 5) * 96, 117 + Math.floor(i / 5) * 96, i); });
@@ -56,7 +57,7 @@
       '<div class="lk-det-row"><span>확률</span><b>' + (pr ? pr.toFixed(4) + '%' : '-') + '</b></div>' +
       (AURA[h.name] ? '<div class="lk-det-row"><span>구분</span><b>한정 드래곤</b></div>' : '');
     var card = tile(h, 0, 0).replace(' style="left:0px;top:0px"', '');
-    var adult = full && full.indexOf('dragon/') === 0 ? '<img class="lk-det-big" src="./' + full + '" alt="">' : '';
+    var adult = full && full.indexOf('dragon/') === 0 ? '<img class="lk-det-big" src="' + __DVR + full + '" alt="">' : '';
     $('lk-det-box').innerHTML = '<div>' + card + adult + '</div><div class="lk-det-i"><div class="lk-det-nm">' + esc(h.name) + '</div>' + rows + '</div>';
     $('lk-det').hidden = false;
   }

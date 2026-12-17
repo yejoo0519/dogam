@@ -1,3 +1,4 @@
+var __DVR=/\/en\//.test(location.pathname)?'../':'./';
 /* spirit-data.js — 정령 뽑기/진화 시뮬 공통 데이터
    확률 출처: 공식 공지 dragonvillage.net/notice/20833 · 20836 (26.11.12 기준) */
 (function (w) {
@@ -6,12 +7,12 @@
   // 속성 순서 = 공지 순서 = assets/spirits/{1..6}
   // icon: 인게임 속성 아이콘 (elemen_N 번호: 땅1 물2 불3 바람4 빛5 어둠6)
   var ELEMENTS = [
-    { id: 1, key: 'earth', name: '땅',   color: '#c9954a', icon: './assets/spirit-pull/elem_1.png' },
-    { id: 2, key: 'fire',  name: '불',   color: '#f07a4a', icon: './assets/spirit-pull/elem_3.png' },
-    { id: 3, key: 'water', name: '물',   color: '#4ab4f0', icon: './assets/spirit-pull/elem_2.png' },
-    { id: 4, key: 'wind',  name: '바람', color: '#4ad08a', icon: './assets/spirit-pull/elem_4.png' },
-    { id: 5, key: 'dark',  name: '어둠', color: '#a070f0', icon: './assets/spirit-pull/elem_6.png' },
-    { id: 6, key: 'light', name: '빛',   color: '#f0d04a', icon: './assets/spirit-pull/elem_5.png' }
+    { id: 1, key: 'earth', name: '땅',   color: '#c9954a', icon: __DVR+'assets/spirit-pull/elem_1.png' },
+    { id: 2, key: 'fire',  name: '불',   color: '#f07a4a', icon: __DVR+'assets/spirit-pull/elem_3.png' },
+    { id: 3, key: 'water', name: '물',   color: '#4ab4f0', icon: __DVR+'assets/spirit-pull/elem_2.png' },
+    { id: 4, key: 'wind',  name: '바람', color: '#4ad08a', icon: __DVR+'assets/spirit-pull/elem_4.png' },
+    { id: 5, key: 'dark',  name: '어둠', color: '#a070f0', icon: __DVR+'assets/spirit-pull/elem_6.png' },
+    { id: 6, key: 'light', name: '빛',   color: '#f0d04a', icon: __DVR+'assets/spirit-pull/elem_5.png' }
   ];
 
   // [속성 index][등급] → 외형 목록 { file, name }
@@ -31,10 +32,10 @@
   function looks(elemIdx, grade) {
     var el = ELEMENTS[elemIdx];
     if (grade <= 4) {
-      return [{ grade: grade, elem: el, name: NAMES[grade][elemIdx], img: './assets/spirits/' + el.id + '/' + grade + '.png' }];
+      return [{ grade: grade, elem: el, name: NAMES[grade][elemIdx], img: __DVR+'assets/spirits/' + el.id + '/' + grade + '.png' }];
     }
     return NAMES[grade][elemIdx].map(function (n, i) {
-      return { grade: grade, elem: el, name: n, img: './assets/spirits/' + el.id + '/' + grade + '-' + (i + 1) + '.png',
+      return { grade: grade, elem: el, name: n, img: __DVR+'assets/spirits/' + el.id + '/' + grade + '-' + (i + 1) + '.png',
         bonus: { base: BONUS_BASE[i], v: BONUS_VAL[grade][BONUS_BASE[i]] } };
     });
   }
@@ -54,7 +55,7 @@
   ];
   var STAT_BY_ID = {};
   STATS.forEach(function (s) { STAT_BY_ID[s.id] = s; });
-  var ICON = { atk: './assets/spirits/icon_atk_stat.png', def: './assets/spirits/icon_def_stat.png', hp: './assets/spirits/icon_hp_stat.png' };
+  var ICON = { atk: __DVR+'assets/spirits/icon_atk_stat.png', def: __DVR+'assets/spirits/icon_def_stat.png', hp: __DVR+'assets/spirits/icon_hp_stat.png' };
 
   // 등급별 슬롯 수치 (+0 기준). [%값, +값(공·방)]
   var SLOT_VALUES = {

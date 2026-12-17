@@ -1,3 +1,4 @@
+var __DVR=/\/en\//.test(location.pathname)?'../':'./';
 (function () {
   'use strict';
   var RAW = window.DV1_ITEMS || [];
@@ -20,7 +21,7 @@
   }
   function img(i) {
     return i.icon
-      ? '<img class="it-img" src="./assets/items/' + encodeURIComponent(i.icon) + '.webp" alt="" loading="lazy" decoding="async">'
+      ? '<img class="it-img" src="' + __DVR + 'assets/items/' + encodeURIComponent(i.icon) + '.webp" alt="" loading="lazy" decoding="async">'
       : '<div class="it-ph" aria-hidden="true">?</div>';
   }
 

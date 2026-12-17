@@ -1,9 +1,10 @@
+var __DVR=/\/en\//.test(location.pathname)?'../':'./';
 /* event-draw.js — 이벤트 뽑기 시뮬: 이벤트(설날·어린이날·추석·크리스마스) × 연도별 확률 전환, 인게임 화면 재현 */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var D = window.EVENT_DRAW, IMG = window.ED_IMG || {};
-  var A = './assets/event-draw/';
+  var A = __DVR+'assets/event-draw/';
   var TIER_NAME = {
     xmas: ['일반 장식 구슬', '고급 장식 구슬', '최고급 장식 구슬'],
     kids: ['선물 상자', '고급 선물 상자', '최고급 선물 상자']
@@ -22,7 +23,7 @@
   function fresh() { return { own: { N: 0, H: 0, B: 0 }, used: 0, gotH: 0, gotB: 0, lv: 0, acc: [], stop: false, ok: false, lastIt: null, tries: 0, ten: 0, hist: [] }; }
   function icon(name, cls) {
     var src = IMG[name];
-    return src ? '<img class="' + (cls || 'es-ic') + '" src="./' + src + '" alt="">' : '<span class="' + (cls || 'es-ic') + ' es-noimg">' + esc(name) + '</span>';
+    return src ? '<img class="' + (cls || 'es-ic') + '" src="' + __DVR + src + '" alt="">' : '<span class="' + (cls || 'es-ic') + ' es-noimg">' + esc(name) + '</span>';
   }
   function qty(it) { return it[1] > 1 ? ' x' + it[1].toLocaleString() : ' x1'; }
 

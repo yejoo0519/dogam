@@ -1,25 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+
+<script src="../en-messages.js?v=20261217"></script>
+<script src="../en-extra-messages.js?v=20261217"></script>
+<script src="../en-new-messages.js?v=20261217"></script>
+<script src="../en-locale.js?v=20261217"></script>
+<link rel="stylesheet" href="../en-locale.css?v=20261217">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Release Notes - DBRyong</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Malgun Gothic',sans-serif;background:var(--bg);color:var(--text);padding:12px}
-#tab-bar{display:flex;gap:0;margin-bottom:16px;border-bottom:2px solid var(--border);align-items:flex-end}
-#site-title{display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;margin-right:16px;margin-bottom:6px;border:1.5px solid var(--border3);border-radius:20px;padding:10px 18px;transition:border-color 0.15s;flex-shrink:0}
-#site-title:hover{border-color:var(--accent)}
-#site-title .title-main{font-size:16px;font-weight:700;color:var(--text2);line-height:1.4}
-#site-title .title-sub{font-size:12px;color:var(--text4);line-height:1.4}
-.tab-btn{padding:10px 20px;font-size:13px;font-weight:500;background:none;border:none;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;text-decoration:none;display:inline-block}
+<link id="theme-css" rel="stylesheet" href="../theme-dark.css">
+<link rel="stylesheet" href="../ui.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<style>.tab-btn{padding:10px 20px;font-size:13px;font-weight:500;background:none;border:none;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;text-decoration:none;display:inline-block}
 .tab-btn:hover{color:var(--text2)}
 .tab-btn.active{color:var(--accent);border-bottom:2px solid var(--accent)}
-#tab-bar a{text-decoration:none}
 @media(max-width:600px){.tab-btn{display:none}}
-
 h1{font-size:20px;color:var(--text2);margin-bottom:20px}
-
 .patch-list{display:flex;flex-direction:column;gap:16px;max-width:800px}
 .patch-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px}
 .patch-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
@@ -32,84 +31,185 @@ h1{font-size:20px;color:var(--text2);margin-bottom:20px}
 .patch-content{font-size:13px;color:var(--text2);line-height:2}
 .patch-content li{list-style:none;padding-left:12px;position:relative}
 .patch-content li::before{content:"·";position:absolute;left:0;color:var(--accent)}
-
-[data-theme="dark"]{--bg:#0e1116;--bg2:#161a22;--bg3:#1c212c;--border:#23293a;--border2:#1b1f2a;--border3:#2d3447;--text:#eaecf2;--text2:#b3b9c7;--text3:#7d8597;--text4:#565d6e;--accent:#7aa2f7;--accent-bg:rgba(122,162,247,0.12);--accent-border:rgba(122,162,247,0.30)}
-[data-theme="light"]{--bg:#f7f7f8;--bg2:#ffffff;--bg3:#f1f2f4;--border:#e6e7ea;--border2:#eeeff2;--border3:#d4d6db;--text:#15171c;--text2:#4a4d57;--text3:#71757f;--text4:#9aa0aa;--accent:#2f6fed;--accent-bg:rgba(47,111,237,0.10);--accent-border:rgba(47,111,237,0.32)}
-[data-theme="beige"]{--bg:#f3ecdd;--bg2:#faf3e2;--bg3:#ebe0c7;--border:#d8caa8;--border2:#e1d4b3;--border3:#c0ad84;--text:#2a2316;--text2:#5a4e34;--text3:#837553;--text4:#a99971;--accent:#b06a1e;--accent-bg:rgba(176,106,30,0.10);--accent-border:rgba(176,106,30,0.32)}
 </style>
-<link id="theme-css" rel="stylesheet" href="../theme-dark.css">
-<script src="./theme.js"></script>
 </head>
-<body>
-<style>
-#lang-btn{padding:6px 14px;border-radius:20px;border:1px solid var(--border3);background:var(--bg2);color:var(--text2);font-size:12px;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:all 0.15s;flex-shrink:0;align-self:center;margin-bottom:6px}
-#lang-btn:hover{border-color:var(--accent);color:var(--text)}
-</style>
-<div id="tab-bar">
-  <a href="./index.html" id="site-title">
-    <span class="title-main">Main</span>
-    <span class="title-sub">made by nix</span>
-  </a>
-</div>
+<body class="u">
+<div class="u-app">
+<main class="u-wrap narrow">
+<div class="patch-list" id="patch-list">
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.16</span><span class="patch-date">2026-11-10</span></div><ul class="patch-content"><li>Spirit distribution: Split by type / Lock type options (preview bound to chosen types only · buff optimization with 0·1·2 buffs or manual buffs)</li><li>My Spec screenshots: recognize spirit list captures (options at full upgrade) → send to Guild War reserve spirits / pick a dragon and register it in Guild War</li><li>Spirit distribution results: pick a dragon and send it to the Guild War setup</li><li>Dragon selection changed to two steps: element → dragon (spirit distribution lists dragons of the bound type first)</li><li>Guild War reserve spirit results: apply recommendations to the Guild War setup (all / per card · original spirits move to reserve)</li><li>Champion League calculator: Noble dragons added (gold border)</li><li>Boss & Monster Preview: Erebos · Chroma Erebos raid bosses added</li><li>Aura Preview: 4 new dragons (Erebos · Chroma Erebos · Clide · Malcartis)</li><li>Aura Preview: [Skill shots] tab — view each dragon’s skill shots · play Advent skill shots · save PNG</li><li>Aura Preview skill shots: PvE (Adventure) and PvP (Colosseum) shown separately — PvP plays as an animation (pause · view/save frames) · skill shots added for 6 new dragons</li><li>New dragons Deserty · Clavis (dex · stats · descriptions · aura preview · skill shots)</li><li>Main menu: Info · Guides · Tools tabs now use grouped rows like the Calculators tab</li><li>Champion auto calculator: enchant option (Any/transferable · Keep owned enchant) — also applies to Spirit·Buff and Spirit distribution</li><li>Champion auto calculator: fixed accessories deleted from My Spec still being used (latest My Spec loads on open) · tap [Accessories N] at the top to see the accessories used</li><li>Champion auto calculator spirit distribution: add owned spirits from spirit list screenshots</li><li>Spirit screenshot recognition: fixed the first spirit being missed or duplicated in cropped captures</li><li>Spirit distribution: send entered spirits to Guild War reserve spirits (per spirit / all)</li><li>Fixed reserve spirits persisting after switching accounts (now kept per account)</li><li>Guild War reserve spirits: saved to the cloud when signed in — load them on any device or browser with the same account</li><li>User manual PDF updated (spirit screenshot recognition · type lock · Guild War send · reserve spirit apply)</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.15</span><span class="patch-date">2026-11-09</span></div><ul class="patch-content"><li>User manual PDF added (PC/mobile · Manual button at the top of the main page)</li><li>Champion auto calculator is now open to everyone (no sign-in needed)</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.14</span><span class="patch-date">2026-11-08</span></div><ul class="patch-content"><li>Rookie League calculator: Awakened added · Awakened/Transcended/Neutral split · Transcended 7.0 uses full-transcendence stats</li><li>Mnia-line Fox skill applied</li><li>Ranking skill data corrected to match game data (KR/EN)</li><li>Guild War calculator: automatic numbering for dragons with the same name</li><li>English pages synced with the Korean version</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.13</span><span class="patch-date">2026-11-06</span></div><ul class="patch-content"><li>My Spec: register accessories, pendants and gems from screenshots (Lemuria/Arha Gate captures · mobile captures supported)</li><li>Boss & Monster Preview added to Tools (232 kinds)</li><li>Items added to the Info tab (items · transformation capsules · decorations)</li><li>Guild War calculator: Reserve spirits tab · results compare reserve spirits</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.12</span><span class="patch-date">2026-11-03</span></div><ul class="patch-content"><li>New dragons: Hild, Chroma Hild (dex descriptions expanded)</li><li>Guild War calculator: distribution choice (even / all-in) · results shown as % of this week’s max B-Val</li><li>Final stat formula corrected (pendant % applied to bonus options · Guild War buffs truncated per step)</li><li>Calculator menu reorganized (Champion · Rookie · Jormungandr groups · BV & TAR guide moved to Guides)</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.11</span><span class="patch-date">2026-10-28</span></div><ul class="patch-content"><li>Champion auto calculator: Round of 64 · Exclude counters · gem placement (even / priority)</li><li>Aura Preview: Star Ace Advent decoration added</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.10</span><span class="patch-date">2026-10-21</span></div><ul class="patch-content"><li>Aura Preview: Light and Dark auras · save PNG · fixed game ratio (5:3) at 1× size</li><li>Hild and Chroma Hild added to Aura Preview (KR/EN)</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.9</span><span class="patch-date">2026-10-15</span></div><ul class="patch-content"><li>Guild War calculator: Lv.35·36 gem option in Beginner mode · improved 3-dragon search (fixed results dropping after adding gear)</li><li>Champion auto calculator Spirit·Buff tab: Advent targets added · results table per buff</li><li>Jormungandr placement calculator: pierce check at 4 direct hits + 1 guard · suggests whether +2% HP/DEF is needed instead of floor buffs · auto placement with released spirits · crit damage shown</li><li>Jormungandr calculator: fixed pendants with the same options not being added</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.8</span><span class="patch-date">2026-10-12</span></div><ul class="patch-content"><li>Rookie League calculator added (manual/auto · SS · Transcended · Adult · 4★ spirit · gems Lv.31 or lower)</li><li>Jormungandr calculator added (normal/Corrupted boss · best tank and DPS setups)</li><li>Corrupted Jormungandr placement calculator added (released/bound spirit modes · pierce slot check · owned gem input)</li><li>Both calculators auto-save inputs · sync across devices when signed in</li><li>Main calculator groups reorganized (Single calc · Guild war · Champion League · Fortress) · PC horizontal/vertical view toggle</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.7</span><span class="patch-date">2026-09-21</span></div><ul class="patch-content"><li>New dragons: Neptune, Auros and Noah</li><li>Dex descriptions and tier list updated</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.6</span><span class="patch-date">2026-09-17</span></div><ul class="patch-content"><li>Champion manual calculator added (KR/EN)</li><li>My Spec presets added (up to 10)</li><li>Automatic dragon saving, spec refresh and cross-device setup conflict resolution</li><li>Account recovery by recovery code added; friend-code recovery remains available</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.5</span><span class="patch-date">2026-09-09</span></div><ul class="patch-content"><li>Champion / Rookie rankings added (KR/EN)</li><li>SSS rankings updated</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.4</span><span class="patch-date">2026-08-21</span></div><ul class="patch-content"><li>New dragons: Ophanim, Chroma Ophanim and Castig</li><li>New dragons added to dex, tiers, calculators and aura preview (KR/EN)</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.3</span><span class="patch-date">2026-07-19</span></div><ul class="patch-content"><li>Calculator gem data updated (KR/EN)</li><li>Aura preview added (Spine descended animations and cave backgrounds)</li><li>English aura preview added</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.2</span><span class="patch-date">2026-07-08</span></div><ul class="patch-content"><li>Dex stat filters added (HP/ATK/DEF and growth thresholds)</li><li>Cthulhu boss added to Raid Info (patterns, counters and recommended teams)</li><li>Admin menus added (guilds, accounts and members)</li><li>Fixed lost dragon setups and improved saved-data recovery and backups</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.1</span><span class="patch-date">2026-06-30</span></div><ul class="patch-content"><li>🌐 English site launched: dex, tiers, SSS rankings, raids, calculators, My Spec and accounts</li><li>Dragon base stats added (stat.js)</li><li>Dex improved with individual dragon stats</li><li>Calculator base stats corrected</li></ul></div>
+<div class="patch-card"><div class="patch-header"><span class="patch-version">v0.1.0</span><span class="patch-date">2026-06-18</span></div><ul class="patch-content"><li>Package return schedule page added</li><li>Dragon lore descriptions added to the dex</li><li>All dex profile images added (June 9–28)</li><li>Tier, SSS ranking, raid and weekly buff data updated</li></ul></div>
 
-<h1>Release Notes</h1>
+<div class="patch-card">
+ <div class="patch-header">
+ <span class="patch-version">v0.0.9</span>
+ <span class="patch-date">2026-05-28</span>
+ <span class="patch-badge badge-new">NEW</span>
+ </div>
+ <ul class="patch-content">
+ <li>Guild tools linked with the calculators added</li>
+ <li>Find ID / password and change password added</li>
+ <li>Calculator spec editing fully merged into the My Spec tab</li>
+ <li style="color:#666">Please contact us if you encounter an error.</li>
+ </ul>
+</div>
 
 <div class="patch-list" id="patch-list">
+<div class="patch-card">
+ <div class="patch-header">
+ <span class="patch-version">v0.0.8</span>
+ <span class="patch-date">2026-05-26</span>
+ <span class="patch-badge badge-new">NEW</span>
+ </div>
+ <ul class="patch-content">
+ <li>Calculator mobile UI improved</li>
+ <li>Dragon data is now saved when signed in</li>
+ <li>Data for 3 new dragons added</li>
+ <li style="color:#666">Please contact us if you encounter an error.</li>
+ </ul>
+</div>
 
-  <div class="patch-card">
-    <div class="patch-header">
-      <span class="patch-version">v0.0.7</span>
-      <span class="patch-date">2026-05-23</span>
-      <span class="patch-badge badge-new">NEW</span>
-    </div>
-    <ul class="patch-content">
-      <li>Overall UI improvements</li>
-      <li>Added My Spec page for calculators</li>
-      <li>Added spec export/import feature</li>
-    </ul>
-  </div>
+<div class="patch-list" id="patch-list">
+<div class="patch-card">
+ <div class="patch-header">
+ <span class="patch-version">v0.0.7</span>
+ <span class="patch-date">2026-05-23</span>
+ <span class="patch-badge badge-new">NEW</span>
+ </div>
+ <ul class="patch-content">
+ <li>Overall UI improvements</li>
+ <li>My Spec window for calculators added</li>
+ <li>My Spec export/import added</li>
+ <li style="color:#666">Please contact us if you encounter an error.</li>
+ </ul>
+</div>
 
-  <div class="patch-card">
-    <div class="patch-header">
-      <span class="patch-version">v0.0.6</span>
-      <span class="patch-date">2026-05-06</span>
-      <span class="patch-badge badge-new">NEW</span>
-    </div>
-    <ul class="patch-content">
-      <li>Added Spirit Auto-Calculator</li>
-    </ul>
-  </div>
+<div class="patch-list" id="patch-list">
+<div class="patch-card">
+ <div class="patch-header">
+ <span class="patch-version">v0.0.6</span>
+ <span class="patch-date">2026-05-06</span>
+ <span class="patch-badge badge-new">NEW</span>
+ </div>
+ <ul class="patch-content">
+ <li>B-Val auto calculator added</li>
+ <li style="color:#666">Please contact us if you encounter an error.</li>
+ </ul>
+</div>
 
-  <div class="patch-card">
-    <div class="patch-header">
-      <span class="patch-version">v0.0.5</span>
-      <span class="patch-date">2026-04-22</span>
-      <span class="patch-badge badge-update">UPDATE</span>
-    </div>
-    <ul class="patch-content">
-      <li>Updated Weekly Info page</li>
-    </ul>
-  </div>
+<div class="patch-list" id="patch-list">
+<div class="patch-card">
+ <div class="patch-header">
+ <span class="patch-version">v0.0.5</span>
+ <span class="patch-date">2026-04-27</span>
+ <span class="patch-badge badge-new">NEW</span>
+ </div>
+ <ul class="patch-content">
+ <li>UI improvements</li>
+ <li style="color:#666">└ Custom themes added.</li>
+ <li>Sign-in and posting added</li>
+ <li style="color:#666">└ More linked features coming</li>
+ <li>Guild listings &amp; Community tab added</li>
+ <li style="color:#666">└ Post in whichever category you like.</li>
+ <li>Thank you for using the site.</li>
+ <li style="color:#666">Have a nice day (_ _)</li>
+ </ul>
+</div>
+ 
+<div class="patch-list" id="patch-list">
+<div class="patch-card">
+ <div class="patch-header">
+ <span class="patch-version">v0.0.4</span>
+ <span class="patch-date">2026-04-24</span>
+ <span class="patch-badge badge-new">NEW</span>
+ </div>
+ <ul class="patch-content">
+ <li>Weekly buffs added (Lemuria, raids, guild war)</li>
+ <li style="color:#666">└ Guild war route images are in progress.</li>
+ <li>Wandering Merchant added</li>
+ <li style="color:#666">└ Updated when Wandering Merchant items are revealed.</li>
+ <li>Guides tab added</li>
+ <li style="color:#666">└ Content will be added step by step.</li>
+ <li>Alesha guide added</li>
+ </ul>
+</div>
+ 
+ <!-- 패치노트 작성 예시 — 아래 형식으로 복사해서 추가하세요 -->
+ <div class="patch-card">
+ <div class="patch-header">
+ <span class="patch-version">v0.0.3</span>
+ <span class="patch-date">2026-04-22</span>
+ <span class="patch-badge badge-new">NEW</span>
+ </div>
+ <ul class="patch-content">
+ <li>Raid info added</li></li>
+ </ul>
+ </div>
 
-  <div class="patch-card">
-    <div class="patch-header">
-      <span class="patch-version">v0.0.1</span>
-      <span class="patch-date">2026-04-20</span>
-      <span class="patch-badge badge-new">NEW</span>
-    </div>
-    <ul class="patch-content">
-        <li>Added multi-select for Element & Type</li>
-        <li>Added Dragon Dex with image support</li>
-        <li>Added SSS Ranking</li>
-        <li>Added Arha Gate combos & auto-combo calculator</li>
-        <li>Added Raid Info page</li>
-        <li>Improved mobile & PC UI</li>
-    </ul>
-  </div>
+ <div class="patch-card">
+ <div class="patch-header">
+ <span class="patch-version">v0.0.2</span>
+ <span class="patch-date">2026-04-21</span>
+ <span class="patch-badge badge-new">NEW</span>
+ </div>
+ <ul class="patch-content">
+ <li>Normal Arha boss added</li>
+ <li>Dimension and Deathlock appearance conditions added</li>
+ <li>Dimension/Deathlock auto team algorithm improved</li>
+ <li>Fox and DEF% icons added to the grade tier list</li>
+ </ul>
+ </div>
+ 
+ <div class="patch-card">
+ <div class="patch-header">
+ <span class="patch-version">v0.0.1</span>
+ <span class="patch-date">2026-04-20</span>
+ <span class="patch-badge badge-new">NEW</span>
+ </div>
+ <ul class="patch-content">
+ <li>Multiple element and type selection added</li>
+ <li>Dragon dex added with images</li>
+ <li>Grade (SSS) ranking added</li>
+ <li>Arha Gate teams added with Dimension/Deathlock auto team builder</li>
+ <li>Raid info window added</li>
+ <li>Mobile and PC UI improvements</li>
+ </ul>
+ </div>
 
 </div>
-<script>
-(function(){var link=document.getElementById('theme-css');if(!link)return;var sync=function(){var c=document.getElementById('custom-theme-style');if(c&&c.textContent&&c.textContent.length>0){document.documentElement.removeAttribute('data-theme');return;}var m=String(link.href||'').match(/theme-(dark|light|beige)\.css/);document.documentElement.setAttribute('data-theme',m?m[1]:'dark');};sync();new MutationObserver(sync).observe(link,{attributes:true,attributeFilter:['href']});new MutationObserver(sync).observe(document.head,{childList:true,subtree:true,characterData:true});})();
+<script>/* ── data-theme 동기화 (theme.js 연동) ── */
+(function(){
+ var link=document.getElementById('theme-css');
+ if(!link)return;
+ var sync=function(){
+ var c=document.getElementById('custom-theme-style');
+ if(c&&c.textContent&&c.textContent.length>0){document.documentElement.removeAttribute('data-theme');return;}
+ var m=String(link.href||'').match(/theme-(dark|light|beige)\.css/);
+ document.documentElement.setAttribute('data-theme',m?m[1]:'dark');
+ };
+ sync();
+ new MutationObserver(sync).observe(link,{attributes:true,attributeFilter:['href']});
+ new MutationObserver(sync).observe(document.head,{childList:true,subtree:true,characterData:true});
+})();
 </script>
+</main>
+</div>
+<script src="../ui.js"></script>
+<script>UI.shell({page:'patchnote',title:'Patch notes',sub:'Site update history'});</script>
 </body>
 </html>

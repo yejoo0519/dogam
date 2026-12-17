@@ -48,7 +48,9 @@
       ['sss',     EN ? 'SSS ranking'  : 'SSS 랭킹',    'sss.html'],
       ['cham',    EN ? 'Champ ranking': '챔대 랭킹',    'cham.html'],
       ['pkg',     EN ? 'Packages'     : '패키지 복각',  'pkg.html'],
-      ...(!EN ? [['pkgeff', '패키지 효율', 'pkgeff.html'], ['item', '아이템 모음', 'item.html'], ['raid_reward', '레이드 보상 정리', 'raid_reward.html']] : [])
+      ['pkgeff', EN ? 'Package value' : '패키지 효율', 'pkgeff.html'],
+      ['item', EN ? 'Items' : '아이템 모음', 'item.html'],
+      ['raid_reward', EN ? 'Raid rewards' : '레이드 보상 정리', 'raid_reward.html']
     ] },
     { g: T.g_calc, items: [
       ['calculator',  EN ? 'Spirit calc'  : '정령 계산/배분', 'calculator.html'],
@@ -59,17 +61,15 @@
         ['cham_auto',   EN ? 'Auto' : '자동', 'cham_auto.html'],
         ['cham_manual', EN ? 'Manual' : '수동', 'cham_manual.html']
       ]],
-      ...(!EN ? [
-        ['rookie', '루키대전', null, null, [
-          ['rookie_auto', '자동', 'rookie_auto.html'],
-          ['rookie_manual', '수동', 'rookie_manual.html']
-        ]],
-        ['jorm', '요르문간드', null, null, [
-          ['jorm', '세팅', 'jorm.html'],
-          ['jorm-place', '배치', 'jorm-place.html'],
-          ['jorm-calc', '수동', 'jorm-calc.html']
-        ]]
-      ] : [])
+      ['rookie', EN ? 'Rookie' : '루키대전', null, null, [
+        ['rookie_auto', EN ? 'Auto' : '자동', 'rookie_auto.html'],
+        ['rookie_manual', EN ? 'Manual' : '수동', 'rookie_manual.html']
+      ]],
+      ['jorm', EN ? 'Jormungandr' : '요르문간드', null, null, [
+        ['jorm', EN ? 'Setup' : '세팅', 'jorm.html'],
+        ['jorm-place', EN ? 'Placement' : '배치', 'jorm-place.html'],
+        ['jorm-calc', EN ? 'Manual' : '수동', 'jorm-calc.html']
+      ]]
     ] },
     { g: T.g_guide, items: [
       ['guide',     EN ? 'Guides'      : '공략 & 가이드', 'guide.html'],
@@ -82,7 +82,7 @@
       ...(!EN ? [['guild-home','길드','guild-home.html']] : []),
       ['guild',        EN ? 'Guilds'   : '길드 홍보',   'guild.html'],
       ['aura-preview', EN ? 'Auras'    : '오라 미리보기', 'aura-preview.html'],
-      ...(!EN ? [['monster','보스·몬스터','monster.html']] : []),
+      ['monster', EN ? 'Bosses' : '보스·몬스터', 'monster.html'],
       ['essence',      EN ? 'SSS essence' : '트스 정수량', 'essence.html'],
       ['patchnote',    EN ? 'Patch'    : '패치 노트',   'patchnote.html']
     ] }
@@ -102,7 +102,7 @@
   var TASK_GO = null;
 
   function navHref(f) {
-    return (EN && ['score-guide.html','index.html','calculator.html','spirit-peak.html','pvp.html','noob.html','cham_auto.html','cham_manual.html','dex.html','tier.html','sss.html','cham.html','raid.html','raid_info.html','my.html','aura-preview.html','essence.html','patchnote.html'].includes(f) ? './' : UP) + f;
+    return (EN && ['score-guide.html','index.html','calculator.html','spirit-peak.html','pvp.html','noob.html','cham_auto.html','cham_manual.html','dex.html','tier.html','sss.html','cham.html','raid.html','raid_info.html','my.html','aura-preview.html','essence.html','patchnote.html','pkgeff.html','item.html','raid_reward.html','rookie_auto.html','rookie_manual.html','jorm.html','jorm-place.html','jorm-calc.html','monster.html','spirit-draw.html','spirit-evo.html','lucky-box.html','dragon-draw.html','event-draw.html','sim-luck.html'].includes(f) ? './' : UP) + f;
   }
 
   function el(tag, cls, html) {

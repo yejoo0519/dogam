@@ -92,7 +92,7 @@
  let pairs;function refreshPairs(){pairs=Object.entries(exact).filter(([k])=>/[가-힣]/.test(k)).sort((a,b)=>b[0].length-a[0].length);}
  refreshPairs();
  function tr(text){if(!/[가-힣]/.test(text))return text;const trimmed=text.trim();if(exact[trimmed])return text.replace(trimmed,exact[trimmed]);
-   let out=text.replace(/(\d+)옵/g,'Option $1').replace(/(\d+)단계/g,'Lv.$1').replace(/(\d+)개 후보 비교/g,'$1 candidates compared').replace(/(\d+)개 세팅 비교/g,'$1 setups compared').replace(/(\d+)개 메뉴/g,'$1 pages').replace(/(\d+)마리/g,'$1 dragons').replace(/(\d+)종/g,'$1 types').replace(/(\d+)버프/g,'$1 buffs');
+   let out=text.replace(/(\d+)옵/g,'Option $1').replace(/(\d+)단계/g,'Lv.$1').replace(/(\d+)개 후보 비교/g,'$1 candidates compared').replace(/(\d+)개 세팅 비교/g,'$1 setups compared').replace(/(\d+)개 메뉴/g,'$1 pages').replace(/(\d+)마리/g,'$1 dragons').replace(/(\d+)종/g,'$1 types').replace(/(\d+)버프/g,'$1 buffs').replace(/(\d[\d,]*(?:\.\d+)?)원/g,'₩$1').replace(/([\d,]+)회에 1번/g,'once in $1 tries').replace(/(\d+)성(?![가-힣])/g,'$1★').replace(/(\d+)번(?![가-힣])/g,'#$1').replace(/(\d+)팀/g,'Team $1').replace(/(\d+)젬/g,'Lv.$1 gem').replace(/([\d,]+)회(?![가-힣])/g,'$1×');
    for(const [ko,en]of pairs){if(ko.length===1)continue;out=out.split(ko).join(en);}
    out=out.replace(/([체공방])(?=\s*[+×\d/·,]|$)/g,s=>exact[s]).replace(/(^|[+/(·,\s])([체공방])(?=[+/)·,\s])/g,(_,a,s)=>a+exact[s]);
    const supplemental=w.EN_EXTRA_MESSAGES||{};

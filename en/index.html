@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script src="../en-messages.js?v=20261108"></script>
-<script src="../en-extra-messages.js?v=20261108"></script>
-<script src="../en-locale.js?v=20261108"></script>
-<link rel="stylesheet" href="../en-locale.css?v=20261108">
+<script src="../en-messages.js?v=20261217"></script>
+<script src="../en-extra-messages.js?v=20261217"></script>
+<script src="../en-new-messages.js?v=20261217"></script>
+<script src="../en-locale.js?v=20261217"></script>
+<link rel="stylesheet" href="../en-locale.css?v=20261217">
 <link rel="stylesheet" href="../cham-access.css">
 <script src="../sb_config.js?v=20261126c"></script>
 <script src="../cham-access.js"></script>
@@ -400,6 +401,7 @@
       <span class="logo-text">DBRyong</span>
     </div>
     <div class="mobile-actions">
+      <a href="../manual.html" class="icon-btn" target="_blank" rel="noopener" style="width:auto;padding:0 11px;font-size:12px;font-weight:600;white-space:nowrap">Manual</a>
       <a href="../index.html" class="icon-btn">🌐</a>
       <button class="icon-btn" onclick="openThemeModal()">🎨</button>
       <button class="icon-btn" id="mob-auth-icon" onclick="handleMobAuth()">👤</button>
@@ -409,6 +411,7 @@
   <!-- PC 헤더 액션 -->
   <div class="header-actions pc-only">
     <a href="./index.html" class="site-logo" aria-label="DBRyong"><span class="logo-db">DB</span><span class="logo-text">DBRyong</span></a>
+    <a href="../manual.html" class="pill-btn" target="_blank" rel="noopener">📖 Manual (KR)</a>
     <a href="../index.html" class="pill-btn">🌐 한국어</a>
     <button class="pill-btn" onclick="openThemeModal()">🎨 Theme</button>
     <div id="pc-auth" style="display:flex;gap:6px;align-items:center;margin-left:4px"></div>
@@ -435,6 +438,7 @@
     <button class="tab" onclick="switchTab('guide', this)">Guides</button>
     <button class="tab" onclick="switchTab('calculator', this)">Calculators</button>
     <button class="tab" onclick="switchTab('convenience', this)">Tools</button>
+    <button class="tab" id="tab-sim" onclick="switchTab('sim', this)">Simulations</button>
     <button class="tab" id="tab-admin" onclick="switchTab('admin', this)" style="display:none">⚙️ Admin</button>
   </nav>
 
@@ -443,11 +447,11 @@
     <main class="main-column">
 
       <section class="category active" id="cat-info">
-        <div class="cat-head"><h3>Info</h3><span class="meta">· 5 pages</span></div>
+        <div class="cat-head"><h3>Info</h3><span class="meta">· 8 pages</span></div>
         <div class="calc-groups" data-layout="row">
           <div class="calc-group"><h4 class="cat-sub">Dragons</h4><div class="cards">
           <a href="./tier.html" class="card"><span class="icon-tile sky">Tiers</span><div class="card-body"><div class="card-title">Transcendence tiers</div><div class="card-desc">Transcendence tiers by element · Element and type filters</div></div></a>
-          <a href="./dex.html" class="card"><span class="icon-tile violet">Dex</span><div class="card-body"><div class="card-title">Dragon Dex</div><div class="card-desc">697 dragons · Element, type and stage filters</div></div></a>
+          <a href="./dex.html" class="card"><span class="icon-tile violet">Dex</span><div class="card-body"><div class="card-title">Dragon Dex</div><div class="card-desc">714 dragons · Element, type and stage filters</div></div></a>
           </div></div>
           <div class="calc-group"><h4 class="cat-sub">Rankings</h4><div class="cards">
           <a href="./sss.html" class="card"><span class="icon-tile amber">SSS</span><div class="card-body"><div class="card-title">SSS Rankings</div><div class="card-desc">Lv.45 / Lv.21 SSS rankings · Filter by element</div></div></a>
@@ -455,6 +459,11 @@
           </div></div>
           <div class="calc-group"><h4 class="cat-sub">Packages</h4><div class="cards">
           <a href="../pkg.html" class="card"><span class="icon-tile emerald">Packs</span><div class="card-body"><div class="card-title">Package Returns</div><div class="card-desc">Return cycles · Last return · Expected return</div></div></a>
+          <a href="./pkgeff.html" class="card"><span class="icon-tile amber">Value</span><div class="card-body"><div class="card-title">Package Value</div><div class="card-desc">Contents value · Gain % · Custom calculation</div></div></a>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">Items · Rewards</h4><div class="cards">
+          <a href="./item.html" class="card"><span class="icon-tile sky">Items</span><div class="card-body"><div class="card-title">Items</div><div class="card-desc">Search all items · transformation capsules · decorations</div></div></a>
+          <a href="./raid_reward.html" class="card"><span class="icon-tile rose">Loot</span><div class="card-body"><div class="card-title">Raid Rewards</div><div class="card-desc">Normal · Loki · Guild raid reward odds per dragon · appearance odds</div></div></a>
           </div></div>
         </div>
       </section>
@@ -477,7 +486,7 @@
 
       <section class="category" id="cat-calculator">
         <div class="cat-head cat-head-row">
-          <div class="cat-head-inner"><h3>Calculators</h3><span class="meta">· 4 pages</span></div>
+          <div class="cat-head-inner"><h3>Calculators</h3><span class="meta">· 6 pages</span></div>
           <div class="calc-head-actions"><a href="./my.html" class="my-spec-btn">👤 My Spec →</a></div>
         </div>
         <div class="calc-groups" id="calcGroups" data-layout="row">
@@ -491,11 +500,17 @@
           <div class="calc-group"><h4 class="cat-sub">Champion League</h4><div class="cards">
           <div class="card card-split"><span class="icon-tile amber">Champ</span><div class="card-body"><div class="card-title">Champion League Calculator</div><div class="card-desc">Auto setup from your dragons · 3-team manual calc</div></div><span class="card-subs"><a href="./cham_auto.html?from=calculator">Auto</a><a href="./cham_manual.html?from=calculator">Manual</a></span></div>
           </div></div>
+          <div class="calc-group"><h4 class="cat-sub">Rookie League</h4><div class="cards">
+          <div class="card card-split"><span class="icon-tile sky">Rookie</span><div class="card-body"><div class="card-title">Rookie League Calculator</div><div class="card-desc">Rookie gem auto setup · SS · Transcended · Adult manual calc</div></div><span class="card-subs"><a href="./rookie_auto.html?from=calculator">Auto</a><a href="./rookie_manual.html?from=calculator">Manual</a></span></div>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">Fortress</h4><div class="cards">
+          <div class="card card-split"><span class="icon-tile emerald">Jorm</span><div class="card-body"><div class="card-title">Jormungandr Calculator</div><div class="card-desc">Tank · DPS setups · spirit placement per slot · Corrupted Jorm manual calc</div></div><span class="card-subs"><a href="./jorm.html">Setup</a><a href="./jorm-place.html">Placement</a><a href="./jorm-calc.html">Manual</a></span></div>
+          </div></div>
         </div>
       </section>
 
       <section class="category" id="cat-convenience">
-        <div class="cat-head"><h3>Tools</h3><span class="meta">· 4 pages</span></div>
+        <div class="cat-head"><h3>Tools</h3><span class="meta">· 5 pages</span></div>
         <div class="calc-groups" data-layout="row">
           <div class="calc-group"><h4 class="cat-sub">Account</h4><div class="cards">
           <a href="./my.html" class="card"><span class="icon-tile amber">Spec</span><div class="card-body"><div class="card-title">My Spec</div><div class="card-desc">Accessories · Pendants · Gems · Collection · Dragons</div></div></a>
@@ -503,9 +518,31 @@
           </div></div>
           <div class="calc-group"><h4 class="cat-sub">Preview</h4><div class="cards">
           <a href="./aura-preview.html" class="card"><span class="icon-tile sky">Aura</span><div class="card-body"><div class="card-title">Aura Preview</div><div class="card-desc">Four aura styles · Cave backgrounds</div></div></a>
+          <a href="./monster.html" class="card"><span class="icon-tile violet">Boss</span><div class="card-body"><div class="card-title">Boss &amp; Monster Preview</div><div class="card-desc">Raid bosses · 232 monsters in Spine animation</div></div></a>
           </div></div>
           <div class="calc-group"><h4 class="cat-sub">Growth</h4><div class="cards">
           <a href="./essence.html" class="card"><span class="icon-tile emerald">Ess</span><div class="card-body"><div class="card-title">SSS Essence</div><div class="card-desc">Essence needed for SS → SSS · Main and sub grades</div></div></a>
+          </div></div>
+        </div>
+      </section>
+
+      <section class="category" id="cat-sim">
+        <div class="cat-head"><h3>Simulations</h3><span class="meta">· 1 page</span></div>
+        <div class="calc-groups" data-layout="row">
+          <div class="calc-group"><h4 class="cat-sub">Spirits</h4><div class="cards">
+          <div class="card card-split"><span class="icon-tile violet">Spirit</span><div class="card-body"><div class="card-title">Spirit Simulator</div><div class="card-desc">Spirit draw · spirit fusion odds sim</div></div><span class="card-subs"><a href="./spirit-draw.html">Draw</a><a href="./spirit-evo.html">Fuse</a></span></div>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">Lucky Box</h4><div class="cards">
+          <a href="./lucky-box.html" class="card"><span class="icon-tile amber">Box</span><div class="card-body"><div class="card-title">Lucky Box Sim</div><div class="card-desc">Open with Lucky Keys ×1 · ×10 · in-game odds</div></div></a>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">Dragon draw</h4><div class="cards">
+          <a href="./dragon-draw.html" class="card"><span class="icon-tile sky">Draw</span><div class="card-body"><div class="card-title">Dragon Draw Sim</div><div class="card-desc">Pickup · Premium dragons ×1 · 10+1 · in-game odds</div></div></a>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">Event draw</h4><div class="cards">
+          <a href="./event-draw.html" class="card"><span class="icon-tile rose">Event</span><div class="card-body"><div class="card-title">Event Draw Sim</div><div class="card-desc">Lunar New Year · Children’s Day · Chuseok · Christmas · odds by year</div></div></a>
+          </div></div>
+          <div class="calc-group lk-admin-row" style="display:none"><h4 class="cat-sub">Other</h4><div class="cards">
+          <a href="./sim-luck.html" class="card"><span class="icon-tile amber">Draft</span><div class="card-body"><div class="card-title">All-in-one Odds Sim (admin · draft)</div><div class="card-desc">Pickup · Guild · Pendant · Event</div></div></a>
           </div></div>
         </div>
       </section>
@@ -551,6 +588,8 @@
           <span class="h-section">Patch notes</span>
           <span class="patch-aside-more">All →</span>
         </div>
+<div class="patch-item"><div class="patch-item-head"><span class="patch-ver">v0.1.16</span><span class="patch-date">2026-11-10</span></div><ul class=""><li>Spirit distribution: Split by type / Lock type options (preview bound to chosen types only · buff optimization with 0·1·2 buffs or manual buffs)</li><li>My Spec screenshots: recognize spirit list captures (options at full upgrade) → send to Guild War reserve spirits / pick a dragon and register it in Guild War</li><li>Spirit distribution results: pick a dragon and send it to the Guild War setup</li><li>Dragon selection changed to two steps: element → dragon (spirit distribution lists dragons of the bound type first)</li><li>Guild War reserve spirit results: apply recommendations to the Guild War setup (all / per card · original spirits move to reserve)</li><li>Champion League calculator: Noble dragons added (gold border)</li><li>Boss & Monster Preview: Erebos · Chroma Erebos raid bosses added</li><li>Aura Preview: 4 new dragons (Erebos · Chroma Erebos · Clide · Malcartis)</li><li>Aura Preview: [Skill shots] tab — view each dragon’s skill shots · play Advent skill shots · save PNG</li><li>Aura Preview skill shots: PvE (Adventure) and PvP (Colosseum) shown separately — PvP plays as an animation (pause · view/save frames) · skill shots added for 6 new dragons</li><li>New dragons Deserty · Clavis (dex · stats · descriptions · aura preview · skill shots)</li><li>Main menu: Info · Guides · Tools tabs now use grouped rows like the Calculators tab</li><li>Champion auto calculator: enchant option (Any/transferable · Keep owned enchant) — also applies to Spirit·Buff and Spirit distribution</li><li>Champion auto calculator: fixed accessories deleted from My Spec still being used (latest My Spec loads on open) · tap [Accessories N] at the top to see the accessories used</li><li>Champion auto calculator spirit distribution: add owned spirits from spirit list screenshots</li><li>Spirit screenshot recognition: fixed the first spirit being missed or duplicated in cropped captures</li><li>Spirit distribution: send entered spirits to Guild War reserve spirits (per spirit / all)</li><li>Fixed reserve spirits persisting after switching accounts (now kept per account)</li><li>Guild War reserve spirits: saved to the cloud when signed in — load them on any device or browser with the same account</li><li>User manual PDF updated (spirit screenshot recognition · type lock · Guild War send · reserve spirit apply)</li></ul></div>
+<div class="patch-item"><div class="patch-item-head"><span class="patch-ver">v0.1.15</span><span class="patch-date">2026-11-09</span></div><ul class=""><li>User manual PDF added (PC/mobile · Manual button at the top of the main page)</li><li>Champion auto calculator is now open to everyone (no sign-in needed)</li></ul></div>
 <div class="patch-item"><div class="patch-item-head"><span class="patch-ver">v0.1.7</span><span class="patch-date">2026-09-21</span></div><ul class=""><li>New dragons: Neptune, Auros and Noah</li><li>Dex descriptions and tier list updated</li></ul></div>
 <div class="patch-item"><div class="patch-item-head"><span class="patch-ver">v0.1.6</span><span class="patch-date">2026-09-17</span></div><ul class=""><li>Champion manual calculator added (KR/EN)</li><li>My Spec presets added (up to 10)</li><li>Automatic dragon saving, spec refresh and cross-device setup conflict resolution</li><li>Account recovery by recovery code added; friend-code recovery remains available</li></ul></div>
       </div>
@@ -595,6 +634,15 @@
     <button class="patch-modal-close" onclick="closePatchModal()">✕</button>
     <div class="patch-modal-title">📋 Patch notes</div>
     <div id="patch-modal-body">
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.16</span><span class="patch-date">2026-11-10</span></div><ul class="patch-item-content"><li>Spirit distribution: Split by type / Lock type options (preview bound to chosen types only · buff optimization with 0·1·2 buffs or manual buffs)</li><li>My Spec screenshots: recognize spirit list captures (options at full upgrade) → send to Guild War reserve spirits / pick a dragon and register it in Guild War</li><li>Spirit distribution results: pick a dragon and send it to the Guild War setup</li><li>Dragon selection changed to two steps: element → dragon (spirit distribution lists dragons of the bound type first)</li><li>Guild War reserve spirit results: apply recommendations to the Guild War setup (all / per card · original spirits move to reserve)</li><li>Champion League calculator: Noble dragons added (gold border)</li><li>Boss & Monster Preview: Erebos · Chroma Erebos raid bosses added</li><li>Aura Preview: 4 new dragons (Erebos · Chroma Erebos · Clide · Malcartis)</li><li>Aura Preview: [Skill shots] tab — view each dragon’s skill shots · play Advent skill shots · save PNG</li><li>Aura Preview skill shots: PvE (Adventure) and PvP (Colosseum) shown separately — PvP plays as an animation (pause · view/save frames) · skill shots added for 6 new dragons</li><li>New dragons Deserty · Clavis (dex · stats · descriptions · aura preview · skill shots)</li><li>Main menu: Info · Guides · Tools tabs now use grouped rows like the Calculators tab</li><li>Champion auto calculator: enchant option (Any/transferable · Keep owned enchant) — also applies to Spirit·Buff and Spirit distribution</li><li>Champion auto calculator: fixed accessories deleted from My Spec still being used (latest My Spec loads on open) · tap [Accessories N] at the top to see the accessories used</li><li>Champion auto calculator spirit distribution: add owned spirits from spirit list screenshots</li><li>Spirit screenshot recognition: fixed the first spirit being missed or duplicated in cropped captures</li><li>Spirit distribution: send entered spirits to Guild War reserve spirits (per spirit / all)</li><li>Fixed reserve spirits persisting after switching accounts (now kept per account)</li><li>Guild War reserve spirits: saved to the cloud when signed in — load them on any device or browser with the same account</li><li>User manual PDF updated (spirit screenshot recognition · type lock · Guild War send · reserve spirit apply)</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.15</span><span class="patch-date">2026-11-09</span></div><ul class="patch-item-content"><li>User manual PDF added (PC/mobile · Manual button at the top of the main page)</li><li>Champion auto calculator is now open to everyone (no sign-in needed)</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.14</span><span class="patch-date">2026-11-08</span></div><ul class="patch-item-content"><li>Rookie League calculator: Awakened added · Awakened/Transcended/Neutral split · Transcended 7.0 uses full-transcendence stats</li><li>Mnia-line Fox skill applied</li><li>Ranking skill data corrected to match game data (KR/EN)</li><li>Guild War calculator: automatic numbering for dragons with the same name</li><li>English pages synced with the Korean version</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.13</span><span class="patch-date">2026-11-06</span></div><ul class="patch-item-content"><li>My Spec: register accessories, pendants and gems from screenshots (Lemuria/Arha Gate captures · mobile captures supported)</li><li>Boss & Monster Preview added to Tools (232 kinds)</li><li>Items added to the Info tab (items · transformation capsules · decorations)</li><li>Guild War calculator: Reserve spirits tab · results compare reserve spirits</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.12</span><span class="patch-date">2026-11-03</span></div><ul class="patch-item-content"><li>New dragons: Hild, Chroma Hild (dex descriptions expanded)</li><li>Guild War calculator: distribution choice (even / all-in) · results shown as % of this week’s max B-Val</li><li>Final stat formula corrected (pendant % applied to bonus options · Guild War buffs truncated per step)</li><li>Calculator menu reorganized (Champion · Rookie · Jormungandr groups · BV & TAR guide moved to Guides)</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.11</span><span class="patch-date">2026-10-28</span></div><ul class="patch-item-content"><li>Champion auto calculator: Round of 64 · Exclude counters · gem placement (even / priority)</li><li>Aura Preview: Star Ace Advent decoration added</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.10</span><span class="patch-date">2026-10-21</span></div><ul class="patch-item-content"><li>Aura Preview: Light and Dark auras · save PNG · fixed game ratio (5:3) at 1× size</li><li>Hild and Chroma Hild added to Aura Preview (KR/EN)</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.9</span><span class="patch-date">2026-10-15</span></div><ul class="patch-item-content"><li>Guild War calculator: Lv.35·36 gem option in Beginner mode · improved 3-dragon search (fixed results dropping after adding gear)</li><li>Champion auto calculator Spirit·Buff tab: Advent targets added · results table per buff</li><li>Jormungandr placement calculator: pierce check at 4 direct hits + 1 guard · suggests whether +2% HP/DEF is needed instead of floor buffs · auto placement with released spirits · crit damage shown</li><li>Jormungandr calculator: fixed pendants with the same options not being added</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.8</span><span class="patch-date">2026-10-12</span></div><ul class="patch-item-content"><li>Rookie League calculator added (manual/auto · SS · Transcended · Adult · 4★ spirit · gems Lv.31 or lower)</li><li>Jormungandr calculator added (normal/Corrupted boss · best tank and DPS setups)</li><li>Corrupted Jormungandr placement calculator added (released/bound spirit modes · pierce slot check · owned gem input)</li><li>Both calculators auto-save inputs · sync across devices when signed in</li><li>Main calculator groups reorganized (Single calc · Guild war · Champion League · Fortress) · PC horizontal/vertical view toggle</li></ul></div>
 <div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.7</span><span class="patch-date">2026-09-21</span></div><ul class="patch-item-content"><li>New dragons: Neptune, Auros and Noah</li><li>Dex descriptions and tier list updated</li></ul></div>
 <div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.6</span><span class="patch-date">2026-09-17</span></div><ul class="patch-item-content"><li>Champion manual calculator added (KR/EN)</li><li>My Spec presets added (up to 10)</li><li>Automatic dragon saving, spec refresh and cross-device setup conflict resolution</li><li>Account recovery by recovery code added; friend-code recovery remains available</li></ul></div>
 <div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.5</span><span class="patch-date">2026-09-09</span></div><ul class="patch-item-content"><li>Champion / Rookie rankings added (KR/EN)</li><li>SSS rankings updated</li></ul></div>
@@ -664,6 +712,7 @@
       if(user.is_admin){
         const t=document.getElementById('tab-admin');
         if(t) t.style.display='';
+        document.querySelectorAll('.lk-admin-row').forEach(function(r){ r.style.display=''; });
         loadAdminMembers();
       }
     }else{

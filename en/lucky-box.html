@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<script src="../en-messages.js?v=20261217"></script>
+<script src="../en-extra-messages.js?v=20261217"></script>
+<script src="../en-new-messages.js?v=20261217"></script>
+<script src="../en-locale.js?v=20261217"></script>
+<link rel="stylesheet" href="../en-locale.css?v=20261217">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>행운의 상자 시뮬</title>
+<link id="theme-css" rel="stylesheet" href="../theme-dark.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../spirit-sim.css?v=20261206p">
+<link rel="stylesheet" href="../sim-luck.css?v=20261209a">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<script src="../sb_config.js?v=20261126c"></script>
+</head>
+<body class="u">
+<div class="u-app">
+<main class="u-wrap">
+  <div class="u-page-t"><h1>행운의 상자 시뮬</h1><span class="s">인게임 확률 정보 기준</span></div>
+
+
+  <div id="lb-main" class="lb lb-wide" hidden>
+  <div class="tab-content active" id="tab-box">
+    <div class="lk-wrap" id="lk-wrap"><div class="lk-stage" id="lk-stage">
+      <img class="lk-abs" src="../assets/lucky-box/bg.png" style="left:0;top:0;width:800px;height:480px" alt="">
+      <img class="lk-abs" src="../assets/lucky-box/in_main.png?v=20261209a" style="left:13px;top:53.5px;width:774px;height:413px" alt="">
+      <img class="lk-abs" src="../assets/lucky-box/name_box.png" style="left:13px;top:113px;width:317px;height:44px" alt="">
+      <span class="lk-title" style="left:83px;top:72px">행운의 상자</span>
+      <span class="lk-desc" style="left:33px;top:122px">한정 드래곤 획득 가능</span>
+      <div class="lk-prize" style="left:16px;top:299px"><span>블라드</span></div>
+      <div class="lk-prize" style="left:192px;top:299px"><span>커스리퍼</span></div>
+      <div class="lk-prize" style="left:485px;top:264px"><span>니드호그</span></div>
+      <div class="lk-prize" style="left:685px;top:262px"><span>마누스</span></div>
+      <button class="lk-ibtn" id="lk-info-btn" style="left:663px;top:61px" type="button" aria-label="확률 정보"><img src="../assets/lucky-box/information_bt.png" alt=""><span>확률 정보</span></button>
+      <button class="lk-obtn" data-n="1" style="left:389px;top:347px" type="button"><img src="../assets/lucky-box/bt_open1.png" alt=""><span class="lk-cost"><img src="../assets/lucky-box/icon_key.png" alt="">1</span><span class="lk-olbl" style="--st:rgb(0,43,84)">1회 열기</span></button>
+      <button class="lk-obtn" data-n="10" style="left:593px;top:347px" type="button"><img src="../assets/lucky-box/bt_open10.png" alt=""><span class="lk-cost"><img src="../assets/lucky-box/icon_key.png" alt="">10</span><span class="lk-olbl" style="--st:rgb(105,56,0)">10회 열기</span></button>
+      <div class="lk-warn">행운의 열쇠는 <em>토요일, 일요일</em>에만 구매 가능하며 사용 시 청약 철회가 불가능합니다.</div>
+      <div class="lk-res" id="lk-res" hidden>
+        <div class="lk-res-t" id="lk-res-t">수령한 보상은 우편함으로 지급됩니다.</div>
+        <div class="lk-grid" id="lk-grid"></div>
+        <button class="lk-btn blue" id="lk-again" type="button">계속 열기</button>
+        <button class="lk-btn gray" id="lk-stop" type="button">그만 열기</button>
+      </div>
+      <div class="lk-det" id="lk-det" hidden><div class="lk-det-box" id="lk-det-box"></div></div>
+      <div class="lk-pop" id="lk-pop" hidden><div class="lk-pop-box">
+        <div class="lk-pop-hd"><span class="lk-pop-title">행운의 상자</span><input id="lk-search" type="search" placeholder="🔍" aria-label="아이템 검색"></div>
+        <div class="lk-pop-bd" id="lk-table"></div>
+        <button class="lk-pop-x" id="lk-pop-x" type="button" aria-label="닫기">✕</button>
+      </div></div>
+    </div></div>
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label">뽑기 횟수</div><div class="stat-value" id="b-count">0회</div></div>
+      <div class="stat-card"><div class="stat-label">사용 금액</div><div class="stat-value" id="b-cost">0원</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="box-btn one" onclick="bDrawOne()">상자 열기 (1회)</button>
+      <button class="box-btn ten" onclick="bDrawTen()">상자 열기 (10회)</button>
+    </div>
+    <div class="special-counter" id="b-special-counter" style="display:none;"></div>
+    <div class="special-notice" id="b-special-notice">
+      <div class="special-title">✨ 희귀 아이템 획득!</div>
+      <div class="special-body" id="b-special-body"></div>
+    </div>
+    <div class="result-area" id="b-result-area"><span class="result-empty">상자를 눌러 아이템을 뽑아보세요</span></div>
+    <div class="history-title">최근 뽑기 기록</div>
+    <div class="history-list" id="b-history"></div>
+    <button class="reset-btn" onclick="bReset()">초기화</button>
+  </div>
+
+  </div>
+</main>
+</div>
+<script src="../sim-luck-img.js?v=20261209b"></script>
+<script src="../lucky-box-data.js?v=20261209a"></script>
+<script src="../sim-luck-box.js?v=20261209a"></script>
+<script>
+(function () {
+  document.getElementById('lb-main').hidden = false;
+  window.dispatchEvent(new Event('resize'));
+})();
+</script>
+<script src="../ui.js"></script>
+<script>UI.shell({page:'lucky-box',title:'행운의 상자 시뮬',sub:'뽑기 시뮬레이터'});</script>
+</body>
+</html>

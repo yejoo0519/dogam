@@ -1,3 +1,4 @@
+var __DVR=/\/en\//.test(location.pathname)?'../':'./';
 /* sim-luck.js — 종합 확률 시뮬 (Luckbox_ 이식 초안, 관리자 전용) */
 function switchTab(tab) {
   document.querySelectorAll('.lb-tabs .u-chip').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===tab); });
@@ -339,9 +340,9 @@ const PD_COUNTS = {star:1, moon:2, sun:3};
 const PD_NAMES = {star:'별의 펜던트', moon:'달의 펜던트', sun:'태양의 펜던트'};
 
 const PD_IMGS = {
-  star: './assets/sim-luck/img_4b9a35fc.jpg',
-  moon: './assets/sim-luck/img_4999383d.jpg',
-  sun: './assets/sim-luck/img_0af9c3ad.jpg'
+  star: __DVR+'assets/sim-luck/img_4b9a35fc.jpg',
+  moon: __DVR+'assets/sim-luck/img_4999383d.jpg',
+  sun: __DVR+'assets/sim-luck/img_0af9c3ad.jpg'
 };
 
 
@@ -516,9 +517,9 @@ const EV_BEST_2 = [
 
 
 const EV_IMGS = {
-  normal: './assets/sim-luck/img_b3c39eb9.jpg',
-  high: './assets/sim-luck/img_aac37b10.jpg',
-  best: './assets/sim-luck/img_b7b9aa21.jpg'
+  normal: __DVR+'assets/sim-luck/img_b3c39eb9.jpg',
+  high: __DVR+'assets/sim-luck/img_aac37b10.jpg',
+  best: __DVR+'assets/sim-luck/img_b7b9aa21.jpg'
 };
 function evRoll(pool){
   const total=pool.reduce((s,i)=>s+i.prob,0);
@@ -678,9 +679,9 @@ const EVB_HIGH_3 = [
 ];
 
 const EVB_IMGS = {
-  normal: './assets/sim-luck/img_472a6e5b.jpg',
-  high: './assets/sim-luck/img_8193d297.jpg',
-  best: './assets/sim-luck/img_e1bd88de.jpg'
+  normal: __DVR+'assets/sim-luck/img_472a6e5b.jpg',
+  high: __DVR+'assets/sim-luck/img_8193d297.jpg',
+  best: __DVR+'assets/sim-luck/img_e1bd88de.jpg'
 };
 const EVB_BEST_POOL = [
   {name:"공격력물약8",qty:10,prob:2},{name:"방어력물약8",qty:10,prob:2},{name:"체력물약8",qty:10,prob:2},

@@ -1,3 +1,4 @@
+var __DVR=/\/en\//.test(location.pathname)?'../':'./';
 /* Accessories/potions from the original PVE calculator CSV (champion claws excluded); not verified as current game data. */
 globalThis.JormData={
   "accessories": [
@@ -8,7 +9,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 3,
       "eva": 0,
-      "img": "./tem/57.png"
+      "img": __DVR+"tem/57.png"
     },
     {
       "n": "용의 발톱 +4",
@@ -17,7 +18,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 4,
       "eva": 0,
-      "img": "./tem/58.png"
+      "img": __DVR+"tem/58.png"
     },
     {
       "n": "전사의 발톱 +5",
@@ -26,7 +27,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 5,
       "eva": 0,
-      "img": "./tem/59.png"
+      "img": __DVR+"tem/59.png"
     },
     {
       "n": "전설의 발톱 +6",
@@ -35,7 +36,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 6,
       "eva": 0,
-      "img": "./tem/60.png"
+      "img": __DVR+"tem/60.png"
     },
     {
       "n": "전설의 발톱 +7",
@@ -62,7 +63,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 3,
-      "img": "./tem/63.png"
+      "img": __DVR+"tem/63.png"
     },
     {
       "n": "용의 깃털 +4",
@@ -71,7 +72,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 4,
-      "img": "./tem/64.png"
+      "img": __DVR+"tem/64.png"
     },
     {
       "n": "전사의 깃털 +5",
@@ -80,7 +81,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 5,
-      "img": "./tem/65.png"
+      "img": __DVR+"tem/65.png"
     },
     {
       "n": "전설의 깃털 +6",
@@ -89,7 +90,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 6,
-      "img": "./tem/66.png"
+      "img": __DVR+"tem/66.png"
     },
     {
       "n": "전설의 깃털 +7",
@@ -116,7 +117,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 9,
       "eva": 0,
-      "img": "./tem/169.png"
+      "img": __DVR+"tem/169.png"
     },
     {
       "n": "어둠 수호자의 발톱 +10",
@@ -125,7 +126,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 10,
       "eva": 0,
-      "img": "./tem/170.png"
+      "img": __DVR+"tem/170.png"
     },
     {
       "n": "어둠 수호자의 깃털 +9",
@@ -134,7 +135,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 9,
-      "img": "./tem/171.png"
+      "img": __DVR+"tem/171.png"
     },
     {
       "n": "어둠 수호자의 깃털 +10",
@@ -143,7 +144,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 10,
-      "img": "./tem/172.png"
+      "img": __DVR+"tem/172.png"
     },
     {
       "n": "어둠 수호자의 발톱 +11",
@@ -188,7 +189,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 13,
       "eva": 0,
-      "img": "./tem/643.png"
+      "img": __DVR+"tem/643.png"
     },
     {
       "n": "아르하의 발톱+14",
@@ -206,7 +207,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 13,
-      "img": "./tem/645.png"
+      "img": __DVR+"tem/645.png"
     },
     {
       "n": "아르하의 깃털+14",
@@ -224,7 +225,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 10,
       "eva": 5,
-      "img": "./tem/675.png"
+      "img": __DVR+"tem/675.png"
     },
     {
       "n": "아르하의 뿔+10",
@@ -233,7 +234,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 5,
       "eva": 5,
-      "img": "./tem/677.png"
+      "img": __DVR+"tem/677.png"
     },
     {
       "n": "아르하의 뿔+12",
@@ -260,7 +261,7 @@ globalThis.JormData={
       "def": 0.05,
       "crit": 0,
       "eva": 10,
-      "img": "./tem/755.png"
+      "img": __DVR+"tem/755.png"
     },
     {
       "n": "여신의 금관뿔",
@@ -269,7 +270,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 10,
-      "img": "./tem/819.png"
+      "img": __DVR+"tem/819.png"
     },
     {
       "n": "빛의 뿔(크리/체력)",
@@ -377,7 +378,7 @@ globalThis.JormData={
       "def": 0.1,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/918.png"
+      "img": __DVR+"tem/918.png"
     },
     {
       "n": "대지의 뿔 +14(방어/체력)",
@@ -386,7 +387,7 @@ globalThis.JormData={
       "def": 0.1,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/918.png"
+      "img": __DVR+"tem/918.png"
     },
     {
       "n": "물의 뿔 +14(체력/공격)",
@@ -395,7 +396,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/920.png"
+      "img": __DVR+"tem/920.png"
     },
     {
       "n": "물의 뿔 +14(체력/방어)",
@@ -404,7 +405,7 @@ globalThis.JormData={
       "def": 0.04,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/920.png"
+      "img": __DVR+"tem/920.png"
     },
     {
       "n": "불의 뿔 +14(공격/방어)",
@@ -413,7 +414,7 @@ globalThis.JormData={
       "def": 0.04,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/922.png"
+      "img": __DVR+"tem/922.png"
     },
     {
       "n": "불의 뿔 +14(공격/체력)",
@@ -422,7 +423,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/922.png"
+      "img": __DVR+"tem/922.png"
     },
     {
       "n": "대지의 뿔 +15(방어/공격)",
@@ -485,7 +486,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 10,
       "eva": 6,
-      "img": "./tem/945.png"
+      "img": __DVR+"tem/945.png"
     },
     {
       "n": "악몽 수호자의 보주+15(체력)",
@@ -494,7 +495,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/967.png"
+      "img": __DVR+"tem/967.png"
     },
     {
       "n": "황혼 수호자의 보주+15(공격)",
@@ -503,7 +504,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/968.png"
+      "img": __DVR+"tem/968.png"
     },
     {
       "n": "여명 수호자의 보주+15(방어)",
@@ -512,7 +513,7 @@ globalThis.JormData={
       "def": 0.15,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/969.png"
+      "img": __DVR+"tem/969.png"
     },
     {
       "n": "바람의 뿔 +14(체력/방어)",
@@ -521,7 +522,7 @@ globalThis.JormData={
       "def": 0.07,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/970.png"
+      "img": __DVR+"tem/970.png"
     },
     {
       "n": "바람의 뿔 +14(공격/방어)",
@@ -530,7 +531,7 @@ globalThis.JormData={
       "def": 0.07,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/970.png"
+      "img": __DVR+"tem/970.png"
     },
     {
       "n": "바람의 뿔 +14(공격/체력)",
@@ -539,7 +540,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/970.png"
+      "img": __DVR+"tem/970.png"
     },
     {
       "n": "바람의 뿔 +15(체력/방어)",
@@ -575,7 +576,7 @@ globalThis.JormData={
       "def": 0.07,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1021.png"
+      "img": __DVR+"tem/1021.png"
     },
     {
       "n": "악몽 수호자의 보주+16(체력)",
@@ -584,7 +585,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1046.png"
+      "img": __DVR+"tem/1046.png"
     },
     {
       "n": "황혼 수호자의 보주+16(공격)",
@@ -593,7 +594,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1047.png"
+      "img": __DVR+"tem/1047.png"
     },
     {
       "n": "여명 수호자의 보주+16(방어)",
@@ -602,7 +603,7 @@ globalThis.JormData={
       "def": 0.16,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1048.png"
+      "img": __DVR+"tem/1048.png"
     },
     {
       "n": "바람의 뿔 +16(체력/방어)",
@@ -611,7 +612,7 @@ globalThis.JormData={
       "def": 0.08,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1049.png"
+      "img": __DVR+"tem/1049.png"
     },
     {
       "n": "바람의 뿔 +16(공격/방어)",
@@ -620,7 +621,7 @@ globalThis.JormData={
       "def": 0.08,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1049.png"
+      "img": __DVR+"tem/1049.png"
     },
     {
       "n": "바람의 뿔 +16(공격/체력)",
@@ -629,7 +630,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1049.png"
+      "img": __DVR+"tem/1049.png"
     },
     {
       "n": "악몽 수호자의 보주+17(체력)",
@@ -638,7 +639,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1102.png"
+      "img": __DVR+"tem/1102.png"
     },
     {
       "n": "황혼 수호자의 보주+17(공격)",
@@ -647,7 +648,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1103.png"
+      "img": __DVR+"tem/1103.png"
     },
     {
       "n": "여명 수호자의 보주+17(방어)",
@@ -656,7 +657,7 @@ globalThis.JormData={
       "def": 0.17,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1104.png"
+      "img": __DVR+"tem/1104.png"
     },
     {
       "n": "바람의 뿔 +17(체력/방어)",
@@ -665,7 +666,7 @@ globalThis.JormData={
       "def": 0.08,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1105.png"
+      "img": __DVR+"tem/1105.png"
     },
     {
       "n": "바람의 뿔 +17(공격/방어)",
@@ -674,7 +675,7 @@ globalThis.JormData={
       "def": 0.08,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1105.png"
+      "img": __DVR+"tem/1105.png"
     },
     {
       "n": "바람의 뿔 +17(공격/체력)",
@@ -683,7 +684,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1105.png"
+      "img": __DVR+"tem/1105.png"
     },
     {
       "n": "대지의 뿔 +16(방어/공격)",
@@ -692,7 +693,7 @@ globalThis.JormData={
       "def": 0.1,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1130.png"
+      "img": __DVR+"tem/1130.png"
     },
     {
       "n": "대지의 뿔 +16(방어/체력)",
@@ -701,7 +702,7 @@ globalThis.JormData={
       "def": 0.1,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1130.png"
+      "img": __DVR+"tem/1130.png"
     },
     {
       "n": "물의 뿔 +16(체력/공격)",
@@ -710,7 +711,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1132.png"
+      "img": __DVR+"tem/1132.png"
     },
     {
       "n": "물의 뿔 +16(체력/방어)",
@@ -719,7 +720,7 @@ globalThis.JormData={
       "def": 0.06,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1132.png"
+      "img": __DVR+"tem/1132.png"
     },
     {
       "n": "불의 뿔 +16(공격/방어)",
@@ -728,7 +729,7 @@ globalThis.JormData={
       "def": 0.06,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1134.png"
+      "img": __DVR+"tem/1134.png"
     },
     {
       "n": "불의 뿔 +16(공격/체력)",
@@ -737,7 +738,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1134.png"
+      "img": __DVR+"tem/1134.png"
     },
     {
       "n": "대지의 뿔 +17(방어/공격)",
@@ -746,7 +747,7 @@ globalThis.JormData={
       "def": 0.11,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1130.png"
+      "img": __DVR+"tem/1130.png"
     },
     {
       "n": "대지의 뿔 +17(방어/체력)",
@@ -755,7 +756,7 @@ globalThis.JormData={
       "def": 0.11,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1130.png"
+      "img": __DVR+"tem/1130.png"
     },
     {
       "n": "물의 뿔 +17(체력/공격)",
@@ -764,7 +765,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1132.png"
+      "img": __DVR+"tem/1132.png"
     },
     {
       "n": "물의 뿔 +17(체력/방어)",
@@ -773,7 +774,7 @@ globalThis.JormData={
       "def": 0.06,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1132.png"
+      "img": __DVR+"tem/1132.png"
     },
     {
       "n": "불의 뿔 +17(공격/방어)",
@@ -782,7 +783,7 @@ globalThis.JormData={
       "def": 0.06,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1134.png"
+      "img": __DVR+"tem/1134.png"
     },
     {
       "n": "불의 뿔 +17(공격/체력)",
@@ -791,7 +792,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1134.png"
+      "img": __DVR+"tem/1134.png"
     },
     {
       "n": "바람의 뿔 +18(체력/방어)",
@@ -800,7 +801,7 @@ globalThis.JormData={
       "def": 0.09,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1202.png"
+      "img": __DVR+"tem/1202.png"
     },
     {
       "n": "바람의 뿔 +18(공격/방어)",
@@ -809,7 +810,7 @@ globalThis.JormData={
       "def": 0.09,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1202.png"
+      "img": __DVR+"tem/1202.png"
     },
     {
       "n": "바람의 뿔 +18(공격/체력)",
@@ -818,7 +819,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1202.png"
+      "img": __DVR+"tem/1202.png"
     },
     {
       "n": "악몽 수호자의 보주+18(체력)",
@@ -827,7 +828,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1205.png"
+      "img": __DVR+"tem/1205.png"
     },
     {
       "n": "황혼 수호자의 보주+18(공격)",
@@ -836,7 +837,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1206.png"
+      "img": __DVR+"tem/1206.png"
     },
     {
       "n": "여명 수호자의 보주+18(방어)",
@@ -845,7 +846,7 @@ globalThis.JormData={
       "def": 0.18,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1207.png"
+      "img": __DVR+"tem/1207.png"
     },
     {
       "n": "빛의 뿔 +18(크리/체력)",
@@ -854,7 +855,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 10,
       "eva": 0,
-      "img": "./tem/1209.png"
+      "img": __DVR+"tem/1209.png"
     },
     {
       "n": "빛의 뿔 +18(크리/공격)",
@@ -863,7 +864,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 10,
       "eva": 0,
-      "img": "./tem/1209.png"
+      "img": __DVR+"tem/1209.png"
     },
     {
       "n": "빛의 뿔 +18(크리/방어)",
@@ -872,7 +873,7 @@ globalThis.JormData={
       "def": 0.08,
       "crit": 10,
       "eva": 0,
-      "img": "./tem/1209.png"
+      "img": __DVR+"tem/1209.png"
     },
     {
       "n": "대지의 뿔 +18(방어/공격)",
@@ -881,7 +882,7 @@ globalThis.JormData={
       "def": 0.12,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1247.png"
+      "img": __DVR+"tem/1247.png"
     },
     {
       "n": "대지의 뿔 +18(방어/체력)",
@@ -890,7 +891,7 @@ globalThis.JormData={
       "def": 0.12,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1247.png"
+      "img": __DVR+"tem/1247.png"
     },
     {
       "n": "물의 뿔 +18(체력/공격)",
@@ -899,7 +900,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1249.png"
+      "img": __DVR+"tem/1249.png"
     },
     {
       "n": "물의 뿔 +18(체력/방어)",
@@ -908,7 +909,7 @@ globalThis.JormData={
       "def": 0.06,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1249.png"
+      "img": __DVR+"tem/1249.png"
     },
     {
       "n": "불의 뿔 +18(공격/방어)",
@@ -917,7 +918,7 @@ globalThis.JormData={
       "def": 0.06,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1251.png"
+      "img": __DVR+"tem/1251.png"
     },
     {
       "n": "불의 뿔 +18(공격/체력)",
@@ -926,7 +927,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1251.png"
+      "img": __DVR+"tem/1251.png"
     },
     {
       "n": "악몽 수호자의 보주+19(체력)",
@@ -935,7 +936,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1273.png"
+      "img": __DVR+"tem/1273.png"
     },
     {
       "n": "황혼 수호자의 보주+19(공격)",
@@ -944,7 +945,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1274.png"
+      "img": __DVR+"tem/1274.png"
     },
     {
       "n": "여명 수호자의 보주+19(방어)",
@@ -953,7 +954,7 @@ globalThis.JormData={
       "def": 0.19,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1275.png"
+      "img": __DVR+"tem/1275.png"
     },
     {
       "n": "바람의 뿔 +19(체력/방어)",
@@ -962,7 +963,7 @@ globalThis.JormData={
       "def": 0.09,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1276.png"
+      "img": __DVR+"tem/1276.png"
     },
     {
       "n": "바람의 뿔 +19(공격/방어)",
@@ -971,7 +972,7 @@ globalThis.JormData={
       "def": 0.09,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1276.png"
+      "img": __DVR+"tem/1276.png"
     },
     {
       "n": "바람의 뿔 +19(공격/체력)",
@@ -980,7 +981,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1276.png"
+      "img": __DVR+"tem/1276.png"
     },
     {
       "n": "대지의 뿔 +19(방어/공격)",
@@ -989,7 +990,7 @@ globalThis.JormData={
       "def": 0.13,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1306.png"
+      "img": __DVR+"tem/1306.png"
     },
     {
       "n": "대지의 뿔 +19(방어/체력)",
@@ -998,7 +999,7 @@ globalThis.JormData={
       "def": 0.13,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1306.png"
+      "img": __DVR+"tem/1306.png"
     },
     {
       "n": "물의 뿔 +19(체력/공격)",
@@ -1007,7 +1008,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1308.png"
+      "img": __DVR+"tem/1308.png"
     },
     {
       "n": "물의 뿔 +19(체력/방어)",
@@ -1016,7 +1017,7 @@ globalThis.JormData={
       "def": 0.06,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1308.png"
+      "img": __DVR+"tem/1308.png"
     },
     {
       "n": "불의 뿔 +19(공격/방어)",
@@ -1025,7 +1026,7 @@ globalThis.JormData={
       "def": 0.06,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1310.png"
+      "img": __DVR+"tem/1310.png"
     },
     {
       "n": "불의 뿔 +19(공격/체력)",
@@ -1034,7 +1035,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1310.png"
+      "img": __DVR+"tem/1310.png"
     },
     {
       "n": "악몽 수호자의 보주+20(체력)",
@@ -1043,7 +1044,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/20.png"
+      "img": __DVR+"tem/20.png"
     },
     {
       "n": "황혼 수호자의 보주+20(공격)",
@@ -1052,7 +1053,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/21.png"
+      "img": __DVR+"tem/21.png"
     },
     {
       "n": "여명 수호자의 보주+20(방어)",
@@ -1061,7 +1062,7 @@ globalThis.JormData={
       "def": 0.2,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/22.png"
+      "img": __DVR+"tem/22.png"
     },
     {
       "n": "바람의 뿔 +20(체력/방어)",
@@ -1070,7 +1071,7 @@ globalThis.JormData={
       "def": 0.1,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/13.png"
+      "img": __DVR+"tem/13.png"
     },
     {
       "n": "바람의 뿔 +20(공격/방어)",
@@ -1079,7 +1080,7 @@ globalThis.JormData={
       "def": 0.1,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/13.png"
+      "img": __DVR+"tem/13.png"
     },
     {
       "n": "바람의 뿔 +20(공격/체력)",
@@ -1088,7 +1089,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/13.png"
+      "img": __DVR+"tem/13.png"
     },
     {
       "n": "빛의 뿔 +20(크리/체력)",
@@ -1097,7 +1098,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 10,
       "eva": 0,
-      "img": "./tem/12.png"
+      "img": __DVR+"tem/12.png"
     },
     {
       "n": "빛의 뿔 +20(크리/공격)",
@@ -1106,7 +1107,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 10,
       "eva": 0,
-      "img": "./tem/12.png"
+      "img": __DVR+"tem/12.png"
     },
     {
       "n": "빛의 뿔 +20(크리/방어)",
@@ -1115,7 +1116,7 @@ globalThis.JormData={
       "def": 0.1,
       "crit": 10,
       "eva": 0,
-      "img": "./tem/12.png"
+      "img": __DVR+"tem/12.png"
     },
     {
       "n": "대지의 뿔 +20(방어/공격)",
@@ -1124,7 +1125,7 @@ globalThis.JormData={
       "def": 0.14,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1433.png"
+      "img": __DVR+"tem/1433.png"
     },
     {
       "n": "대지의 뿔 +20(방어/체력)",
@@ -1133,7 +1134,7 @@ globalThis.JormData={
       "def": 0.14,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1433.png"
+      "img": __DVR+"tem/1433.png"
     },
     {
       "n": "물의 뿔 +20(체력/공격)",
@@ -1142,7 +1143,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1435.png"
+      "img": __DVR+"tem/1435.png"
     },
     {
       "n": "물의 뿔 +20(체력/방어)",
@@ -1151,7 +1152,7 @@ globalThis.JormData={
       "def": 0.06,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1435.png"
+      "img": __DVR+"tem/1435.png"
     },
     {
       "n": "불의 뿔 +20(공격/방어)",
@@ -1160,7 +1161,7 @@ globalThis.JormData={
       "def": 0.06,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1437.png"
+      "img": __DVR+"tem/1437.png"
     },
     {
       "n": "불의 뿔 +20(공격/체력)",
@@ -1169,7 +1170,7 @@ globalThis.JormData={
       "def": 0.0,
       "crit": 0,
       "eva": 0,
-      "img": "./tem/1437.png"
+      "img": __DVR+"tem/1437.png"
     }
   ],
   "base": {

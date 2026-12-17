@@ -1,6 +1,7 @@
+var __DVR=/\/en\//.test(location.pathname)?'../':'./';
 (function () {
   'use strict';
-  var BASE = './assets/monsters/';
+  var BASE = __DVR+'assets/monsters/';
   var list = (window.DV1_MONSTERS || []).map(function (r) {
     return { no: r[0], name: r[1] || ('몬스터 #' + r[0]), type: r[2] || '', profile: !!r[3] };
   });

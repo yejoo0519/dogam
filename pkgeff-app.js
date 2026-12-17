@@ -1,3 +1,4 @@
+var __DVR=/\/en\//.test(location.pathname)?'../':'./';
 (function(root){
   'use strict';
   const GENERIC=/다이아|골드|Lv|레벨업|부화기|승천|정수|보석|결정|망치|합성석|꿈의 (공격|방어|체력)|강림|뽑기권|얼음 조각|사탕|물약|정기|치료제|디바인 스톤|해제권|뿔|장식|정령|토벌권|티켓|루비|확정권|변환권|스크롤|수정|파티클/;
@@ -58,7 +59,7 @@
   function iconHtml(line){
     const item=icons.items[line.name],code=item??(line.egg?icons.eggs[line.key]:null);
     if(code==null) return '';
-    const src=line.egg&&item==null?`dragon/${encodeURIComponent(code)}/profile/4.png`:`assets/items/${encodeURIComponent(code)}.webp`;
+    const src=line.egg&&item==null?`${__DVR}dragon/${encodeURIComponent(code)}/profile/4.png`:`${__DVR}assets/items/${encodeURIComponent(code)}.webp`;
     return `<img class="pe-ico" src="${src}" alt="" loading="lazy" decoding="async">`;
   }
   const BASIS_LABEL={market:'유저 거래 기준',ingame:'인게임 재화값 기준'};
@@ -144,7 +145,7 @@
       const title=pkg.custom||!pkg.url?escape(pkg.name):`<a href="${escape(pkg.url)}" target="_blank" rel="noopener noreferrer">${escape(pkg.name)} ↗</a>`;
       const badges=(pkg.always?'<span class="pkg-badge gold">상시</span>':onSale(pkg)?'<span class="pkg-badge gold">판매중</span>':'')+(pkg.custom?`<span class="pkg-badge">내 계산</span><button type="button" class="pe-del" data-delete="${escape(pkg.id)}">삭제</button>`:'');
       // 인게임 상점 배너가 있으면 이름 옆에 붙여서 패키지를 한눈에 구분할 수 있게 한다.
-      const banner=pkg.banner?`<div class="pe-banner"><img src="assets/pkg-banner/${escape(pkg.banner)}" alt="" loading="lazy" decoding="async"></div>`:'';
+      const banner=pkg.banner?`<div class="pe-banner"><img src="${__DVR}assets/pkg-banner/${escape(pkg.banner)}" alt="" loading="lazy" decoding="async"></div>`:'';
       return `<article class="pe-card" data-id="${escape(pkg.id)}"><div class="pe-card-head">${banner}<div class="pe-head-text"><div class="pe-title">${title}</div><div class="pe-meta">${period(pkg)}</div></div><div class="pe-badges">${badges}</div></div><div class="pe-chips">${c.lines.map(chipHtml).join('')}</div><div class="pe-result">${resultHtml(pkg.price,c)}</div></article>`;
     }).join('');
   }
@@ -459,7 +460,7 @@
     try{if(root.CalcCloud) root.CalcCloud.start(STORE);}catch(error){/* 계정 동기화 없이 진행 */}
     load();syncBasis();
     try{
-      const response=await fetch('./data/pkg-prices.json',{cache:'no-cache'});
+      const response=await fetch(__DVR+'data/pkg-prices.json',{cache:'no-cache'});
       if(!response.ok)throw Error('HTTP '+response.status);
       const source=await response.json();
       if(source.schemaVersion!==1||!Array.isArray(source.packages))throw Error('지원하지 않는 데이터 형식');

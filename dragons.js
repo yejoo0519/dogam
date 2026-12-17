@@ -75300,6 +75300,7 @@
       id: 713,
       name: {
         ko: "넵튠",
+        en: "Neptune",
       },
       aliases: {
         ko: [],
@@ -75392,6 +75393,7 @@
       id: 714,
       name: {
         ko: "아우로스",
+        en: "Auros",
       },
       aliases: {
         ko: [],
@@ -75531,6 +75533,7 @@
       id: 715,
       name: {
         ko: "노아",
+        en: "Noah",
       },
       aliases: {
         ko: [],
@@ -75670,6 +75673,7 @@
       id: 716,
       name: {
         ko: "고귀한 페트로아",
+        en: "Noble Patroa",
       },
       aliases: {
         ko: [],
@@ -75757,7 +75761,8 @@
     {
       "id": 717,
       "name": {
-        "ko": "블랙홀 드래곤"
+        "ko": "블랙홀 드래곤",
+        "en": "Black Hole Dragon"
       },
       "aliases": {
         "ko": [
@@ -75841,7 +75846,8 @@
     {
       "id": 718,
       "name": {
-        "ko": "크로마 블랙홀 드래곤"
+        "ko": "크로마 블랙홀 드래곤",
+        "en": "Chroma Black Hole Dragon"
       },
       "aliases": {
         "ko": [
@@ -75924,7 +75930,8 @@
     {
       "id": 719,
       "name": {
-        "ko": "힐드"
+        "ko": "힐드",
+        "en": "Hild"
       },
       "aliases": {
         "ko": []
@@ -76006,7 +76013,8 @@
     {
       "id": 720,
       "name": {
-        "ko": "크로마 힐드"
+        "ko": "크로마 힐드",
+        "en": "Chroma Hild"
       },
       "aliases": {
         "ko": []
@@ -76087,7 +76095,8 @@
     {
       "id": 721,
       "name": {
-        "ko": "에레보스"
+        "ko": "에레보스",
+        "en": "Erebos"
       },
       "aliases": {
         "ko": []
@@ -76169,7 +76178,8 @@
     {
       "id": 722,
       "name": {
-        "ko": "크로마 에레보스"
+        "ko": "크로마 에레보스",
+        "en": "Chroma Erebos"
       },
       "aliases": {
         "ko": []
@@ -76251,7 +76261,8 @@
     {
       "id": 723,
       "name": {
-        "ko": "클리드"
+        "ko": "클리드",
+        "en": "Clide"
       },
       "aliases": {
         "ko": []
@@ -76355,7 +76366,8 @@
     {
       "id": 724,
       "name": {
-        "ko": "말카르티스"
+        "ko": "말카르티스",
+        "en": "Malcartis"
       },
       "aliases": {
         "ko": []
@@ -76437,7 +76449,8 @@
     {
       "id": 725,
       "name": {
-        "ko": "데저티"
+        "ko": "데저티",
+        "en": "Deserty"
       },
       "aliases": {
         "ko": []
@@ -76519,7 +76532,8 @@
     {
       "id": 726,
       "name": {
-        "ko": "클라비스"
+        "ko": "클라비스",
+        "en": "Clavis"
       },
       "aliases": {
         "ko": []
@@ -76601,7 +76615,8 @@
     {
       "id": 727,
       "name": {
-        "ko": "니드호그"
+        "ko": "니드호그",
+        "en": "Nidhogg"
       },
       "aliases": {
         "ko": []

@@ -1,7 +1,44 @@
+// ── http 로 들어온 경우 https 로 이동 (http 에서는 로그인 암호화 기능이 동작하지 않음) ──
+(function(){
+  try {
+    var h = location.hostname;
+    if (location.protocol === 'http:' && (h === 'dbryong.com' || h === 'www.dbryong.com')) {
+      location.replace('https://dbryong.com' + location.pathname + location.search + location.hash);
+    }
+  } catch (e) {}
+})();
+
+// ── 옛 주소(yejoo0519.github.io) 저장 데이터 1회 이동 ──
+// dbryong.com 에서 처음 접속한 브라우저만, 옛 주소 쪽 이동 페이지를 한 번 거쳐 돌아옵니다.
+(function(){
+  try {
+    var h = location.hostname;
+    if (h !== 'dbryong.com' && h !== 'www.dbryong.com') return;
+    if (/\/move\.html$/.test(location.pathname)) return;
+    if (location.protocol !== 'https:') return; // http 이면 위에서 https 로 이동 중이므로 건너뜀
+    if (localStorage.getItem('dbr_moved')) return;
+    localStorage.setItem('dbr_moved', 'pending');
+    if (localStorage.getItem('dbr_moved') !== 'pending') return; // 저장소 차단 시 무한 이동 방지
+    document.documentElement.style.visibility = 'hidden';
+    location.replace('https://yejoo0519.github.io/dogam-move/?r=' +
+      encodeURIComponent(location.pathname + location.search + location.hash));
+  } catch (e) {}
+})();
+
+// ── FOUC 방지: 렌더링 전 data-theme 즉시 설정 ──
+(function(){
+  var t = localStorage.getItem('theme') || 'dark';
+  if (t === 'dark' || t === 'light' || t === 'beige') {
+    document.documentElement.setAttribute('data-theme', t);
+  }
+})();
+
+// 테마 관리
+const THEME_ASSET_BASE=new URL('../',document.currentScript.src).href;
 const THEMES = {
-  dark:  { name: '🌙 Dark',   file: '../theme-dark.css' },
-  light: { name: '☀️ Light', file: '../theme-light.css' },
-  beige: { name: '🍂 Beige', file: '../theme-beige.css' },
+  dark:  { name: '🌙 Dark',   file: THEME_ASSET_BASE+'theme-dark.css' },
+  light: { name: '☀️ Light', file: THEME_ASSET_BASE+'theme-light.css' },
+  beige: { name: '🍂 Beige', file: THEME_ASSET_BASE+'theme-beige.css' },
   custom:{ name: '🎨 Custom', file: null }
 };
 
@@ -9,7 +46,7 @@ function applyTheme(id, customVars) {
   const link = document.getElementById('theme-css');
   if(!link) return;
   if(id === 'custom' && customVars) {
-    link.href = '../theme-dark.css'; 
+    link.href = THEME_ASSET_BASE+'theme-dark.css'; // 베이스
     let style = document.getElementById('custom-theme-style');
     if(!style) { style = document.createElement('style'); style.id = 'custom-theme-style'; document.head.appendChild(style); }
     style.textContent = `:root {
@@ -30,7 +67,7 @@ function applyTheme(id, customVars) {
   } else {
     const style = document.getElementById('custom-theme-style');
     if(style) style.textContent = '';
-    link.href = THEMES[id]?.file || '../theme-dark.css';
+    link.href = THEMES[id]?.file || THEME_ASSET_BASE+'theme-dark.css';
   }
 }
 
@@ -46,7 +83,7 @@ function saveTheme(id, customVars) {
   applyTheme(id, customVars);
 }
 
-
+// 테마 설정 모달 열기
 function openThemeModal() {
   const existing = document.getElementById('theme-modal-overlay');
   if(existing) { existing.style.display = 'flex'; return; }
@@ -127,12 +164,12 @@ function applyCustom() {
     const el = document.getElementById(`cv-${k}`);
     if(el) vals[k] = el.value;
   });
-  
+  // text3, text4 자동 계산
   if(!vals.text3) vals.text3 = vals.text2;
   if(!vals.text4) vals.text4 = vals.text2;
   saveTheme('custom', vals);
   document.getElementById('theme-modal-overlay').style.display = 'none';
 }
 
-
+// 페이지 로드 시 테마 적용
 loadSavedTheme();

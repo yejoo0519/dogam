@@ -1,3 +1,4 @@
+var __DVR=/\/en\//.test(location.pathname)?'../':'./';
 /* dragon-draw.js — 드래곤 뽑기(픽업 / 프리미엄): 인게임 화면 배치 (800×480) + 결과 알 칸 + 드래곤 카드 + 확률 정보 */
 (function () {
   'use strict';
@@ -14,7 +15,7 @@
     var p = window.LB_IMG ? window.LB_IMG(name) : null;
     if (!p) return null;
     if (stage && p.indexOf('dragon/') === 0) p = p.replace(/\/profile\/\d+\.png$/, stage === 'adult' ? '/adult.webp' : '/profile/' + stage + '.png');
-    return './' + p;
+    return __DVR + p;
   }
   function elem(name) { return window.LB_ELEM ? window.LB_ELEM(name) : null; }
 
@@ -34,11 +35,11 @@
     return '<div class="dd-card">' +
       '<div class="dd-card-hd">' + esc(it.name) + '</div>' +
       '<div class="dd-card-img">' + (src ? '<img src="' + src + '" alt="">' : '') +
-      (ELI[e] ? '<img class="dd-card-el" src="./assets/spirit-pull/elem_' + ELI[e] + '.png" alt="' + esc(e) + '">' : '') + '</div>' +
+      (ELI[e] ? '<img class="dd-card-el" src="' + __DVR + 'assets/spirit-pull/elem_' + ELI[e] + '.png" alt="' + esc(e) + '">' : '') + '</div>' +
       '<div class="dd-card-row"><span>속성</span><b>' + esc(e || '-') + '</b></div>' +
       '<div class="dd-card-row"><span>확률</span><b>' + it.prob.toFixed(4) + '%</b></div>' +
       (it.pickup ? '<div class="dd-card-row"><span>구분</span><b class="pk">픽업 드래곤</b></div>' : '') +
-      '</div>' + (withOk ? '<button class="dd-ok" id="dd-ok" type="button"><img src="./assets/dragon-draw/bt_blue.png" alt=""><span>확인</span></button>' : '');
+      '</div>' + (withOk ? '<button class="dd-ok" id="dd-ok" type="button"><img src="' + __DVR + 'assets/dragon-draw/bt_blue.png" alt=""><span>확인</span></button>' : '');
   }
 
   function draw(n) {
@@ -55,7 +56,7 @@
     if (mode === 'pickup') pickDraws += n;
     last = got;
     var html = '';
-    if (n === 1) html = '<div class="dd-one"><img class="dd-one-glow" src="./assets/dragon-draw/glow_rotate.png" alt="">' + card(got[0]) + '</div>';
+    if (n === 1) html = '<div class="dd-one"><img class="dd-one-glow" src="' + __DVR + 'assets/dragon-draw/glow_rotate.png" alt="">' + card(got[0]) + '</div>';
     else got.forEach(function (it, j) {
       html += j < 5 ? tile(it, 162 + j * 93, 151, j) : tile(it, 111 + (j - 5) * 93, 238, j);
     });

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<script src="../en-messages.js?v=20261217"></script>
+<script src="../en-extra-messages.js?v=20261217"></script>
+<script src="../en-new-messages.js?v=20261217"></script>
+<script src="../en-locale.js?v=20261217"></script>
+<link rel="stylesheet" href="../en-locale.css?v=20261217">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>정령 합성 시뮬</title>
+<link id="theme-css" rel="stylesheet" href="../theme-dark.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../spirit-sim.css?v=20261208b">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<script src="../sb_config.js?v=20261126c"></script>
+</head>
+<body class="u">
+<div class="u-app">
+<main class="u-wrap">
+  <div class="u-page-t"><h1>정령 합성 시뮬</h1><span class="s">정령 진화 · 공식 확률 공지(26.11.12) 기준</span></div>
+
+  <nav class="u-seg solid sp-nav">
+    <a class="u-chip" href="./spirit-draw.html">정령 뽑기</a>
+    <a class="u-chip on" href="./spirit-evo.html">정령 합성</a>
+  </nav>
+
+
+  <div id="sp-main" hidden>
+  <div class="sp-mode" id="ev-mode">
+    <button class="sp-mode-b on" data-v="own" type="button"><span class="sp-mode-n">1</span><b>보유 옵션으로 합성</b><em>가진 재료 2마리 옵션을 넣으면 <br>결과 옵션 확률을 보여줘요</em></button>
+    <button class="sp-mode-b" data-v="want" type="button"><span class="sp-mode-n">2</span><b>원하는 옵션 역산</b><em>원하는 결과 옵션을 고르면 <br>필요한 재료 옵션을 찾아줘요</em></button>
+  </div>
+
+  <!-- 보유 옵션 -->
+  <div id="ev-own">
+    <section class="u-sec">
+      <div class="u-sec-hd">합성 설정</div>
+      <div class="u-sec-bd u-stack">
+        <div>
+          <div class="u-lbl">속성</div>
+          <div class="u-seg" id="ev-elem"></div>
+        </div>
+        <div>
+          <div class="u-lbl">결과 등급</div>
+          <div class="u-seg solid" id="ev-grade"></div>
+        </div>
+        <div class="sp-grid c2" id="ev-mats"></div>
+      </div>
+    </section>
+    <section class="u-sec">
+      <div class="u-sec-hd">외형 확률</div>
+      <div class="u-sec-bd"><div class="sp-looks" id="ev-looks"></div></div>
+    </section>
+    <section class="u-sec">
+      <div class="u-sec-hd">슬롯별 옵션 확률</div>
+      <div class="u-sec-bd"><div class="u-tbl-wrap" id="ev-slots"></div></div>
+    </section>
+    <section class="u-sec" id="ev-pat-sec">
+      <div class="u-sec-hd">주요 옵션 확률</div>
+      <div class="u-sec-bd"><div class="u-tbl-wrap" id="ev-pat"></div></div>
+    </section>
+    <section class="u-sec">
+      <div class="u-sec-hd">결과 옵션 확률</div>
+      <div class="u-sec-bd"><div id="ev-combos"></div></div>
+    </section>
+    <section class="u-sec">
+      <div class="u-sec-hd">합성해보기
+        <span class="u-row" style="gap:6px"><button class="u-btn sm" data-try="1">1회</button><button class="u-btn sm" data-try="10">10회</button></span>
+      </div>
+      <div class="u-sec-bd"><div class="sp-cards" id="ev-try"></div></div>
+    </section>
+  </div>
+
+  <!-- 원하는 옵션 -->
+  <div id="ev-want" hidden>
+    <section class="u-sec">
+      <div class="u-sec-hd">원하는 결과</div>
+      <div class="u-sec-bd u-stack">
+        <div>
+          <div class="u-lbl">결과 등급</div>
+          <div class="u-seg solid" id="wt-grade"></div>
+        </div>
+        <div id="wt-slots"></div>
+      </div>
+    </section>
+    <section class="u-sec">
+      <div class="u-sec-hd">필요한 재료 옵션 구성 <span class="u-note" style="font-weight:500" id="wt-meta"></span></div>
+      <div class="u-sec-bd"><div class="u-tbl-wrap" id="wt-list"></div>
+        <p class="u-tbl-note">재료 두 마리 옵션을 합친 구성입니다. 같은 구성이면 어느 재료에 어떤 옵션이 있든 확률은 같습니다.</p>
+      </div>
+    </section>
+  </div>
+
+  <p class="u-tbl-note">결과 슬롯마다 재료 옵션 중 하나를 균등하게 고르고, 6성 진화는 결과가 막플(1~3번 %, 4번 +)이면 한 번 다시 굴린 결과를 지급합니다 (공식 확률 정정 공지 기준). 체력 + 수치는 공·방 + 수치의 4배로 표시합니다.</p>
+  </div>
+</main>
+</div>
+<script src="../spirit-data.js?v=20261210a"></script>
+<script src="../spirit-evo.js?v=20261210a"></script>
+<script src="../ui.js"></script>
+<script>UI.shell({page:'spirit-evo',title:'정령 합성 시뮬',sub:'정령 시뮬레이터'});</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 
 <script src="../en-messages.js?v=20261217"></script>
 <script src="../en-extra-messages.js?v=20261217"></script>
-<script src="../en-new-messages.js?v=20261218"></script>
+<script src="../en-new-messages.js?v=20261218b"></script>
 <script src="../en-locale.js?v=20261217"></script>
 <link rel="stylesheet" href="../en-locale.css?v=20261217">
 <script src="../dragons.js"></script>
@@ -476,14 +476,6 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
     <div class="sec-bd">
       <div class="sim-cfg">
         <div>
-          <div class="cfg-lbl">모드</div>
-          <div class="colo-seg" role="group" aria-label="콜로세움 모드">
-            <button type="button" id="colo-mode-solo" onclick="setColoMode('solo')">솔로</button>
-            <button type="button" id="colo-mode-tag" onclick="setColoMode('tag')">태그</button>
-          </div>
-          <p class="sp-help" id="colo-mode-help"></p>
-        </div>
-        <div>
           <div class="cfg-lbl colo-attr-hd"><span>계산할 속성</span><span class="colo-attr-btns"><button type="button" onclick="coloAttrAll(true)">전체</button><button type="button" onclick="coloAttrAll(false)">해제</button></span></div>
           <div class="colo-attrs" id="colo-attrs"></div>
           <p class="sp-help">길드전 계산기 '내 용 정보'의 드래곤 중 고른 속성만 계산해요. 콜로세움은 주간 버프·디버프 없이 계산해요.</p>
@@ -503,6 +495,7 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
 <button class="btn-sim" id="sim-btn" onclick="runColoSim()">계산 실행</button>
 </aside>
 <main class="u-main" id="mainpane">
+<div class="calc-mode"><span class="calc-mode-lbl">콜로세움 모드</span><div class="sp-priority" role="group" aria-label="콜로세움 모드"><button type="button" id="colo-mode-solo" aria-pressed="true" onclick="setColoMode('solo')">솔로</button><button type="button" id="colo-mode-tag" aria-pressed="false" onclick="setColoMode('tag')">태그</button></div><span class="sp-help calc-mode-help" id="colo-mode-help"></span></div>
 <!-- ■ 내 스펙 탭 (보기 전용) -->
 <div id="tab-spec" class="tc active"><div class="ti">
   <div id="spec-view-wrap"><!-- renderSpecView()로 채워짐 --></div>
@@ -551,9 +544,12 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
 html:not(.colo-ok) .u-content{display:none!important}
 html.colo-ok .colo-noaccess{display:none}
 .colo-noaccess{padding:60px 20px;text-align:center;color:var(--dim);font-size:14px}
-.colo-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.colo-seg button{padding:9px 0;border:1px solid var(--bd);border-radius:8px;background:var(--sf2);color:var(--dim);font-weight:800;font-size:13px;cursor:pointer}
-.colo-seg button.on{border-color:var(--gold);color:var(--gold);background:rgba(224,177,91,.1)}
+/* 솔로 / 태그 모드 전환 — 정령 계산/배분 토글과 같은 모양 */
+.calc-mode{display:flex;align-items:center;gap:12px;padding:0 0 16px;flex-wrap:wrap}
+.calc-mode-lbl{font-size:12px;font-weight:700;color:var(--dim)}
+.calc-mode .sp-priority{flex:0 1 360px;margin-top:0}
+.calc-mode .sp-priority button{font-weight:700}
+.calc-mode-help{margin:0}
 .colo-attr-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .colo-attr-btns{display:flex;gap:4px}
 .colo-attr-btns button{padding:2px 8px;border:1px solid var(--bd);border-radius:999px;background:var(--sf2);color:var(--dim);font-size:11px;cursor:pointer}
@@ -656,6 +652,11 @@ function coloAttrCount(attr){
 }
 function setColoMode(m){
   if(m!=='solo'&&m!=='tag')return;
+  if(COLO_CFG.mode!==m){
+    const rs=document.getElementById('res-sec'),em=document.getElementById('res-sec-empty');
+    if(rs)rs.style.display='none';
+    if(em)em.style.display='';
+  }
   COLO_CFG.mode=m;coloSaveCfg();renderColoCfg();
 }
 function toggleColoAttr(a){
@@ -670,8 +671,8 @@ function coloAttrAll(on){
 }
 function renderColoCfg(){
   const solo=coloSolo();
-  document.getElementById('colo-mode-solo').classList.toggle('on',solo);
-  document.getElementById('colo-mode-tag').classList.toggle('on',!solo);
+  document.getElementById('colo-mode-solo').setAttribute('aria-pressed',String(solo));
+  document.getElementById('colo-mode-tag').setAttribute('aria-pressed',String(!solo));
   document.getElementById('colo-mode-help').textContent=solo
     ?'고른 속성의 드래곤 중 가장 높게 나오는 1마리와 그 세팅을 보여줘요.'
     :'고른 속성의 드래곤 중 3마리 조합과 각 세팅을 보여줘요.';

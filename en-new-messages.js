@@ -3666,6 +3666,7 @@ Object.assign(window.EN_MESSAGES,{
 "솔로 · 태그 · 버프 없음 · 관리자 전용": "Solo · Tag · No buffs · Admin only",
 "콜로세움 세팅": "Colosseum setup",
 "콜로세움 설정": "Colosseum settings",
+"콜로세움 모드": "Colosseum mode",
 "모드": "Mode",
 "솔로": "Solo",
 "태그": "Tag",

@@ -25,7 +25,6 @@ if (!globalThis.DV1_DRAGON_VIEWS) {
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="./theme.js"></script>
 <script src="./sb_config.js?v=20261126c"></script>
-<script src="./cham-access.js"></script>
 <style>
 
 .hd-icon{font-size:26px}.hd-t{font-size:15px;font-weight:800;color:var(--gold)}.hd-s{font-size:11px;color:var(--dim);margin-top:2px}
@@ -461,7 +460,6 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
 </head>
 <body class="u">
 <div class="u-app">
-<div class="colo-noaccess" id="colo-noaccess">관리자만 볼 수 있는 페이지입니다.</div>
 <div class="u-content">
 <aside class="u-setpane" id="setpane">
 <div class="sec">
@@ -547,9 +545,6 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
 
 <link rel="stylesheet" href="./spirit-input.css">
 <style>
-html:not(.colo-ok) .u-content{display:none!important}
-html.colo-ok .colo-noaccess{display:none}
-.colo-noaccess{padding:60px 20px;text-align:center;color:var(--dim);font-size:14px}
 /* 솔로 / 태그 모드 전환 — 정령 계산/배분 토글과 같은 모양 */
 .calc-mode{display:flex;align-items:center;gap:12px;padding:0 0 16px;flex-wrap:wrap}
 .calc-mode-lbl{font-size:12px;font-weight:700;color:var(--dim)}
@@ -872,12 +867,6 @@ function renderColoResult(deck,solo,attrs,tg,nList){
   document.getElementById('res-body-avg').innerHTML=`${summary}<p class="sp-help">${attrTxt} · ${sp('버프 없음')} · ${how}</p><div class="sp-guild-cards">${deck.map((r,i)=>coloCardHtml(r,i)).join('')}</div>`;
 }
 
-// 관리자 전용 (테스트 중)
-(async function(){
-  let ok=false;
-  try{ok=!!(typeof getUser==='function'&&getUser())&&await ChamAccess.isAdmin();}catch(_){}
-  if(ok)document.documentElement.classList.add('colo-ok');
-})();
 document.addEventListener('DOMContentLoaded',function(){
   try{renderColoCfg();}catch(e){console.error(e);}
   try{const dist=document.getElementById('guild-dist');const v=localStorage.getItem('dv1_guild_dist');if(v==='focus'||v==='even')dist.value=v;dist.onchange=()=>{try{localStorage.setItem('dv1_guild_dist',dist.value);}catch(e){}};}catch(e){}
@@ -892,7 +881,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <script>
 if (!globalThis.DV1_GUILD_READY) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
 
-UI.shell({page:'colo',title:'콜로세움 계산기',sub:'솔로 · 태그 · 버프 없음 · 관리자 전용',tasks:{
+UI.shell({page:'colo',title:'콜로세움 계산기',sub:'솔로 · 태그 · 버프 없음',tasks:{
   on:'spec', items:[['spec','내 스펙'],['dragon','내 용 정보'],['sim','콜로세움 세팅']],
   go:function(k){ if(typeof switchTab==='function') switchTab(k); }
 }});

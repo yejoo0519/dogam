@@ -56,6 +56,7 @@
       ['calculator',  EN ? 'Spirit calc'  : '정령 계산/배분', 'calculator.html'],
       ['spirit-peak', EN ? 'Spirit peak' : '정령 고점', 'spirit-peak.html'],
       ['pvp',         EN ? 'Guild war'    : '길드전', 'pvp.html'],
+      ['colo',        EN ? 'Colosseum'    : '콜로세움', 'colo.html'],
       ...(EN ? [['noob','Guild (new)','noob.html']] : []),
       ['cham', EN ? 'Champ' : '챔피언대전', null, null, [
         ['cham_auto',   EN ? 'Auto' : '자동', 'cham_auto.html'],

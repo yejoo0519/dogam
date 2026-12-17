@@ -3706,6 +3706,7 @@ Object.assign(window.EN_MESSAGES,{
 "길드전 계산기에서 수정": "Edit in Guild War Calculator",
 "왼쪽에서 모드와 속성을 고르고 [계산 실행]을 눌러주세요.": "Pick a mode and elements on the left, then press [Calculate].",
 "합계 비밸 · 백만": "Total B-Val · million",
+"평균 비밸": "Average B-Val",
 "비밸이 가장 높은 1마리입니다.": "The single dragon with the highest B-Val.",
 "TAR이 가장 높은 1마리입니다.": "The single dragon with the highest TAR.",
 "장신구·펜던트·젬 중복 제한을 적용합니다.": "Accessory, pendant and gem limits apply.",

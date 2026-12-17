@@ -852,6 +852,8 @@ function coloCardHtml(r,i){
   return `<article class="sp-result-card"><header><div class="sp-card-label"><span class="sp-rank">${i+1}</span>${identity}<span class="sp-buff-tag">${coloEsc(r.dragon.dtype)} · ${coloEsc(r.dragon.growth)} ${coloEsc(r.dragon.grade)}</span>${r.dragon._altNo?`<span class="sp-rsv-tag drsp-used">정령 ${r.dragon._altNo}</span>`:''}</div><div class="sp-metrics"><div class="is-primary"><small>비밸 · 백만</small><b>${(r.bv/1e6).toFixed(1)}</b></div><div><small>TAR</small><b>${tar===null?'—':tar.toFixed(1)}</b></div></div></header>
   <div class="sp-card-body"><div class="sp-equipment">${acc?.img?`<img src="${coloEsc(acc.img)}" alt="">`:''}<div><small>장신구 / 인챈트</small><strong>${coloEsc(r.accN)}</strong>${fmtAccEnc(r.enc)}</div></div><div><small>젬 배분</small><div class="gem-tags">${fmtGem(r.alloc)}</div></div><div><small>펜던트</small>${fmtPend(r.pend)}</div>${coloSpiritHtml(r.dragon)}<div class="sp-final-stats">${[['체력',r.fH,'hp'],['공격',r.fA,'atk'],['방어',r.fD,'def']].map(([l,n,k])=>`<div class="stat-${k}"><small>${l}</small><strong>${n.toLocaleString('ko-KR')}</strong></div>`).join('')}</div></div></article>`;
 }
+// 평균 비밸을 억 단위로 (예: 21억). 영문판은 B(10억) 단위
+function coloEok(v){return /\/en\//.test(location.pathname)?(v/1e9).toFixed(1)+'B':Math.floor(v/1e8)+'억';}
 function renderColoResult(deck,solo,attrs,tg,nList){
   document.getElementById('res-title').textContent=solo?'솔로 결과':'태그 결과';
   const sum=deck.reduce((t,r)=>t+r.bv,0);
@@ -866,7 +868,7 @@ function renderColoResult(deck,solo,attrs,tg,nList){
     :sp(dist==='focus'?'1등 드래곤의 비밸을 최대로 맞춘 뒤 2등·3등 순서로 맞춘 추천입니다.':'세 마리의 비밸 합계를 우선한 추천입니다.')+' '+sp('장신구·펜던트·젬 중복 제한을 적용합니다.');
   const summary=solo
     ?`<div class="sp-guild-summary colo-solo-sum"><div><small>모드</small><strong>솔로</strong></div><div><small>비밸 · 백만</small><strong>${(deck[0].bv/1e6).toFixed(1)}</strong></div></div>`
-    :`<div class="sp-guild-summary"><div><small>모드</small><strong>태그 ${deck.length}마리</strong></div><div><small>합계 비밸 · 백만</small><strong>${(sum/1e6).toFixed(1)}</strong></div><div><small>평균 비밸 · 백만</small><strong>${(sum/deck.length/1e6).toFixed(1)}</strong></div></div>`;
+    :`<div class="sp-guild-summary colo-solo-sum"><div><small>모드</small><strong>태그 ${deck.length}마리</strong></div><div><small>평균 비밸</small><strong>${coloEok(sum/deck.length)}</strong></div></div>`;
   document.getElementById('res-body-avg').innerHTML=`${summary}<p class="sp-help">${attrTxt} · ${sp('버프 없음')} · ${how}</p><div class="sp-guild-cards">${deck.map((r,i)=>coloCardHtml(r,i)).join('')}</div>`;
 }
 

@@ -495,8 +495,6 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
           <div class="colo-attrs" id="colo-attrs"></div>
           <p class="sp-help">길드전 계산기 '내 용 정보'의 드래곤 중 고른 속성만 계산해요. 콜로세움은 주간 버프·디버프 없이 계산해요.</p>
         </div>
-        <div>
-          <div class="cfg-lbl">추천 기준</div><select id="guild-priority" aria-label="추천 기준"><option value="bv">비밸 우선</option><option value="tar">TAR 우선</option></select><p class="sp-help" id="guild-priority-note">모든 등급의 TAR은 같은 타입의 최고 세팅(버프 없음) 대비 점수입니다.</p></div>
         <div id="colo-dist-row"><div class="cfg-lbl">분배 방식</div><select id="guild-dist" aria-label="분배 방식"><option value="even">균등분배</option><option value="focus">몰빵</option></select><p class="sp-help">균등분배는 3마리 합계가 가장 높게, 몰빵은 1등을 최대로 맞춘 뒤 2등·3등 순서로 맞춰요.</p></div>
         <div><div class="cfg-lbl">인챈트 옵션</div>
           <div class="radio-opts">
@@ -816,7 +814,7 @@ function runColoSim(){
         if(!list.length)throw new Error('고른 속성에 정령이 입력된 용이 없습니다. 길드전 계산기 내 용 정보에서 정령을 입력하세요.');
         if(list.length<need)throw new Error('태그는 고른 속성에 정령이 입력된 용이 세 마리 이상 있어야 합니다.');
       }
-      const score=r=>typeof guildScore==='function'?guildScore(r):r.bv;
+      const score=r=>r.bv; // 콜로세움은 비밸 기준만
       const tot=d=>!solo&&guildDistMode()==='focus'?[...d.map(o=>score(o)).sort((x,y)=>y-x),d.reduce((t,o)=>t+o.bv,0)]:[d.reduce((t,o)=>t+score(o),0),d.reduce((t,o)=>t+o.bv,0)];
       const lexGt=(x,y)=>{for(let i=0;i<x.length;i++){if(x[i]>y[i])return true;if(x[i]<y[i])return false;}return false;};
       let deck;
@@ -858,7 +856,7 @@ function coloCardHtml(r,i){
   const tar=typeof tarPercent==='function'?tarPercent(r.bv,r.dragon.dtype,r.buff):null;
   const portrait=getDragonImgUrl(r.dragon.name);
   const identity=`<div class="sp-dragon-identity"><span class="sp-dragon-portrait">${portrait?`<img src="${coloEsc(portrait)}" alt="${coloEsc(dragonDispName(r.dragon))}" onerror="this.hidden=true">`:''}</span><div class="sp-dragon-text"><strong>${coloEsc(dragonDispName(r.dragon))}</strong><span class="sp-dragon-attr">${r.dragon.attr?`<img src="${coloEsc(elIcon(r.dragon.attr))}" alt="" onerror="this.hidden=true">${coloEsc(r.dragon.attr)}`:'속성 미확인'}</span></div></div>`;
-  return `<article class="sp-result-card"><header><div class="sp-card-label"><span class="sp-rank">${i+1}</span>${identity}<span class="sp-buff-tag">${coloEsc(r.dragon.dtype)} · ${coloEsc(r.dragon.growth)} ${coloEsc(r.dragon.grade)}</span>${r.dragon._altNo?`<span class="sp-rsv-tag drsp-used">정령 ${r.dragon._altNo}</span>`:''}</div><div class="sp-metrics"><div class="${guildPriority==='bv'?'is-primary':''}"><small>비밸 · 백만</small><b>${(r.bv/1e6).toFixed(1)}</b></div><div class="${guildPriority==='tar'?'is-primary':''}"><small>TAR</small><b>${tar===null?'—':tar.toFixed(1)}</b></div></div></header>
+  return `<article class="sp-result-card"><header><div class="sp-card-label"><span class="sp-rank">${i+1}</span>${identity}<span class="sp-buff-tag">${coloEsc(r.dragon.dtype)} · ${coloEsc(r.dragon.growth)} ${coloEsc(r.dragon.grade)}</span>${r.dragon._altNo?`<span class="sp-rsv-tag drsp-used">정령 ${r.dragon._altNo}</span>`:''}</div><div class="sp-metrics"><div class="is-primary"><small>비밸 · 백만</small><b>${(r.bv/1e6).toFixed(1)}</b></div><div><small>TAR</small><b>${tar===null?'—':tar.toFixed(1)}</b></div></div></header>
   <div class="sp-card-body"><div class="sp-equipment">${acc?.img?`<img src="${coloEsc(acc.img)}" alt="">`:''}<div><small>장신구 / 인챈트</small><strong>${coloEsc(r.accN)}</strong>${fmtAccEnc(r.enc)}</div></div><div><small>젬 배분</small><div class="gem-tags">${fmtGem(r.alloc)}</div></div><div><small>펜던트</small>${fmtPend(r.pend)}</div>${coloSpiritHtml(r.dragon)}<div class="sp-final-stats">${[['체력',r.fH,'hp'],['공격',r.fA,'atk'],['방어',r.fD,'def']].map(([l,n,k])=>`<div class="stat-${k}"><small>${l}</small><strong>${n.toLocaleString('ko-KR')}</strong></div>`).join('')}</div></div></article>`;
 }
 function renderColoResult(deck,solo,attrs,tg,nList){
@@ -871,8 +869,8 @@ function renderColoResult(deck,solo,attrs,tg,nList){
     :attrs.length===DRAGON_CATS.length?sp('전체 속성'):attrs.map(sp).join(' · ');
   const dist=document.getElementById('guild-dist')?.value||'even';
   const how=solo
-    ?sp(guildPriority==='tar'?'TAR이 가장 높은 1마리입니다.':'비밸이 가장 높은 1마리입니다.')
-    :sp(dist==='focus'?(guildPriority==='tar'?'1등 드래곤의 TAR을 최대로 맞춘 뒤 2등·3등 순서로 맞춘 추천입니다.':'1등 드래곤의 비밸을 최대로 맞춘 뒤 2등·3등 순서로 맞춘 추천입니다.'):(guildPriority==='tar'?'세 마리의 TAR 합계를 우선한 추천입니다.':'세 마리의 비밸 합계를 우선한 추천입니다.'))+' '+sp('장신구·펜던트·젬 중복 제한을 적용합니다.');
+    ?sp('비밸이 가장 높은 1마리입니다.')
+    :sp(dist==='focus'?'1등 드래곤의 비밸을 최대로 맞춘 뒤 2등·3등 순서로 맞춘 추천입니다.':'세 마리의 비밸 합계를 우선한 추천입니다.')+' '+sp('장신구·펜던트·젬 중복 제한을 적용합니다.');
   const summary=solo
     ?`<div class="sp-guild-summary colo-solo-sum"><div><small>모드</small><strong>솔로</strong></div><div><small>비밸 · 백만</small><strong>${(deck[0].bv/1e6).toFixed(1)}</strong></div></div>`
     :`<div class="sp-guild-summary"><div><small>모드</small><strong>태그 ${deck.length}마리</strong></div><div><small>합계 비밸 · 백만</small><strong>${(sum/1e6).toFixed(1)}</strong></div><div><small>평균 비밸 · 백만</small><strong>${(sum/deck.length/1e6).toFixed(1)}</strong></div></div>`;
@@ -887,6 +885,7 @@ function renderColoResult(deck,solo,attrs,tg,nList){
 })();
 document.addEventListener('DOMContentLoaded',function(){
   try{renderColoCfg();}catch(e){console.error(e);}
+  try{const dist=document.getElementById('guild-dist');const v=localStorage.getItem('dv1_guild_dist');if(v==='focus'||v==='even')dist.value=v;dist.onchange=()=>{try{localStorage.setItem('dv1_guild_dist',dist.value);}catch(e){}};}catch(e){}
   try{renderDragonGallery();}catch(e){}
 });
 </script>
@@ -894,7 +893,6 @@ document.addEventListener('DOMContentLoaded',function(){
 </div>
 </div>
 <script src="../tar-db.js"></script>
-<script src="../guild-results.js"></script>
 <script src="../ui.js"></script>
 <script>
 if (!globalThis.DV1_GUILD_READY) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");

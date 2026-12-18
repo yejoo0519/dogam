@@ -76739,3 +76739,20 @@
     Object.defineProperty(root, 'DV1_DRAGONS', {value:data, writable:false, configurable:false});
   }
 })(globalThis);
+
+/* 이름 검색: 한글 이름 + 영문 이름(대소문자·띄어쓰기 무시) — EN/JA 도감·티어·레이드 검색용 */
+(function(root){
+  var map=null;
+  function enName(ko){
+    if(!map){map={};var recs=(root.DV1_DRAGONS&&root.DV1_DRAGONS.records)||[];
+      recs.forEach(function(r){if(r&&r.name&&r.name.ko&&r.name.en)map[r.name.ko]=r.name.en;});}
+    ko=String(ko||'');
+    return map[ko]||map[ko+' 드래곤']||map[ko.replace(/ ?드래곤$/,'')]||'';
+  }
+  function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,'');}
+  root.DV1_nameEn=enName;
+  root.DV1_nameMatch=function(ko,q){
+    q=norm(q);if(!q)return true;
+    return norm(ko).indexOf(q)>=0||norm(enName(ko)).indexOf(q)>=0;
+  };
+})(globalThis);

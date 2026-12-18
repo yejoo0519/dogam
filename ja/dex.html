@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="../ja-messages.js?v=20261218b"></script>
 <script src="../ja-locale.js?v=20261218b"></script>
-<script src="../dragons.js"></script>
+<script src="../dragons.js?v=20261219"></script>
 <script src="../cham-rules.js"></script>
 <script src="../dragon-views.js"></script>
 <script>
@@ -347,7 +347,7 @@ function statFilterPass(d){
 
 function getFiltered(){
   return dexData.filter(d => {
-    if(filterName && !d.n.includes(filterName)) return false;
+    if(filterName && !DV1_nameMatch(d.n, filterName)) return false;
     if(filterElems.size > 0 && !filterElems.has(d.e)) return false;
     if(filterTypes.size > 0 && !filterTypes.has(d.t)) return false;
     if(filterLv.size > 0 && !filterLv.has(d.lv?"O":"X")) return false;

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="../ja-messages.js?v=20261218b"></script>
 <script src="../ja-locale.js?v=20261218b"></script>
-<script src="../dragons.js"></script>
+<script src="../dragons.js?v=20261219"></script>
 <script src="../cham-rules.js"></script>
 <script src="../dragon-views.js"></script>
 <script>
@@ -333,7 +333,7 @@ function render(){
     let list=data.filter(d=>d.e===elem);
     if(tTFilters.size>0) list=list.filter(d=>tTFilters.has(d.t));
     if(lvFilters.size>0) list=list.filter(d=>lvFilters.has(d.lv));
-    if(q) list=list.filter(d=>d.n.includes(q));
+    if(q) list=list.filter(d=>DV1_nameMatch(d.n,q));
     if(gMin!=null) list=list.filter(d=>d.g>=gMin-1e-9);
     if(gMax!=null) list=list.filter(d=>d.g<=gMax+1e-9);
     if(!list.length) return;

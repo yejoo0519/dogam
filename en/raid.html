@@ -7,7 +7,7 @@
 <script src="../en-new-messages.js?v=20261217"></script>
 <script src="../en-locale.js?v=20261217"></script>
 <link rel="stylesheet" href="../en-locale.css?v=20261217">
-<script src="../dragons.js"></script>
+<script src="../dragons.js?v=20261219"></script>
 <script src="../cham-rules.js"></script>
 <script src="../dragon-views.js"></script>
 <script src="../raid-tools.js?v=20261125"></script>
@@ -743,11 +743,11 @@ function handleBulkInput(e, playerIdx) {
  if(val.includes(',')) {
  const names = val.split(',').map(n=>n.trim()).filter(n=>n);
  names.forEach(query =>{
- const d = transcendDragons.find(x =>x.n === query) || transcendDragons.find(x =>x.n.includes(query));
+ const d = transcendDragons.find(x =>x.n === query) || transcendDragons.find(x =>DV1_nameMatch(x.n, query));
  if(d) addDragon(playerIdx, d.n);
  });
  } else {
- const d = transcendDragons.find(x =>x.n === val) || transcendDragons.find(x =>x.n.includes(val));
+ const d = transcendDragons.find(x =>x.n === val) || transcendDragons.find(x =>DV1_nameMatch(x.n, val));
  if(d) addDragon(playerIdx, d.n);
  }
  document.getElementById('search-'+playerIdx).value = '';
@@ -763,7 +763,7 @@ function resetPlayer(playerIdx) {
 function showAC(playerIdx, query) {
  const ac = document.getElementById('ac-'+playerIdx);
  const results = query
- ? transcendDragons.filter(d =>d.n.includes(query)).slice(0, 20)
+ ? transcendDragons.filter(d =>DV1_nameMatch(d.n, query)).slice(0, 20)
  : transcendDragons.slice(0, 20);
  if(!results.length) { ac.classList.remove('open'); return; }
  ac.innerHTML = results.map(d =>`<div class="ac-item" onmousedown="addDragon(${playerIdx}, '${d.n.replace(/'/g,"\'")}')">${d.n}

@@ -1,4 +1,4 @@
-var __DVR=/\/en\//.test(location.pathname)?'../':'./';
+var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
 /* sim-luck-img.js — 종합 확률 시뮬 결과 이름 옆에 아이템/드래곤 이미지 붙이기
    이름 → 이미지 경로 표 (item-data.js · dragons.js 기준으로 미리 뽑아 둠, 없는 이름은 이미지 없이 표시) */
 (function () {

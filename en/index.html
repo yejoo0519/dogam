@@ -294,6 +294,11 @@
                         font-weight: 800; font-size: 11px; }
     .mobile-logo-text { font-size: 13px; font-weight: 700; }
     .mobile-actions { display: flex; gap: 4px; }
+    .lang-wrap{position:relative;display:inline-flex}
+    .lang-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;display:flex;flex-direction:column;min-width:96px;padding:4px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--border);box-shadow:var(--shadow)}
+    .lang-menu[hidden]{display:none}
+    .lang-menu a{padding:8px 10px;border-radius:7px;font-size:13px;font-weight:600;color:inherit;text-decoration:none;white-space:nowrap}
+    .lang-menu a:hover{background:rgba(127,127,127,.14)}
     .icon-btn { width: 32px; height: 32px; border-radius: 999px;
                 border: 1px solid var(--border); background: var(--bg2);
                 color: var(--text2); font-size: 12px;
@@ -402,7 +407,7 @@
     </div>
     <div class="mobile-actions">
       <a href="../manual.html" class="icon-btn" target="_blank" rel="noopener" style="width:auto;padding:0 11px;font-size:12px;font-weight:600;white-space:nowrap">Manual</a>
-      <a href="../index.html" class="icon-btn">🌐</a>
+      <span class="lang-wrap"><button type="button" class="icon-btn" onclick="toggleLangMenu(event)" aria-label="Language">🌐</button><div class="lang-menu" hidden><a href="../index.html">한국어</a><a href="../ja/index.html">日本語</a></div></span>
       <button class="icon-btn" onclick="openThemeModal()">🎨</button>
       <button class="icon-btn" id="mob-auth-icon" onclick="handleMobAuth()">👤</button>
     </div>
@@ -413,6 +418,7 @@
     <a href="./index.html" class="site-logo" aria-label="DBRyong"><span class="logo-db">DB</span><span class="logo-text">DBRyong</span></a>
     <a href="../manual.html" class="pill-btn" target="_blank" rel="noopener">📖 Manual (KR)</a>
     <a href="../index.html" class="pill-btn">🌐 한국어</a>
+    <a href="../ja/index.html" class="pill-btn">🌐 日本語</a>
     <button class="pill-btn" onclick="openThemeModal()">🎨 Theme</button>
     <div id="pc-auth" style="display:flex;gap:6px;align-items:center;margin-left:4px"></div>
   </div>
@@ -853,5 +859,6 @@
   })();
 </script>
 
+<script>function toggleLangMenu(e){e.stopPropagation();const m=e.currentTarget.nextElementSibling;m.hidden=!m.hidden;}document.addEventListener('click',()=>document.querySelectorAll('.lang-menu').forEach(m=>m.hidden=true));</script>
 </body>
 </html>

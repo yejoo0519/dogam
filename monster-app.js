@@ -1,4 +1,4 @@
-var __DVR=/\/en\//.test(location.pathname)?'../':'./';
+var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
 (function () {
   'use strict';
   var BASE = __DVR+'assets/monsters/';

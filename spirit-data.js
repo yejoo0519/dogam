@@ -1,4 +1,4 @@
-var __DVR=/\/en\//.test(location.pathname)?'../':'./';
+var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
 /* spirit-data.js — 정령 뽑기/진화 시뮬 공통 데이터
    확률 출처: 공식 공지 dragonvillage.net/notice/20833 · 20836 (26.11.12 기준) */
 (function (w) {

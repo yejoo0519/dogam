@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script src="../ja-messages.js?v=20261218"></script>
+<script src="../ja-locale.js?v=20261218"></script>
+<script src="../dragons.js"></script>
+<script src="../cham-rules.js"></script>
+<script src="../dragon-views.js"></script>
+<script>
+if (!globalThis.DV1_DRAGON_VIEWS) {
+  document.addEventListener('DOMContentLoaded', function () {
+    var warning = document.createElement('div');
+    warning.setAttribute('role', 'alert');
+    warning.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#171b25;color:#fff;padding:48px;font:18px/1.8 sans-serif';
+    warning.textContent = '드래곤 데이터를 불러오지 못해 페이지를 시작하지 않았습니다. 새로고침하거나 사이트 관리자에게 문의해 주세요.';
+    document.body.appendChild(warning);
+  });
+}
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSS / SS 랭킹</title>
+<link id="theme-css" rel="stylesheet" href="../theme-dark.css">
+<link rel="stylesheet" href="../ui.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<style>
+
+/* ── 상단 탭바 (다른 페이지와 동일) ── */
+
+/* ── 페이지 헤더 ── */
+#page-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+#page-head h1{font-size:21px;font-weight:700;color:var(--text);letter-spacing:-0.01em}
+#count{font-size:13px;color:var(--text3);font-variant-numeric:tabular-nums}
+
+/* ── 컨트롤 ── */
+#controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;background:var(--sf2);border:1px solid var(--bd2);border-radius:8px;padding:3px;gap:2px}
+.seg button{padding:8px 17px;border:none;border-radius:7px;background:none;color:var(--text3);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:color 0.12s,background 0.12s;letter-spacing:0.01em}
+.seg button:hover{color:var(--text2)}
+.seg button.active{background:var(--sf);color:var(--gold);box-shadow:none}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+#elem-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.etag{display:inline-flex;align-items:center;gap:5px;padding:6px 12px 6px 7px;border-radius:6px;font-size:12.5px;font-weight:600;border:1px solid var(--bd2);background:var(--sf);color:var(--dim);cursor:pointer;font-family:inherit;transition:border-color 0.12s,color 0.12s}
+#e-all{padding:6px 13px}
+.etag:hover{border-color:var(--accent-border);color:var(--text)}
+.etag .eic{width:18px;height:18px;max-width:none;border-radius:4px;object-fit:cover;flex-shrink:0}
+.etag.active{background:var(--accent-bg);border-color:var(--gold);color:var(--gold)}
+.etag:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* ── 표 ── */
+#tbl-wrap{border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--sf)}
+#tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:700px}
+thead th{background:var(--sf2);padding:10px;font-size:11.5px;font-weight:600;color:var(--dimmer);text-align:center;white-space:nowrap;border-bottom:1px solid var(--border)}
+thead th.left{text-align:left}
+tbody td{padding:10px;text-align:center;color:var(--text);border-bottom:1px solid var(--border2);vertical-align:middle;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{border-left:3px solid var(--el,transparent)}
+tbody tr:hover td{background:var(--bg3)}
+td.left{text-align:left;white-space:nowrap}
+
+.rk{font-size:13px;font-weight:700;color:var(--dimmer)}
+.rk.top{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--accent-bg);color:var(--gold)}
+.dragon-img{width:38px;height:38px;max-width:none;border-radius:7px;object-fit:cover;display:block;margin:0 auto;background:var(--sf2)}
+.img-placeholder{width:38px;height:38px;border-radius:7px;background:var(--bg3);border:1px dashed var(--border3);margin:0 auto}
+.dname{font-size:13.5px;font-weight:600;color:var(--text)}
+.skill-ic{width:18px;height:18px;max-width:none;margin-left:5px;vertical-align:-3px}
+.elem-ic{width:24px;height:24px;max-width:none;border-radius:5px;object-fit:cover;display:block;margin:0 auto}
+.elem-ic-none{width:24px;height:24px;border-radius:5px;background:var(--bg3);margin:0 auto}
+.s-hp{color:var(--hp)}
+.s-atk{color:var(--atk)}
+.s-def{color:var(--def)}
+.lv{font-size:12px;color:var(--dim)}
+.raw{font-size:12px;color:var(--dim);white-space:nowrap}
+
+/* Eval — 이 표에서 유일하게 강조하는 열. 막대 길이 = 1위 대비 비율 */
+td.ev-cell{padding:0;width:118px}
+.ev{position:relative;display:flex;align-items:center;justify-content:flex-end;height:36px;padding:0 10px;margin:0 6px;border-radius:6px;overflow:hidden}
+.ev::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w,0%);background:var(--ev-bar);border-radius:6px}
+.ev span{position:relative;font-size:14px;font-weight:700;color:var(--ev)}
+
+#empty{padding:48px 16px;text-align:center;color:var(--dim);font-size:14px}
+
+/* ── 모바일 ── */
+.m-only{display:none}
+@media(max-width:640px){
+
+  #page-head h1{font-size:19px}
+  table{min-width:0}
+  thead{display:none}
+  tbody tr{display:block;padding:9px 10px 10px;border-bottom:1px solid var(--border2)}
+  tbody td{display:none}
+  .m-only{display:block}
+  .m-top{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+  .m-top .dragon-img,.m-top .img-placeholder{margin:0;flex-shrink:0}
+  .m-name{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .m-rank{min-width:28px;font-size:13px;font-weight:700;color:var(--text3);font-variant-numeric:tabular-nums}
+  .m-rank.top{display:inline-flex;align-items:center;justify-content:center;height:22px;border-radius:11px;background:var(--accent-bg);color:var(--accent)}
+  .m-stats{display:flex;gap:0;background:var(--sf2);border-radius:8px;padding:6px 0}
+  .m-cell{flex:1;text-align:center;font-variant-numeric:tabular-nums}
+  .m-cell b{display:block;font-size:10.5px;font-weight:500;color:var(--text4);letter-spacing:0.02em}
+  .m-cell span{display:block;font-size:13.5px;font-weight:600;margin-top:1px}
+  .m-raw{margin-top:7px;font-size:11.5px;color:var(--text4);text-align:center;font-variant-numeric:tabular-nums}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="u">
+<div class="u-app">
+<main class="u-wrap full">
+<div id="page-head">
+  <h1>SSS / SS 랭킹</h1>
+  <span id="count"></span>
+</div>
+
+<div id="controls">
+  <div class="seg" id="seg-grade">
+    <button class="active" data-grade="SSS" onclick="setGrade('SSS')">SSS</button>
+    <button data-grade="SS" onclick="setGrade('SS')">SS</button>
+  </div>
+  <div class="seg" id="seg-lv">
+    <button class="active" data-lv="45" onclick="setLv(45)">Lv.45</button>
+    <button data-lv="21" onclick="setLv(21)">Lv.21</button>
+  </div>
+</div>
+
+<div id="elem-row"></div>
+
+<div id="tbl-wrap">
+  <div id="tbl-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:44px">순위</th>
+          <th style="width:46px"></th>
+          <th class="left">드래곤</th>
+          <th style="width:38px">속성</th>
+          <th style="width:44px">레벨</th>
+          <th style="width:56px">HP</th>
+          <th style="width:56px">ATK</th>
+          <th style="width:56px">DEF</th>
+          <th style="width:118px">Eval</th>
+          <th style="width:150px">기본 / 성장</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div id="empty" style="display:none">조건에 맞는 드래곤이 없습니다. 속성 필터를 풀어보세요.</div>
+</div>
+
+<script>
+if (!globalThis.DV1_DRAGON_VIEWS) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
+
+const sssData=DV1_DRAGON_VIEWS.rankingRows('sss','SSS');
+
+const ssData=DV1_DRAGON_VIEWS.rankingRows('sss','SS');
+
+const imgMap=DV1_DRAGON_VIEWS.rankingImages();
+
+
+
+const ELEMS=["땅","물","불","바람","빛","어둠","황혼","여명","악몽"];
+
+// 속성 색 — 3개 테마 배경 모두에서 읽히는 중간 톤
+const elemColors={
+  "땅":"#d4863a","물":"#4a90d9","불":"#e05252","바람":"#4caf6d","빛":"#f0a92e",
+  "어둠":"#8b6ede","황혼":"#d1568f","여명":"#c08a6a","악몽":"#a05fd0"
+};
+
+const skillIcons={
+  boom:'https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/icon/boom.png',
+  def:'https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/icon/DEF.png'
+};
+const skillNames={boom:'폭스',def:'방확'};
+
+const elemIcons={
+  "땅":"https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/icon/11.png",
+  "물":"https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/icon/12.png",
+  "불":"https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/icon/13.png",
+  "바람":"https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/icon/14.png",
+  "빛":"https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/icon/84.png",
+  "어둠":"https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/icon/87.png",
+  "황혼":"https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/icon/487.png",
+  "여명":"https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/icon/486.png",
+  "악몽":"https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/icon/488.png"
+};
+
+let grade='SSS', lvFilter=45;
+const elemFilters=new Set();
+
+/* 속성 필터 버튼 생성 */
+(function(){
+  const row=document.getElementById('elem-row');
+  const all=document.createElement('button');
+  all.className='etag active'; all.id='e-all'; all.textContent='전체';
+  all.onclick=()=>{elemFilters.clear();syncElem();render();};
+  row.appendChild(all);
+  ELEMS.forEach(e=>{
+    const b=document.createElement('button');
+    b.className='etag'; b.dataset.elem=e;
+    b.style.setProperty('--el',elemColors[e]);
+    b.innerHTML=`<img src="${elemIcons[e]}" class="eic" alt="" loading="lazy">${e}`;
+    b.onclick=()=>{elemFilters.has(e)?elemFilters.delete(e):elemFilters.add(e);syncElem();render();};
+    row.appendChild(b);
+  });
+})();
+
+function syncElem(){
+  document.getElementById('e-all').classList.toggle('active',elemFilters.size===0);
+  document.querySelectorAll('.etag[data-elem]').forEach(b=>{
+    b.classList.toggle('active',elemFilters.has(b.dataset.elem));
+  });
+}
+
+function setGrade(g){
+  grade=g;
+  document.querySelectorAll('#seg-grade button').forEach(b=>b.classList.toggle('active',b.dataset.grade===g));
+  render();
+}
+function setLv(lv){
+  lvFilter=lv;
+  document.querySelectorAll('#seg-lv button').forEach(b=>b.classList.toggle('active',Number(b.dataset.lv)===lv));
+  render();
+}
+
+function render(){
+  const src = grade==='SSS' ? sssData : ssData;
+  let list=src.filter(d=>d.lv===lvFilter);
+  if(elemFilters.size>0) list=list.filter(d=>elemFilters.has(d.elem));
+  list=list.slice().sort((a,b)=>b.eval-a.eval);
+
+  // eval 기준 순위 재계산 (동점 = 같은 순위)
+  let rank=1;
+  list.forEach((d,i)=>{ if(i>0 && d.eval<list[i-1].eval) rank=i+1; d._rank=rank; });
+
+  const modeLabel = grade;
+  document.getElementById('count').textContent=`${modeLabel} · Lv.${lvFilter} · ${list.length}마리`;
+  const tbody=document.getElementById('tbody');
+  const empty=document.getElementById('empty');
+  tbody.innerHTML='';
+  empty.style.display=list.length?'none':'block';
+  if(!list.length) return;
+
+  const top=list[0].eval;
+  const frag=document.createDocumentFragment();
+  list.forEach(d=>{
+    const col=elemColors[d.elem]||'transparent';
+    const img=imgMap[d.did]
+      ? `<img src="${imgMap[d.did]}" class="dragon-img" alt="${d.kor}" loading="lazy">`
+      : `<div class="img-placeholder"></div>`;
+    const eicon=elemIcons[d.elem]
+      ? `<img src="${elemIcons[d.elem]}" class="elem-ic" alt="${d.elem}" title="${d.elem}" loading="lazy">`
+      : `<div class="elem-ic-none"></div>`;
+    const skill=d.skill
+      ? `<img src="${skillIcons[d.skill]}" class="skill-ic" alt="${skillNames[d.skill]}" title="${skillNames[d.skill]}">`
+      : '';
+    const rkCls=d._rank<=3?'rk top':'rk';
+    const w=Math.round(d.eval/top*100);
+
+    const tr=document.createElement('tr');
+    tr.style.setProperty('--el',col);
+    tr.innerHTML=`
+      <td><span class="${rkCls}">${d._rank}</span></td>
+      <td>${img}</td>
+      <td class="left"><span class="dname">${d.kor}</span>${skill}</td>
+      <td>${eicon}</td>
+      <td class="lv">Lv.${d.lv}</td>
+      <td class="s-hp">${d.hp}</td>
+      <td class="s-atk">${d.atk}</td>
+      <td class="s-def">${d.def}</td>
+      <td class="ev-cell"><div class="ev" style="--w:${w}%"><span>${d.eval}</span></div></td>
+      <td class="raw">${d.base} / ${d.grow}</td>
+      <td class="m-only">
+        <div class="m-top">
+          <span class="m-rank${d._rank<=3?' top':''}">${d._rank}</span>
+          ${img}
+          <span class="m-name">${d.kor}${skill}</span>
+          ${eicon}
+        </div>
+        <div class="m-stats">
+          <div class="m-cell"><b>HP</b><span class="s-hp">${d.hp}</span></div>
+          <div class="m-cell"><b>ATK</b><span class="s-atk">${d.atk}</span></div>
+          <div class="m-cell"><b>DEF</b><span class="s-def">${d.def}</span></div>
+          <div class="m-cell"><b>Eval</b><span style="color:var(--ev)">${d.eval}</span></div>
+        </div>
+        <div class="m-raw">기본 ${d.base} · 성장 ${d.grow}</div>
+      </td>`;
+    frag.appendChild(tr);
+  });
+  tbody.appendChild(frag);
+}
+
+render();
+</script>
+<script>
+if (!globalThis.DV1_DRAGON_VIEWS) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
+
+/* ── data-theme 동기화 (theme.js 연동) ── */
+(function(){
+  var link=document.getElementById("theme-css");
+  if(!link)return;
+  var sync=function(){
+    var c=document.getElementById("custom-theme-style");
+    if(c&&c.textContent&&c.textContent.length>0){document.documentElement.removeAttribute("data-theme");return;}
+    var m=String(link.href||"").match(/theme-(dark|light|beige)\.css/);
+    document.documentElement.setAttribute("data-theme",m?m[1]:"dark");
+  };
+  sync();
+  new MutationObserver(sync).observe(link,{attributes:true,attributeFilter:["href"]});
+  new MutationObserver(sync).observe(document.head,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+</main>
+</div>
+<script src="../ui.js"></script>
+<script>
+if (!globalThis.DV1_DRAGON_VIEWS) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
+UI.shell({page:'sss',title:'SSS / SS 랭킹',sub:'Lv.45 / Lv.21 · 속성 필터'});</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-var __DVR=/\/en\//.test(location.pathname)?'../':'./';
+var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
 /* sim-luck.js — 종합 확률 시뮬 (Luckbox_ 이식 초안, 관리자 전용) */
 function switchTab(tab) {
   document.querySelectorAll('.lb-tabs .u-chip').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===tab); });

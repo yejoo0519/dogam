@@ -1,4 +1,4 @@
-var __DVR=/\/en\//.test(location.pathname)?'../':'./';
+var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
 /* event-draw.js — 이벤트 뽑기 시뮬: 이벤트(설날·어린이날·추석·크리스마스) × 연도별 확률 전환, 인게임 화면 재현 */
 (function () {
   'use strict';

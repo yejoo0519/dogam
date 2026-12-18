@@ -1,4 +1,4 @@
-var __DVR=/\/en\//.test(location.pathname)?'../':'./';
+var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
 /* dragon-draw.js — 드래곤 뽑기(픽업 / 프리미엄): 인게임 화면 배치 (800×480) + 결과 알 칸 + 드래곤 카드 + 확률 정보 */
 (function () {
   'use strict';

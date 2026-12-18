@@ -15,7 +15,7 @@
   if (!db) return;
 
   const EN = /\/en\//.test(location.pathname);
-  const UP = EN ? '../' : './';
+  const UP = /\/(en|ja)\//.test(location.pathname) ? '../' : './';
   const T = EN ? {
     search: 'Search dragon', none: 'No matching dragon.',
     pick: 'Pick a dragon to see the required essence.',

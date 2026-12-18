@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script src="../ja-messages.js?v=20261218"></script>
+<script src="../ja-locale.js?v=20261218"></script>
+<link rel="stylesheet" href="../cham-access.css">
+<script src="../sb_config.js?v=20261126c"></script>
+<script src="../cham-access.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google-site-verification" content="R-S0oHwrxJnNfqU51NXccsXqoX5d9Xi1xdK9jAJek-M">
+<meta name="description" content="디비룡 - 드래곤빌리지1 초월 등급표, 드래곤 도감, 정령 계산기, 비밸 시뮬레이터, 챔대·요르문간드 계산기, 레이드, 공략, 길드">
+<link rel="canonical" href="https://dbryong.com/">
+<link rel="alternate" hreflang="ko" href="https://dbryong.com/">
+<link rel="alternate" hreflang="en" href="https://dbryong.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://dbryong.com/">
+<title>디비룡</title>
+<meta property="og:title" content="디비룡 made by 닉스">
+<meta property="og:description" content="디비룡 - 드래곤빌리지 초월 등급표, 도감, 레이드, 공략, 길드, 계산기">
+<meta property="og:image" content="https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/icon/main.jpg">
+<meta property="og:url" content="https://dbryong.com/">
+<meta property="og:type" content="website">
+
+<!-- 원본 테마 시스템 (그대로 사용) -->
+<link id="theme-css" rel="stylesheet" href="../theme-dark.css">
+
+<!-- 번들 시 theme.js 코드 내에서 문자열로 참조되는 CSS 파일들 — 번들러가 인라인하도록 표시 -->
+<meta name="ext-resource-dependency" content="./theme-dark.css"  data-resource-id="theme-dark">
+<meta name="ext-resource-dependency" content="./theme-light.css" data-resource-id="theme-light">
+<meta name="ext-resource-dependency" content="./theme-beige.css" data-resource-id="theme-beige">
+
+<script src="./theme.js"></script>
+
+<!-- 번들된 단일 파일에서만 동작: theme.js 의 THEMES 객체 경로를 blob URL 로 치환 -->
+<script>
+  if (typeof THEMES !== 'undefined' && window.__resources) {
+    if (window.__resources['theme-dark'])  THEMES.dark.file  = window.__resources['theme-dark'];
+    if (window.__resources['theme-light']) THEMES.light.file = window.__resources['theme-light'];
+    if (window.__resources['theme-beige']) THEMES.beige.file = window.__resources['theme-beige'];
+    // 현재 적용된 테마도 다시 한 번 적용 (loadSavedTheme 가 이미 실행됐을 수 있으므로)
+    if (typeof loadSavedTheme === 'function') loadSavedTheme();
+  }
+</script>
+
+<style>
+  /* ─── 추가 디자인 토큰 (원본 theme-*.css 위에 얹는 값들) ───────────────── */
+  :root {
+    --bg-soft:       var(--bg);
+    --border-strong: var(--border3, var(--border));
+    --accent-soft:   var(--accent-bg);
+    --accent-line:   var(--accent-border);
+    --shadow:        0 1px 0 rgba(255,255,255,0.04) inset, 0 8px 24px rgba(0,0,0,0.35);
+    --shadow-sm:     0 1px 2px rgba(0,0,0,0.06);
+    --chip-bg:       rgba(127,127,127,0.08);
+    --tone-sky:      #5fa8ee;
+    --tone-violet:   #9d7bff;
+    --tone-amber:    #e6a23a;
+    --tone-rose:     #ec6a8d;
+    --tone-emerald:  #4cb88a;
+  }
+  /* 리디자인된 컬러 팔레트 — theme.js 가 data-theme 속성을 셋팅하면 적용 */
+  [data-theme="dark"] {
+    --bg: #0e1116; --bg2: #161a22; --bg3: #1c212c;
+    --border: #23293a; --border2: #1b1f2a; --border3: #2d3447;
+    --text: #eaecf2; --text2: #b3b9c7; --text3: #7d8597; --text4: #565d6e;
+    --accent: #7aa2f7; --accent-bg: rgba(122,162,247,0.12); --accent-border: rgba(122,162,247,0.30);
+  }
+  [data-theme="light"] {
+    --bg: #f7f7f8; --bg2: #ffffff; --bg3: #f1f2f4;
+    --border: #e6e7ea; --border2: #eeeff2; --border3: #d4d6db;
+    --text: #15171c; --text2: #4a4d57; --text3: #71757f; --text4: #9aa0aa;
+    --accent: #2f6fed; --accent-bg: rgba(47,111,237,0.10); --accent-border: rgba(47,111,237,0.32);
+  }
+  [data-theme="beige"] {
+    --bg: #f3ecdd; --bg2: #faf3e2; --bg3: #ebe0c7;
+    --border: #d8caa8; --border2: #e1d4b3; --border3: #c0ad84;
+    --text: #2a2316; --text2: #5a4e34; --text3: #837553; --text4: #a99971;
+    --accent: #b06a1e; --accent-bg: rgba(176,106,30,0.10); --accent-border: rgba(176,106,30,0.32);
+  }
+
+  /* ─── Base ───────────────────────────────────────────────────────── */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+         background: var(--bg); color: var(--text); min-height: 100vh; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+  [data-scroll-x] { scrollbar-width: none; }
+  [data-scroll-x]::-webkit-scrollbar { display: none; height: 0; }
+
+  /* ─── 페이지 셸 ──────────────────────────────────────────────────── */
+  .page { max-width: 1100px; margin: 0 auto; padding: 32px 56px 24px; }
+
+  /* PC 헤더 — 오른쪽에 EN / 테마 버튼 */
+  .header-actions { display: flex; justify-content: flex-end; gap: 6px; }
+  .pill-btn { display: inline-flex; align-items: center; gap: 4px;
+              border: 1px solid var(--border); background: var(--bg2);
+              color: var(--text2); font-size: 11px; padding: 5px 10px;
+              border-radius: 999px; white-space: nowrap; }
+  .pill-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  /* 헤드라인 영역 */
+  .hero { display: flex; flex-direction: column; gap: 12px; padding: 24px 0 8px; }
+  .hero-marker { display: flex; align-items: center; gap: 8px; }
+  .hero-marker .line { display: inline-block; width: 24px; height: 2px; background: var(--accent); }
+  .h-section { font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+               text-transform: uppercase; color: var(--text3); white-space: nowrap; }
+  .h-display { font-size: 46px; font-weight: 800; letter-spacing: -0.025em;
+               line-height: 1.1; color: var(--text); }
+  .hero-desc { font-size: 15px; color: var(--text2); max-width: 520px; line-height: 1.55; }
+
+  .stats-strip { display: flex; gap: 18px; margin-top: 4px;
+                 font-size: 11px; color: var(--text3); }
+  .stats-strip strong { color: var(--text); font-weight: 600;
+                        font-variant-numeric: tabular-nums; }
+
+  /* 탭 바 */
+  .tab-bar { display: flex; gap: 24px;
+             border-bottom: 1px solid var(--border);
+             overflow-x: auto; overflow-y: hidden;
+             margin-top: 28px; }
+  .tab { padding: 12px 0; font-size: 13px; font-weight: 500;
+         color: var(--text3); border-bottom: 2px solid transparent;
+         margin-bottom: -1px; white-space: nowrap; }
+  .tab:hover { color: var(--text2); }
+  .tab.active { color: var(--text); font-weight: 700;
+                border-bottom-color: var(--accent); }
+
+  /* 본문 그리드 */
+  .body { display: flex; gap: 36px; align-items: flex-start; margin-top: 28px; }
+  .main-column { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  .category { display: none; flex-direction: column; gap: 22px; }
+  .category.active { display: flex; }
+  .cat-head { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .cat-head-inner { display: flex; align-items: baseline; gap: 10px; }
+  .cat-head-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .my-spec-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px; border: 1px solid var(--accent-border); background: var(--accent-bg); color: var(--accent); font-size: 11px; font-weight: 600; text-decoration: none; cursor: pointer; transition: all .15s; white-space: nowrap; }
+  .my-spec-btn:hover { background: rgba(122,162,247,0.22); border-color: var(--accent); }
+  .cat-head h3 { font-size: 20px; font-weight: 700; }
+  .cat-head .meta { font-size: 12px; color: var(--text3); }
+
+  .cards { display: grid; gap: 14px;
+           grid-template-columns: repeat(2, 1fr); }
+  .cards.tri { grid-template-columns: repeat(3, 1fr); }
+  /* 계산기 분류: 줄별 버튼 */
+  .calc-head-actions { display: flex; align-items: center; gap: 8px; }
+  .calc-groups .cat-sub { font-size: 13px; font-weight: 700; color: var(--text2); margin: 0; }
+  .calc-groups .card-title { word-break: keep-all; margin: 0; }
+  .calc-groups .card-title br, .calc-groups .card-desc { display: none; }
+  .calc-groups .card { align-items: center; }
+  .calc-groups .icon-tile { width: 24px; height: 24px; font-size: 10px; }
+  .calc-group { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--border); }
+  .calc-group .cat-sub { margin-top: 8px; }
+  .calc-group .cards { display: flex; flex-wrap: wrap; gap: 8px; }
+  .calc-group .card { padding: 8px 14px 8px 10px; gap: 8px; border-radius: 20px; border-left-width: 1px; }
+  .calc-group .icon-tile { border-radius: 12px; }
+  .calc-group .card-title { font-size: 13px; white-space: nowrap; }
+  /* 계산기 설명: PC는 마우스 올리면 말풍선, 모바일은 이름 아래 한 줄 */
+  @media (hover: hover) and (min-width: 761px) {
+    .calc-groups .card { position: relative; }
+    .calc-groups .card:hover { z-index: 30; }
+    .calc-groups .card:hover .card-desc { display: block; position: absolute; left: 0; top: calc(100% + 6px); width: max-content; max-width: 260px; padding: 8px 10px; background: var(--bg3); color: var(--text); border: 1px solid var(--border); border-radius: 6px; font-size: 12px; line-height: 1.5; white-space: normal; box-shadow: 0 6px 18px rgba(0,0,0,.35); pointer-events: none; }
+  }
+  @media (max-width: 760px) {
+    .calc-groups .calc-group .cards { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+    .calc-groups .calc-group .card { border-radius: 10px; padding: 8px 12px 8px 10px; }
+    .calc-groups .card-title { white-space: normal; }
+    .calc-groups .card-desc { display: block; font-size: 11px; line-height: 1.4; margin-top: 2px; color: var(--text2); }
+  }
+  @media (max-width: 760px) {
+    .calc-group { grid-template-columns: 1fr; gap: 6px; }
+    .calc-group .cat-sub { margin-top: 0; }
+  }
+
+  /* 카드 — 좌측 액센트 보더 스타일 */
+  .card { display: flex; gap: 12px; align-items: flex-start;
+          padding: 18px 18px 18px 14px;
+          border: 1px solid var(--border);
+          border-left: 3px solid var(--accent);
+          border-radius: 6px;
+          background: var(--bg2);
+          transition: background .15s, border-color .15s; }
+  .card:hover { background: var(--bg3); }
+  .card-body { flex: 1; min-width: 0; }
+  .card-title { font-size: 16px; font-weight: 650; margin-bottom: 4px; }
+  .card-desc { font-size: 12px; line-height: 1.55; color: var(--text2); }
+
+  /* 아이콘 타일 (모노그램) */
+  .icon-tile { width: 32px; height: 32px; border-radius: 6px;
+               display: inline-flex; align-items: center; justify-content: center;
+               font-weight: 700; font-size: 14px; flex-shrink: 0; }
+  .icon-tile.sky     { background: color-mix(in oklab, var(--tone-sky)     18%, transparent); color: var(--tone-sky); }
+  .icon-tile.violet  { background: color-mix(in oklab, var(--tone-violet)  18%, transparent); color: var(--tone-violet); }
+  .icon-tile.amber   { background: color-mix(in oklab, var(--tone-amber)   18%, transparent); color: var(--tone-amber); }
+  .icon-tile.rose    { background: color-mix(in oklab, var(--tone-rose)    18%, transparent); color: var(--tone-rose); }
+  .icon-tile.emerald { background: color-mix(in oklab, var(--tone-emerald) 18%, transparent); color: var(--tone-emerald); }
+  /* 카드 왼쪽 띠·테두리를 아이콘 색에 맞춤 */
+  .card:has(.icon-tile.sky) { border-left-color: var(--tone-sky); }
+  .card:has(.icon-tile.violet) { border-left-color: var(--tone-violet); }
+  .card:has(.icon-tile.amber) { border-left-color: var(--tone-amber); }
+  .card:has(.icon-tile.rose) { border-left-color: var(--tone-rose); }
+  .card:has(.icon-tile.emerald) { border-left-color: var(--tone-emerald); }
+  /* 묶음 카드 — 카드 1장에 하위 계산기 버튼 */
+  .card-split .card-subs { display: inline-flex; gap: 4px; margin-left: auto; flex-shrink: 0; }
+  .card-split .card-subs a { padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--text2); background: var(--bg); }
+  .card-split .card-subs a:hover { color: var(--accent); border-color: var(--accent); }
+  .calc-groups .card-split:hover { background: var(--bg2); }
+  .calc-group .card:has(.icon-tile.sky) { border-color: color-mix(in oklab, var(--tone-sky) 55%, var(--border)); }
+  .calc-group .card:has(.icon-tile.violet) { border-color: color-mix(in oklab, var(--tone-violet) 55%, var(--border)); }
+  .calc-group .card:has(.icon-tile.amber) { border-color: color-mix(in oklab, var(--tone-amber) 55%, var(--border)); }
+  .calc-group .card:has(.icon-tile.rose) { border-color: color-mix(in oklab, var(--tone-rose) 55%, var(--border)); }
+  .calc-group .card:has(.icon-tile.emerald) { border-color: color-mix(in oklab, var(--tone-emerald) 55%, var(--border)); }
+
+  /* 우측 사이드 레일 — 길드 배너 */
+  .guild-aside { display: flex; align-items: center; gap: 10px;
+                 padding: 12px 14px; background: var(--bg2);
+                 border: 1px solid var(--border); border-radius: 12px;
+                 transition: border-color .15s; }
+  .guild-aside:hover { border-color: var(--accent); }
+  .guild-aside-text { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; }
+  .guild-aside-arrow { font-size: 12px; color: var(--accent); }
+
+  /* 우측 사이드 레일 — 패치노트 */
+  .side-rail { width: 240px; flex-shrink: 0; position: sticky; top: 24px;
+               display: flex; flex-direction: column; gap: 16px; }
+  .patch-aside { padding: 16px; background: var(--bg2);
+                 border: 1px solid var(--border); border-radius: 12px;
+                 cursor: pointer; transition: border-color .15s; }
+  .patch-aside:hover { border-color: var(--accent); }
+  .patch-aside-head { display: flex; justify-content: space-between;
+                      align-items: baseline; margin-bottom: 12px; gap: 8px; }
+  .patch-aside-more { font-size: 10px; color: var(--accent); white-space: nowrap; }
+
+  .patch-item { padding-bottom: 12px;
+                border-bottom: 1px solid var(--border2); }
+  .patch-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .patch-item + .patch-item { padding-top: 10px; }
+  .patch-item-head { display: flex; align-items: center; gap: 6px;
+                     margin-bottom: 6px; }
+  .patch-ver { font-size: 11px; font-weight: 700; color: var(--accent); }
+  .patch-date { font-size: 10px; color: var(--text4); }
+  .patch-badge { font-size: 9px; font-weight: 700; letter-spacing: 0.06em;
+                 padding: 2px 6px; border-radius: 4px; }
+  .badge-new    { background: color-mix(in oklab, var(--tone-emerald) 16%, transparent); color: var(--tone-emerald); }
+  .badge-fix    { background: color-mix(in oklab, var(--tone-rose) 16%, transparent); color: var(--tone-rose); }
+  .badge-update { background: var(--accent-bg); color: var(--accent); }
+  .patch-item ul { list-style: none; }
+  .patch-item li { font-size: 11px; line-height: 1.5; color: var(--text2);
+                   padding-left: 8px; position: relative; }
+  .patch-item li::before { content: "·"; position: absolute; left: 0; color: var(--accent); }
+
+  /* 푸터 */
+  .page-footer { display: flex; flex-direction: column; gap: 12px;
+                 border-top: 1px solid var(--border);
+                 padding: 20px 0 4px; margin-top: 28px;
+                 color: var(--text3); font-size: 11px; }
+  .footer-links { display: flex; gap: 10px; flex-wrap: wrap; }
+  .contact-pill { display: inline-flex; align-items: center; gap: 8px;
+                  padding: 6px 12px 6px 6px; border-radius: 999px;
+                  border: 1px solid var(--border); background: var(--bg2);
+                  color: var(--text2); font-size: 12px; white-space: nowrap; }
+  .contact-pill:hover { border-color: var(--accent); color: var(--text); }
+  .contact-dot { width: 18px; height: 18px; border-radius: 999px;
+                 font-size: 10px; font-weight: 800;
+                 display: inline-flex; align-items: center; justify-content: center; }
+  .contact-dot.k { background: #FEE500; color: #3C1E1E; }
+  .contact-dot.d { background: #5865F2; color: #fff; }
+  .footer-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  /* ─── 모바일 ──────────────────────────────────────────────────── */
+  .mobile-only { display: none; }
+  .mobile-bar { display: none; }
+
+  @media (max-width: 700px) {
+    .page { padding: 0 18px 18px; }
+    .pc-only { display: none !important; }
+    .mobile-only { display: flex; }
+
+    /* 모바일 스티키 헤더 */
+    .mobile-sticky { position: sticky; top: 0;
+                     margin: 0 -18px 12px;
+                     padding: 12px 16px;
+                     background: var(--bg);
+                     border-bottom: 1px solid var(--border);
+                     display: flex; align-items: center; justify-content: space-between;
+                     z-index: 20; }
+    .mobile-logo { display: flex; align-items: center; gap: 8px; }
+    .mobile-logo-tile { width: 24px; height: 24px; border-radius: 6px;
+                        background: var(--accent); color: #fff;
+                        display: flex; align-items: center; justify-content: center;
+                        font-weight: 800; font-size: 11px; }
+    .mobile-logo-text { font-size: 13px; font-weight: 700; }
+    .mobile-actions { display: flex; gap: 4px; }
+    .lang-wrap{position:relative;display:inline-flex}
+    .lang-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;display:flex;flex-direction:column;min-width:96px;padding:4px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--border);box-shadow:var(--shadow)}
+    .lang-menu[hidden]{display:none}
+    .lang-menu a{padding:8px 10px;border-radius:7px;font-size:13px;font-weight:600;color:inherit;text-decoration:none;white-space:nowrap}
+    .lang-menu a:hover{background:rgba(127,127,127,.14)}
+    .icon-btn { width: 32px; height: 32px; border-radius: 999px;
+                border: 1px solid var(--border); background: var(--bg2);
+                color: var(--text2); font-size: 12px;
+                display: inline-flex; align-items: center; justify-content: center; }
+
+    .h-display { font-size: 32px; }
+    .hero-desc { font-size: 13px; }
+    .hero { padding: 8px 0; }
+    .tab-bar { justify-content: center; gap: 14px; }
+    .body { flex-direction: column; gap: 22px; align-items: stretch; }
+    .side-rail { width: 100%; position: static; }
+    .cards { grid-template-columns: 1fr; }
+    .cards.tri { grid-template-columns: 1fr; }
+
+    /* 하단 액션 바 */
+    .mobile-bar { display: flex; position: fixed; bottom: 0; left: 0; right: 0;
+                  padding: 8px 8px calc(env(safe-area-inset-bottom, 0px) + 6px);
+                  background: color-mix(in srgb, var(--bg) 94%, transparent);
+                  backdrop-filter: blur(12px);
+                  -webkit-backdrop-filter: blur(12px);
+                  border-top: 1px solid var(--border);
+                  z-index: 30; }
+    .page { padding-bottom: 80px; }
+    .mobile-bar button { flex: 1; height: 48px;
+                          display: flex; flex-direction: column;
+                          align-items: center; justify-content: center; gap: 2px;
+                          color: var(--text3); font-size: 10px; font-weight: 500;
+                          position: relative; }
+    .mobile-bar button .glyph { font-size: 17px; line-height: 1; }
+    .mobile-bar button.active { color: var(--accent); font-weight: 700; }
+    .mobile-bar button.active::after { content: ''; position: absolute;
+                                       top: -1px; left: 50%; transform: translateX(-50%);
+                                       width: 24px; height: 2px; background: var(--accent);
+                                       border-radius: 999px; }
+  }
+
+  /* ─── 모달 (원본 그대로) ─────────────────────────────────────── */
+  .patch-modal-overlay { display: none; position: fixed; inset: 0;
+                        background: rgba(0,0,0,0.7); z-index: 500;
+                        align-items: center; justify-content: center; }
+  .patch-modal-overlay.open { display: flex; }
+  .patch-modal { background: var(--bg2); border: 1px solid var(--border);
+                 border-radius: 12px; padding: 24px; width: 90%; max-width: 480px;
+                 max-height: 70vh; overflow-y: auto; position: relative; }
+  .patch-modal-title { font-size: 16px; font-weight: 700; color: var(--text);
+                       margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .patch-modal-close { position: absolute; top: 14px; right: 16px;
+                       color: var(--text2); font-size: 18px; }
+  .patch-modal-close:hover { color: var(--text); }
+  .patch-item-modal { margin-bottom: 16px; padding-bottom: 16px;
+                      border-bottom: 1px solid var(--border2); }
+  .patch-item-modal:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .patch-item-content { font-size: 12px; color: var(--text2); line-height: 2; margin-top: 8px; }
+  .patch-item-content li { list-style: none; padding-left: 12px; position: relative; }
+  .patch-item-content li::before { content: "·"; position: absolute; left: 0; color: var(--accent); }
+  .patch-more-btn { display: block; width: 100%; margin-top: 16px; padding: 10px;
+                    background: var(--bg3); border: 1px solid var(--border3, var(--border));
+                    border-radius: 8px; color: var(--accent); font-size: 13px; font-weight: 600;
+                    text-align: center; text-decoration: none; }
+  .patch-more-btn:hover { border-color: var(--accent); }
+
+  /* ── 어드민 회원 카드 ── */
+  .admin-member-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;flex-wrap:wrap}
+  .admin-member-info{flex:1;min-width:0}
+  .admin-member-name{font-size:13px;font-weight:700}
+  .admin-member-meta{font-size:11px;color:var(--text4);margin-top:2px}
+  .admin-ban-btn{padding:4px 10px;border-radius:5px;border:none;cursor:pointer;font-size:12px;font-weight:700;font-family:inherit;white-space:nowrap}
+  .ban-on{background:rgba(239,83,80,.12);border:1px solid rgba(239,83,80,.3);color:#ef5350}
+  .ban-off{background:rgba(102,187,106,.12);border:1px solid rgba(102,187,106,.3);color:#66bb6a}
+  /* pill-btn 로그인 상태 */
+  /* ── 사이트 로고 (DB 배지 + 이름) ── */
+  .header-actions { align-items: center; }
+  .site-logo { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; color: var(--text); text-decoration: none; }
+  .logo-db { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px;
+             background: #e2574c; color: #fff; font-family: 'Do Hyeon', sans-serif; font-size: 15px; font-weight: 400; line-height: 1; }
+  .logo-text { font-family: 'Do Hyeon', sans-serif; font-size: 24px; font-weight: 400; line-height: 1; }
+  .mobile-logo .logo-db { width: 26px; height: 26px; border-radius: 7px; font-size: 13px; }
+  .mobile-logo .logo-text { font-size: 19px; }
+  .pill-btn.auth-user{color:var(--accent);background:var(--accent-bg);border-color:var(--accent-border);cursor:default}
+</style>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&text=%EB%94%94%EB%B9%84%EB%A3%A1DBRyong&display=swap">
+<link rel="stylesheet" href="../ui.css">
+</head>
+
+<body>
+
+<template id="__bundler_thumbnail" data-bg-color="#0e1116">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100" height="100" fill="#0e1116"/>
+    <rect x="30" y="30" width="40" height="40" rx="9" fill="#e2574c"/>
+    <text x="50" y="58" font-family="-apple-system, sans-serif" font-size="22" font-weight="800" text-anchor="middle" fill="#fff">DB</text>
+  </svg>
+</template>
+
+<div class="page">
+
+  <!-- 모바일 스티키 헤더 -->
+  <div class="mobile-sticky mobile-only">
+    <div class="mobile-logo">
+      <span class="logo-db">DB</span>
+      <span class="logo-text">디비룡</span>
+    </div>
+    <div class="mobile-actions">
+      <a href="../manual.html" class="icon-btn" target="_blank" rel="noopener" style="width:auto;padding:0 11px;font-size:12px;font-weight:600;white-space:nowrap">설명서</a>
+      <span class="lang-wrap"><button type="button" class="icon-btn" onclick="toggleLangMenu(event)" aria-label="Language">🌐</button><div class="lang-menu" hidden><a href="../en/index.html">EN</a><a href="../index.html">한국어</a></div></span>
+      <button class="icon-btn" onclick="openThemeModal()">🎨</button>
+      <button class="icon-btn" id="mob-auth-icon" onclick="handleMobAuth()">👤</button>
+    </div>
+  </div>
+
+  <!-- PC 헤더 액션 -->
+  <div class="header-actions pc-only">
+    <a href="./index.html" class="site-logo" aria-label="디비룡"><span class="logo-db">DB</span><span class="logo-text">디비룡</span></a>
+    <a href="../manual.html" class="pill-btn" target="_blank" rel="noopener">📖 사용설명서</a>
+    <a href="../index.html" class="pill-btn">🌐 한국어</a>
+    <a href="../en/index.html" class="pill-btn">🌐 EN</a>
+    <button class="pill-btn" onclick="openThemeModal()">🎨 테마</button>
+    <div id="pc-auth" style="display:flex;gap:6px;align-items:center;margin-left:4px"></div>
+  </div>
+
+  <!-- 헤드라인 -->
+  <header class="hero">
+    <div class="hero-marker">
+      <span class="line"></span>
+      <span class="h-section">made by 닉스</span>
+    </div>
+    <h1 class="h-display">드래곤빌리지 종합 정보</h1>
+    <p class="hero-desc">드래곤빌리지 초월 등급표, 도감, 레이드, 공략, 길드, 자동 계산기까지 — 한 페이지에서.</p>
+    <div class="stats-strip" id="stats-strip">
+      <span>오늘 <strong id="s-today">-</strong></span>
+      <span>누적 <strong id="s-total">-</strong></span>
+      <span>회원 <strong id="s-members">-</strong></span>
+    </div>
+  </header>
+
+  <!-- 탭 바 -->
+  <nav class="tab-bar" data-scroll-x>
+    <button class="tab active" onclick="switchTab('info', this)">정보</button>
+    <button class="tab" onclick="switchTab('guide', this)">공략 &amp; 가이드</button>
+    <button class="tab" onclick="switchTab('calculator', this)">계산기</button>
+    <button class="tab" onclick="switchTab('convenience', this)">편의성</button>
+    <button class="tab" id="tab-sim" onclick="switchTab('sim', this)">시뮬레이션</button>
+    <button class="tab" id="tab-admin" onclick="switchTab('admin', this)" style="display:none">⚙️ 어드민</button>
+  </nav>
+
+  <!-- 본문 -->
+  <div class="body">
+    <main class="main-column">
+
+      <section class="category active" id="cat-info">
+        <div class="cat-head"><h3>정보</h3><span class="meta">· 8개 메뉴</span></div>
+        <div class="calc-groups" data-layout="row">
+          <div class="calc-group"><h4 class="cat-sub">드래곤 정보</h4><div class="cards">
+          <a href="./tier.html" class="card"><span class="icon-tile sky">초등</span><div class="card-body"><div class="card-title">초월 등급표</div><div class="card-desc">속성별 초월 드래곤 등급 정보 · 속성 · 타입 필터</div></div></a>
+          <a href="./dex.html" class="card"><span class="icon-tile violet">도감</span><div class="card-body"><div class="card-title">드래곤 도감</div><div class="card-desc">전체 714마리 드래곤 정보 · 속성 · 타입 · 단계 필터</div></div></a>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">랭킹</h4><div class="cards">
+          <a href="./sss.html" class="card"><span class="icon-tile amber">트스</span><div class="card-body"><div class="card-title">SSS 랭킹</div><div class="card-desc">Lv.45 / Lv.21 SSS 드래곤 랭킹 · 속성 필터 지원</div></div></a>
+          <a href="./cham.html" class="card"><span class="icon-tile rose">챔대</span><div class="card-body"><div class="card-title">챔대 / 루키 랭킹</div><div class="card-desc">챔대(SSS) · 루키(SS) · Lv.45 / Lv.21 · 속성 필터 지원</div></div></a>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">패키지</h4><div class="cards">
+          <a href="../pkg.html" class="card"><span class="icon-tile emerald">패키</span><div class="card-body"><div class="card-title">패키지 복각 주기</div><div class="card-desc">패키지별 복각 주기 · 마지막 복각일 · 예상 복각일</div></div></a>
+          <a href="./pkgeff.html" class="card"><span class="icon-tile amber">효율</span><div class="card-body"><div class="card-title">패키지 효율</div><div class="card-desc">패키지 구성품 환산액 · 이득률 · 직접 계산</div></div></a>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">아이템 · 보상</h4><div class="cards">
+          <a href="./item.html" class="card"><span class="icon-tile sky">아템</span><div class="card-body"><div class="card-title">아이템 모음</div><div class="card-desc">전체 아이템 · 변신캡슐 · 장식 이름과 설명 검색</div></div></a>
+          <a href="./raid_reward.html" class="card"><span class="icon-tile rose">레보</span><div class="card-body"><div class="card-title">레이드 보상 정리</div><div class="card-desc">일반 · 로키 · 길드 레이드 드래곤별 보상 확률 · 등장 확률</div></div></a>
+          </div></div>
+        </div>
+      </section>
+
+      <section class="category" id="cat-guide">
+        <div class="cat-head"><h3>공략 &amp; 가이드</h3><span class="meta">· 4개 메뉴</span></div>
+        <div class="calc-groups" data-layout="row">
+          <div class="calc-group"><h4 class="cat-sub">공략</h4><div class="cards">
+          <a href="../guide.html?from=guide" class="card"><span class="icon-tile amber">팁게</span><div class="card-body"><div class="card-title">공략 &amp; 가이드</div><div class="card-desc">드래곤 공략 및 레이드 가이드 · 글 목록</div></div></a>
+          <a href="./score-guide.html" class="card"><span class="icon-tile violet">TAR</span><div class="card-body"><div class="card-title">비밸·TAR 설명서</div><div class="card-desc">지표의 의미·계산법·추천 기준 선택 안내</div></div></a>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">레이드</h4><div class="cards">
+          <a href="./raid_info.html" class="card"><span class="icon-tile emerald">조합</span><div class="card-body"><div class="card-title">레이드 정보</div><div class="card-desc">아르하필드 · 일반 레이드 · 레무리아 보스 상세</div></div></a>
+          <a href="./raid.html" class="card"><span class="icon-tile rose">알하</span><div class="card-body"><div class="card-title">아르하 입구</div><div class="card-desc">디데락 조합, 평르하 조합 · 자동 조합기능 제공</div></div></a>
+          </div></div>
+        </div>
+      </section>
+
+      </section>
+
+      <section class="category" id="cat-calculator">
+        <div class="cat-head cat-head-row">
+          <div class="cat-head-inner"><h3>계산기</h3><span class="meta">· 7개 메뉴</span></div>
+          <div class="calc-head-actions"><a href="./my.html" class="my-spec-btn">👤 내 스펙 →</a></div>
+        </div>
+        <div class="calc-groups" id="calcGroups" data-layout="row">
+          <div class="calc-group"><h4 class="cat-sub">단일 계산</h4><div class="cards">
+          <a href="./calculator.html?from=calculator" class="card"><span class="icon-tile amber">정령</span><div class="card-body"><div class="card-title">정령 계산/배분</div><div class="card-desc">비밸·TAR 비교 · 보유 정령 타입 배분</div></div></a>
+          <a href="./spirit-peak.html" class="card"><span class="icon-tile violet">고점</span><div class="card-body"><div class="card-title">정령 고점 계산기</div><div class="card-desc">보유 제한 없이 정령의 이론상 최고점 탐색</div></div></a>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">길드전</h4><div class="cards">
+          <a href="./pvp.html?from=calculator" class="card"><span class="icon-tile rose">길드</span><div class="card-body"><div class="card-title">길드전 계산기</div><div class="card-desc">오리지널·뉴비 모드 전환 · 비밸·TAR 추천</div></div></a>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">콜로세움</h4><div class="cards">
+          <div class="card card-split"><span class="icon-tile violet">콜로</span><div class="card-body"><div class="card-title">콜로세움 계산기</div><div class="card-desc">버프 없음 · 솔로·태그 자동 세팅 · 수동 계산</div></div><span class="card-subs"><a href="./colo.html">자동</a><a href="./colo_manual.html">수동</a></span></div>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">챔피언 대전</h4><div class="cards">
+          <div class="card card-split"><span class="icon-tile amber">챔대</span><div class="card-body"><div class="card-title">챔피언대전 계산기</div><div class="card-desc">자동 세팅 계산 · 3팀 수동 계산</div></div><span class="card-subs"><a href="./cham_auto.html?from=calculator">자동</a><a href="./cham_manual.html?from=calculator">수동</a></span></div>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">루키 대전</h4><div class="cards">
+          <div class="card card-split"><span class="icon-tile sky">루키</span><div class="card-body"><div class="card-title">루키대전 계산기</div><div class="card-desc">루키 젬 자동 세팅 · SS·초월·성체 수동 계산</div></div><span class="card-subs"><a href="./rookie_auto.html?from=calculator">자동</a><a href="./rookie_manual.html?from=calculator">수동</a></span></div>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">요새 계산기</h4><div class="cards">
+          <div class="card card-split"><span class="icon-tile emerald">욜문</span><div class="card-body"><div class="card-title">요르문간드 계산기</div><div class="card-desc">탱커·딜러 세팅 · 자리별 정령 배치 · 잠욜 수동 계산</div></div><span class="card-subs"><a href="./jorm.html">세팅</a><a href="./jorm-place.html">배치</a><a href="./jorm-calc.html">수동</a></span></div>
+          </div></div>
+        </div>
+      </section>
+
+      <section class="category" id="cat-convenience">
+        <div class="cat-head"><h3>편의성</h3><span class="meta">· 5개 메뉴</span></div>
+        <div class="calc-groups" data-layout="row">
+          <div class="calc-group"><h4 class="cat-sub">내 정보</h4><div class="cards">
+          <a href="./my.html" class="card"><span class="icon-tile amber">스펙</span><div class="card-body"><div class="card-title">내 스펙 관리</div><div class="card-desc">장신구 · 펜던트 · 젬 · 컬렉션 · 드래곤</div></div></a>
+          <a href="../guild-home.html" class="card"><span class="icon-tile rose">길드</span><div class="card-body"><div class="card-title">길드</div><div class="card-desc">길드 연동 · 가입 요청 · 길드 관리</div></div></a>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">미리보기</h4><div class="cards">
+          <a href="./aura-preview.html" class="card"><span class="icon-tile sky">오라</span><div class="card-body"><div class="card-title">오라 미리보기</div><div class="card-desc">현재 존재하는 4가지 오라 · 동굴 배경 지원</div></div></a>
+          <a href="./monster.html" class="card"><span class="icon-tile violet">보스</span><div class="card-body"><div class="card-title">보스·몬스터 미리보기</div><div class="card-desc">레이드 보스 · 몬스터 232종 Spine 애니메이션</div></div></a>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">육성</h4><div class="cards">
+          <a href="./essence.html" class="card"><span class="icon-tile emerald">정수</span><div class="card-body"><div class="card-title">트스 정수량</div><div class="card-desc">SS → SSS 진화 필요 정수 · 본체·재료 등급 반영</div></div></a>
+          </div></div>
+        </div>
+      </section>
+
+      <section class="category" id="cat-sim">
+        <div class="cat-head"><h3>시뮬레이션</h3><span class="meta">· 1개 메뉴</span></div>
+        <div class="calc-groups" data-layout="row">
+          <div class="calc-group"><h4 class="cat-sub">정령</h4><div class="cards">
+          <div class="card card-split"><span class="icon-tile violet">정령</span><div class="card-body"><div class="card-title">정령 시뮬레이터</div><div class="card-desc">정령 뽑기 · 정령 합성 확률 시뮬</div></div><span class="card-subs"><a href="./spirit-draw.html">뽑기</a><a href="./spirit-evo.html">합성</a></span></div>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">행운의 상자</h4><div class="cards">
+          <a href="./lucky-box.html" class="card"><span class="icon-tile amber">상자</span><div class="card-body"><div class="card-title">행운의 상자 시뮬</div><div class="card-desc">행운의 열쇠 1회·10회 열기 · 인게임 확률 정보</div></div></a>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">드래곤 뽑기</h4><div class="cards">
+          <a href="./dragon-draw.html" class="card"><span class="icon-tile sky">뽑기</span><div class="card-body"><div class="card-title">드래곤 뽑기 시뮬</div><div class="card-desc">픽업 · 프리미엄 드래곤 1회·10+1회 · 인게임 확률 정보</div></div></a>
+          </div></div>
+          <div class="calc-group"><h4 class="cat-sub">이벤트 뽑기</h4><div class="cards">
+          <a href="./event-draw.html" class="card"><span class="icon-tile rose">이벤트</span><div class="card-body"><div class="card-title">이벤트 뽑기 시뮬</div><div class="card-desc">설날 · 어린이날 · 추석 · 크리스마스 · 연도별 확률</div></div></a>
+          </div></div>
+          <div class="calc-group lk-admin-row" style="display:none"><h4 class="cat-sub">기타</h4><div class="cards">
+          <a href="./sim-luck.html" class="card"><span class="icon-tile amber">초안</span><div class="card-body"><div class="card-title">종합 확률 시뮬 (관리자·초안)</div><div class="card-desc">픽업 · 길드 · 펜던트 · 이벤트</div></div></a>
+          </div></div>
+        </div>
+      </section>
+
+      <section class="category" id="cat-admin">
+        <div class="cat-head"><h3>⚙️ 어드민</h3><span class="meta">· 관리자 전용</span></div>
+        <div class="cards tri" style="margin-bottom:20px">
+          <a href="../gdgm.html" class="card">
+            <span class="icon-tile violet">길드</span>
+            <div class="card-body">
+              <div class="card-title">전체 길드 관리</div>
+              <div class="card-desc">모든 길드 데이터 열람 · 순위 확인</div>
+            </div>
+          </a>
+          <a href="./account.html" class="card">
+            <span class="icon-tile sky">계정</span>
+            <div class="card-body">
+              <div class="card-title">계정 관리</div>
+              <div class="card-desc">아이디·비밀번호 찾기 · 닉네임 변경</div>
+            </div>
+          </a>
+        </div>
+          <a href="../admin_users.html" class="card">
+            <span class="icon-tile rose">회원</span>
+            <div class="card-body">
+              <div class="card-title">회원 관리</div>
+              <div class="card-desc">전체 회원 목록 · 계정 정지 · 검색</div>
+            </div>
+          </a>
+      </section>
+
+    </main>
+
+    <!-- 우측 사이드 (PC) -->
+    <aside class="side-rail pc-only">
+      <a href="../guild.html?from=index" class="guild-aside">
+        <span class="icon-tile emerald">길드</span>
+        <span class="guild-aside-text">길드 홍보 &amp; 모집</span>
+        <span class="guild-aside-arrow">→</span>
+      </a>
+      <div class="patch-aside" onclick="openPatchModal()">
+        <div class="patch-aside-head">
+          <span class="h-section">패치노트</span>
+          <span class="patch-aside-more">전체 →</span>
+        </div>
+<div class="patch-item"><div class="patch-item-head"><span class="patch-ver">v0.1.17</span><span class="patch-date">2026-12-18</span></div><ul class=""><li>콜로세움 계산기 추가 (자동 / 수동) — 버프 없이 계산 · 길드전 계산기 드래곤 연동</li><li>콜로세움 자동 계산기: 솔로 / 태그 · 정령 있는 드래곤만 · 속성 선택 / 태그 자리별 속성 / 드래곤 직접 선택</li><li>콜로세움 수동 계산기: 3칸 (1칸 솔로 · 3칸 태그) · 타입 · 등급 기준으로 정령 · 젬 · 장신구 · 펜던트 직접 입력 (길드전 드래곤을 고르면 타입 · 등급 자동 입력)</li><li>시뮬레이션 탭 추가: 정령 뽑기 · 정령 합성 시뮬 (공식 확률 공지 기준 · 최고급 뽑기 · 보유 옵션 합성 / 원하는 옵션 역산 · 주요 옵션 확률표)</li><li>시뮬레이션: 행운의 상자 · 드래곤 뽑기 (픽업 · 프리미엄 · 미스터리 · 알 상점) · 이벤트 뽑기 (설날 · 어린이날 · 추석 · 크리스마스, 2022~2026 연도별 확률) 시뮬 추가</li><li>정보 탭에 패키지 효율 추가 — 패키지 구성 + 알 시세로 재화 가치와 이득% 계산 (유저 거래 기준 / 인게임 재화 기준 전환 · 직접 계산은 자동 저장)</li><li>정보 탭에 레이드 보상 정리 추가 · 레이드 정보에 오파님 · 블랙홀 추가</li><li>디데락 조합: 솔플 / 듀오 / 스쿼드 모드 · 완전탐색 조합 · 스크린샷 인식 추가</li><li>요르문간드: 잠욜 수동 계산기 추가 (탱 / 딜 탭 · 관통 칸은 정타 n + 가드 m을 버티는 세팅을 장신구별로 표시)</li><li>요르문간드 배치 계산기: 앞라인은 강한 칸부터 정령 · 장비 배분 · 관통 칸 정타 n + 가드 m 설정 · 뒷라인 딜 합 최대 배분 · 배치 / 정령 탭 화면 개편</li><li>내 스펙 스크린샷: 정령 관리 화면 캡처로도 정령 인식 (부가옵 포함)</li><li>내 스펙 스크린샷: 드래곤 목록 캡처로 보유 드래곤 등록</li><li>내 스펙 스크린샷: 인식한 정령 일괄 선택 · 보낼 곳 일괄 변경 (길드전 예비 정령 / 정령 배분 / 챔대 정령 배분)</li><li>챔피언대전 자동 계산기: 정령 배분 방식 선택 (통합 / 라운드별) · 예비 정령 추가 · 정령 배분에도 역상성 제외 적용</li><li>루키대전 자동 계산기: 인챈트 옵션 추가 (상관X 승계 가능 / 보유 인챈트 고정)</li><li>길드전 계산기: 예비 정령을 드래곤에 바로 달기 · 정령해제권 탭 추가 (드래곤 정령 전부 예비 정령으로) · 예비 정령 선택 / 일괄 삭제</li><li>길드전 계산기: 한 드래곤에 정령 여러 개 등록 (계산할 때 가장 좋은 정령 선택)</li><li>정령 배분: 타입 분할에 제외할 타입 선택 추가 · 새 정령은 목록 맨 위에 추가</li><li>장신구: 아르하의 깃털 (회피) +13 · +14 추가</li><li>도감: 스탯 시트 보기 추가 (Lv.21 / Lv.45 / 성장폭 / 레벨업) · 도감 · 초월 등급표에 일업 / 비일업 필터 추가</li><li>신규 드래곤 니드호그 추가 (도감 · 스탯 · 설명 · 오라 미리보기 · 스킬샷) · 클라비스 초월 등급 6.4로 수정 · 페트라 코드화 C-S로 수정</li><li>길드전 예비 정령이 많을 때 계산이 멈추거나 페이지가 꺼지던 문제 수정</li><li>스크린샷 인식: 숫자 6을 4로 읽던 문제 · 정령 아랫줄 + 수치를 %로 읽던 문제 수정</li><li>보안 강화 (로그인 · 게시판 · 길드) · 친구요청 게시판 삭제 (공유 스펙은 코드로만 불러오기)</li><li>드래곤 이미지 용량 줄여 로딩 개선</li><li>영문판 페이지를 한글판 기준으로 동기화</li></ul></div>
+<div class="patch-item"><div class="patch-item-head"><span class="patch-ver">v0.1.16</span><span class="patch-date">2026-11-10</span></div><ul class=""><li>정령 배분: 타입 분할 / 타입 고정 선택 추가 (고른 타입에만 귀속해서 미리보기 · 버프 최적화 0·1·2버프 또는 직접 지정 버프 적용)</li><li>내 스펙 스크린샷: 정령 목록 캡처 인식 (옵션 풀강 기준) → 길드전 예비 정령으로 보내기 / 드래곤을 골라 길드전에 등록</li><li>정령 배분 결과: 드래곤을 골라 길드전 셋팅으로 전송</li><li>드래곤 선택을 속성 → 드래곤 2단계로 변경 (정령 배분에선 귀속 타입 드래곤을 위에 표시)</li><li>길드전 계산기 예비 정령 결과: 추천대로 길드전 셋팅에 적용 (전부 / 카드별 · 원래 정령은 예비 정령으로 이동)</li><li>챔피언대전 계산기: 고귀한 드래곤 추가 (금색 테두리로 표시)</li><li>보스·몬스터 미리보기: 에레보스 · 크로마 에레보스 레이드 보스 추가</li><li>오라 미리보기: 신규 드래곤 4종 추가 (에레보스 · 크로마 에레보스 · 클리드 · 말카르티스)</li><li>오라 미리보기: [스킬샷] 탭 추가 — 드래곤별 스킬샷 이미지 보기 · 강림 스킬샷 재생 · PNG 저장</li><li>오라 미리보기 스킬샷: PvE(모험) · PvP(콜로세움) 나눠서 표시 — PvP는 움짤처럼 재생 (일시정지 · 프레임별 보기/저장) · 비어 있던 신규 드래곤 6종 스킬샷 추가</li><li>신규 드래곤 데저티 · 클라비스 추가 (도감 · 스탯 · 설명 · 오라 미리보기 · 스킬샷)</li><li>메인 메뉴: 정보 · 공략 · 편의성 탭도 계산기 탭처럼 묶음별 한 줄 버튼으로 정리</li><li>챔피언대전 자동 계산기: 인챈트 옵션 추가 (상관X 승계 가능 / 보유 인챈트 고정) — 정령·버프, 정령 배분에도 적용</li><li>챔피언대전 자동 계산기: 내 스펙에서 지운 장신구가 계속 계산에 나오던 문제 수정 (열 때 최신 내 스펙을 불러옴) · 상단 [장신구 N]을 누르면 계산에 쓰는 장신구 목록 표시</li><li>챔피언대전 자동 계산기 정령 배분: 정령 목록 스크린샷 인식으로 보유 정령 추가</li><li>정령 스크린샷 인식: 잘라낸 캡처에서 첫 번째 정령이 빠지거나 중복으로 들어가던 문제 수정</li><li>정령 배분: 입력한 정령을 길드전 예비 정령으로 보내기 (정령별 / 전부)</li><li>예비 정령이 계정을 바꿔도 남아 있던 문제 수정 (계정별로 따로 보관)</li><li>길드전 계산기 예비 정령: 로그인하면 클라우드에 저장 — 같은 계정이면 다른 기기·브라우저에서도 그대로 불러옴</li><li>사용설명서 PDF 업데이트 (정령 스크린샷 인식 · 타입 고정 · 길드전 전송 · 예비 정령 적용)</li></ul></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 푸터 -->
+  <footer class="page-footer">
+    <div class="footer-links">
+      <a href="https://open.kakao.com/o/sgNwijri" target="_blank" class="contact-pill">
+        <span class="contact-dot k">K</span> 카카오톡 문의
+      </a>
+    </div>
+    <div class="footer-meta">
+      <span>© 디비룡 · made by 닉스
+      </span>
+      <span>문의 후 답변까지 1~2일 소요될 수 있습니다.</span>
+    </div>
+  </footer>
+
+  <!-- 모바일 하단 액션 바 -->
+  <nav class="mobile-bar mobile-only">
+    <button class="active" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+      <span class="glyph">⌂</span><span>홈</span>
+    </button>
+    <button onclick="openPatchModal()">
+      <span class="glyph">📋</span><span>패치노트</span>
+    </button>
+    <button onclick="location.href='../guild-home.html'">
+      <span class="glyph">🛡️</span><span>길드</span>
+    </button>
+    <button onclick="location.href='./my.html'">
+      <span class="glyph">👤</span><span>내 스펙</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- 패치노트 모달 (원본 그대로) -->
+<div class="patch-modal-overlay" id="patch-modal-overlay" onclick="closePatchModal(event)">
+  <div class="patch-modal" onclick="event.stopPropagation()">
+    <button class="patch-modal-close" onclick="closePatchModal()">✕</button>
+    <div class="patch-modal-title">📋 패치노트</div>
+    <div id="patch-modal-body">
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.17</span><span class="patch-date">2026-12-18</span></div><ul class="patch-item-content"><li>콜로세움 계산기 추가 (자동 / 수동) — 버프 없이 계산 · 길드전 계산기 드래곤 연동</li><li>콜로세움 자동 계산기: 솔로 / 태그 · 정령 있는 드래곤만 · 속성 선택 / 태그 자리별 속성 / 드래곤 직접 선택</li><li>콜로세움 수동 계산기: 3칸 (1칸 솔로 · 3칸 태그) · 타입 · 등급 기준으로 정령 · 젬 · 장신구 · 펜던트 직접 입력 (길드전 드래곤을 고르면 타입 · 등급 자동 입력)</li><li>시뮬레이션 탭 추가: 정령 뽑기 · 정령 합성 시뮬 (공식 확률 공지 기준 · 최고급 뽑기 · 보유 옵션 합성 / 원하는 옵션 역산 · 주요 옵션 확률표)</li><li>시뮬레이션: 행운의 상자 · 드래곤 뽑기 (픽업 · 프리미엄 · 미스터리 · 알 상점) · 이벤트 뽑기 (설날 · 어린이날 · 추석 · 크리스마스, 2022~2026 연도별 확률) 시뮬 추가</li><li>정보 탭에 패키지 효율 추가 — 패키지 구성 + 알 시세로 재화 가치와 이득% 계산 (유저 거래 기준 / 인게임 재화 기준 전환 · 직접 계산은 자동 저장)</li><li>정보 탭에 레이드 보상 정리 추가 · 레이드 정보에 오파님 · 블랙홀 추가</li><li>디데락 조합: 솔플 / 듀오 / 스쿼드 모드 · 완전탐색 조합 · 스크린샷 인식 추가</li><li>요르문간드: 잠욜 수동 계산기 추가 (탱 / 딜 탭 · 관통 칸은 정타 n + 가드 m을 버티는 세팅을 장신구별로 표시)</li><li>요르문간드 배치 계산기: 앞라인은 강한 칸부터 정령 · 장비 배분 · 관통 칸 정타 n + 가드 m 설정 · 뒷라인 딜 합 최대 배분 · 배치 / 정령 탭 화면 개편</li><li>내 스펙 스크린샷: 정령 관리 화면 캡처로도 정령 인식 (부가옵 포함)</li><li>내 스펙 스크린샷: 드래곤 목록 캡처로 보유 드래곤 등록</li><li>내 스펙 스크린샷: 인식한 정령 일괄 선택 · 보낼 곳 일괄 변경 (길드전 예비 정령 / 정령 배분 / 챔대 정령 배분)</li><li>챔피언대전 자동 계산기: 정령 배분 방식 선택 (통합 / 라운드별) · 예비 정령 추가 · 정령 배분에도 역상성 제외 적용</li><li>루키대전 자동 계산기: 인챈트 옵션 추가 (상관X 승계 가능 / 보유 인챈트 고정)</li><li>길드전 계산기: 예비 정령을 드래곤에 바로 달기 · 정령해제권 탭 추가 (드래곤 정령 전부 예비 정령으로) · 예비 정령 선택 / 일괄 삭제</li><li>길드전 계산기: 한 드래곤에 정령 여러 개 등록 (계산할 때 가장 좋은 정령 선택)</li><li>정령 배분: 타입 분할에 제외할 타입 선택 추가 · 새 정령은 목록 맨 위에 추가</li><li>장신구: 아르하의 깃털 (회피) +13 · +14 추가</li><li>도감: 스탯 시트 보기 추가 (Lv.21 / Lv.45 / 성장폭 / 레벨업) · 도감 · 초월 등급표에 일업 / 비일업 필터 추가</li><li>신규 드래곤 니드호그 추가 (도감 · 스탯 · 설명 · 오라 미리보기 · 스킬샷) · 클라비스 초월 등급 6.4로 수정 · 페트라 코드화 C-S로 수정</li><li>길드전 예비 정령이 많을 때 계산이 멈추거나 페이지가 꺼지던 문제 수정</li><li>스크린샷 인식: 숫자 6을 4로 읽던 문제 · 정령 아랫줄 + 수치를 %로 읽던 문제 수정</li><li>보안 강화 (로그인 · 게시판 · 길드) · 친구요청 게시판 삭제 (공유 스펙은 코드로만 불러오기)</li><li>드래곤 이미지 용량 줄여 로딩 개선</li><li>영문판 페이지를 한글판 기준으로 동기화</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.16</span><span class="patch-date">2026-11-10</span></div><ul class="patch-item-content"><li>정령 배분: 타입 분할 / 타입 고정 선택 추가 (고른 타입에만 귀속해서 미리보기 · 버프 최적화 0·1·2버프 또는 직접 지정 버프 적용)</li><li>내 스펙 스크린샷: 정령 목록 캡처 인식 (옵션 풀강 기준) → 길드전 예비 정령으로 보내기 / 드래곤을 골라 길드전에 등록</li><li>정령 배분 결과: 드래곤을 골라 길드전 셋팅으로 전송</li><li>드래곤 선택을 속성 → 드래곤 2단계로 변경 (정령 배분에선 귀속 타입 드래곤을 위에 표시)</li><li>길드전 계산기 예비 정령 결과: 추천대로 길드전 셋팅에 적용 (전부 / 카드별 · 원래 정령은 예비 정령으로 이동)</li><li>챔피언대전 계산기: 고귀한 드래곤 추가 (금색 테두리로 표시)</li><li>보스·몬스터 미리보기: 에레보스 · 크로마 에레보스 레이드 보스 추가</li><li>오라 미리보기: 신규 드래곤 4종 추가 (에레보스 · 크로마 에레보스 · 클리드 · 말카르티스)</li><li>오라 미리보기: [스킬샷] 탭 추가 — 드래곤별 스킬샷 이미지 보기 · 강림 스킬샷 재생 · PNG 저장</li><li>오라 미리보기 스킬샷: PvE(모험) · PvP(콜로세움) 나눠서 표시 — PvP는 움짤처럼 재생 (일시정지 · 프레임별 보기/저장) · 비어 있던 신규 드래곤 6종 스킬샷 추가</li><li>신규 드래곤 데저티 · 클라비스 추가 (도감 · 스탯 · 설명 · 오라 미리보기 · 스킬샷)</li><li>메인 메뉴: 정보 · 공략 · 편의성 탭도 계산기 탭처럼 묶음별 한 줄 버튼으로 정리</li><li>챔피언대전 자동 계산기: 인챈트 옵션 추가 (상관X 승계 가능 / 보유 인챈트 고정) — 정령·버프, 정령 배분에도 적용</li><li>챔피언대전 자동 계산기: 내 스펙에서 지운 장신구가 계속 계산에 나오던 문제 수정 (열 때 최신 내 스펙을 불러옴) · 상단 [장신구 N]을 누르면 계산에 쓰는 장신구 목록 표시</li><li>챔피언대전 자동 계산기 정령 배분: 정령 목록 스크린샷 인식으로 보유 정령 추가</li><li>정령 스크린샷 인식: 잘라낸 캡처에서 첫 번째 정령이 빠지거나 중복으로 들어가던 문제 수정</li><li>정령 배분: 입력한 정령을 길드전 예비 정령으로 보내기 (정령별 / 전부)</li><li>예비 정령이 계정을 바꿔도 남아 있던 문제 수정 (계정별로 따로 보관)</li><li>길드전 계산기 예비 정령: 로그인하면 클라우드에 저장 — 같은 계정이면 다른 기기·브라우저에서도 그대로 불러옴</li><li>사용설명서 PDF 업데이트 (정령 스크린샷 인식 · 타입 고정 · 길드전 전송 · 예비 정령 적용)</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.15</span><span class="patch-date">2026-11-09</span></div><ul class="patch-item-content"><li>기능 사용설명서 PDF 추가 (PC/모바일 · 메인 상단 설명서 버튼)</li><li>챔피언대전 자동 계산기 권한 제한 해제 (로그인 없이 누구나 사용)</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.14</span><span class="patch-date">2026-11-08</span></div><ul class="patch-item-content"><li>루키대전 계산기: 각성 추가 · 각성/초월/중립 구분 · 초월 7.0 풀초월 스탯 적용</li><li>므니아 계열 폭스 스킬 반영</li><li>랭킹 스킬 데이터 게임 데이터 기준으로 수정 (KR/EN)</li><li>길드전 계산기: 같은 이름 드래곤 자동 번호</li><li>영문판 페이지를 한글판 기준으로 동기화</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.13</span><span class="patch-date">2026-11-06</span></div><ul class="patch-item-content"><li>내 스펙: 스크린샷으로 장신구·펜던트·젬 등록 (레무리아/아르하 입구 캡처 · 모바일 캡처 지원)</li><li>편의성에 보스·몬스터 미리보기 추가 (232종)</li><li>정보 탭에 아이템 모음 추가 (아이템 · 변신캡슐 · 장식)</li><li>길드전 계산기: 예비 정령 탭 추가 · 결과에 예비 정령 비교 표시</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.12</span><span class="patch-date">2026-11-03</span></div><ul class="patch-item-content"><li>신규 드래곤 추가: 힐드, 크로마 힐드 (도감 설명 보강)</li><li>길드전 계산기: 분배 방식 선택 (균등분배 / 몰빵) · 결과를 이번 주 최대 비밸 대비 %로 표시</li><li>최종 스탯 계산식 교정 (부가옵에 펜던트% 적용 · 길드전 버프 단계별 버림)</li><li>계산기 메뉴 정리 (챔대·루키·요르문간드 묶음 · 비밸·TAR 설명서 공략 탭으로 이동)</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.11</span><span class="patch-date">2026-10-28</span></div><ul class="patch-item-content"><li>챔피언대전 자동 계산기: 64강 라운드 · 역상성 제외 · 젬 배치(균등분배/우선순위) 추가</li><li>오라 미리보기: 스타에이스 강림 장식 추가</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.10</span><span class="patch-date">2026-10-21</span></div><ul class="patch-item-content"><li>오라 미리보기: 빛·어둠 오라 추가 · PNG 저장 · 게임 비율(5:3)·1배 크기 고정</li><li>오라 미리보기에 힐드, 크로마 힐드 추가 (KR/EN)</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.9</span><span class="patch-date">2026-10-15</span></div><ul class="patch-item-content"><li>길드전 계산기: 뉴비 모드 35·36젬 옵션 · 3마리 탐색 개선 (장비 추가 시 결과가 떨어지던 문제 수정)</li><li>챔피언대전 자동 계산기 정령·버프 탭: 강림 대상 추가 · 버프별 결과 표</li><li>요르문간드 배치 계산기: 관통 판정 정타 4 + 가드 1 · 층 버프 대신 체·방 2% 필요 여부 추천 · 정령 해제 상태 자동 배치 · 크리 피해 표시</li><li>요르문간드 계산기: 같은 옵션 펜던트 추가 안 되던 문제 수정</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.8</span><span class="patch-date">2026-10-12</span></div><ul class="patch-item-content"><li>루키대전 계산기 추가 (수동/자동 · SS·초월·성체 · 4성 정령 · 젬 31 이하)</li><li>요르문간드 계산기 추가 (일반/잠식 보스 · 탱커·딜러 최적 셋팅)</li><li>잠욜문 배치 계산기 추가 (정령 해제/귀속 2가지 방식 · 관통 자리 판정 · 보유 젬 입력)</li><li>두 계산기 입력값 자동 저장 · 로그인 시 기기 간 동기화</li><li>메인 계산기 분류 정리 (단일 계산 · 길드전 · 챔피언 대전 · 요새 계산기) · PC 가로/세로 보기 전환</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.7</span><span class="patch-date">2026-09-21</span></div><ul class="patch-item-content"><li>신규 드래곤 추가: 넵튠, 아우로스, 노아</li><li>도감 설명·티어표 반영</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.6</span><span class="patch-date">2026-09-17</span></div><ul class="patch-item-content"><li>챔피언대전 수동 계산기 추가 (KR/EN)</li><li>내 스펙 프리셋 기능 추가 (최대 10개)</li><li>계산기 드래곤 자동저장 / 스펙 새로고침 / 기기 간 셋팅 충돌 시 선택 기능</li><li>복구 코드로 아이디·비밀번호 찾기 추가 (기존 친구코드 방식도 유지)</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.5</span><span class="patch-date">2026-09-09</span></div><ul class="patch-item-content"><li>챔대 / 루키 랭킹 페이지 추가 (KR/EN)</li><li>등급용(SSS) 순위 갱신</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.4</span><span class="patch-date">2026-08-21</span></div><ul class="patch-item-content"><li>신규 드래곤 추가: 오파님, 크로마 오파님, 카스티그</li><li>도감·티어표·계산기·오라 미리보기에 신규 드래곤 반영 (KR/EN)</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.3</span><span class="patch-date">2026-07-19</span></div><ul class="patch-item-content"><li>계산기 젬 데이터 업데이트 (KR/EN)</li><li>오라 미리보기 추가 (Spine 기반 강림 애니메이션 + 동굴 스킨 배경)</li><li>영어 버전 오라 미리보기 추가</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.2</span><span class="patch-date">2026-07-08</span></div><ul class="patch-item-content"><li>도감 스탯 필터 추가 (체력/공격/방어·성장폭 이상/이하/정확값)</li><li>레이드 정보에 크툴루 보스 추가 (패턴·파훼법·추천 조합)</li><li>관리자 메뉴 추가 (길드·계정·회원 관리)</li><li>계산기 버그 수정: 드래곤 셋팅이 날아가던 문제, 저장 데이터 복구·백업 처리</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.1</span><span class="patch-date">2026-06-30</span></div><ul class="patch-item-content"><li>🌐 영어 버전 오픈: 도감, 티어표, 등급용 순위, 레이드, 계산기(자동/비밸/PvP), 내 스펙, 로그인·회원가입</li><li>드래곤 기본 스탯 데이터 추가 (stat.js)</li><li>도감 개선: 드래곤별 스탯 표시</li><li>계산기 기본 스탯 오류 수정</li></ul></div>
+<div class="patch-item-modal"><div class="patch-item-head"><span class="patch-ver">v0.1.0</span><span class="patch-date">2026-06-18</span></div><ul class="patch-item-content"><li>패키지 복각 주기 페이지 추가</li><li>드래곤 도감에 드래곤 설명(세계관 텍스트) 추가</li><li>도감 드래곤 프로필 이미지 전체 추가 (6/9~6/28)</li><li>티어표 / 등급용 순위 / 레이드 / 주간 버프 데이터 갱신</li></ul></div>
+
+      <div class="patch-item-modal">
+        <div class="patch-item-head">
+          <span class="patch-ver">v0.0.9</span>
+          <span class="patch-date">2026-05-29</span>
+          <span class="patch-badge badge-new">NEW</span>
+        </div>
+        <ul class="patch-item-content">
+          <ul><li>크툴루, 크크툴 두마리의 이미지가 업데이트</li></li></ul>
+          <ul><li>뉴비버전 계산기 너프 스텟 반영되게 수정</li></li></ul>
+          <li style="color:#666">오류 발생시 문의 부탁드립니다.</li>
+        </ul>
+      </div>
+    </div>
+    <a href="./patchnote.html" class="patch-more-btn">전체 패치노트 보기 →</a>
+  </div>
+</div>
+
+<!-- Supabase 설정 (원본 그대로) -->
+<script>
+  // ─── 모달 (원본 그대로) ─────────────────────────────────────
+  function openPatchModal()  { document.getElementById('patch-modal-overlay').classList.add('open'); }
+  function closePatchModal(e){ if (!e || e.target === document.getElementById('patch-modal-overlay')) document.getElementById('patch-modal-overlay').classList.remove('open'); }
+
+  // ─── 탭 전환 (URL ?tab= 동기화) ──────────────────────────────
+  function switchTab(tab, el) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.category').forEach(c => c.classList.remove('active'));
+    (el || event.currentTarget).classList.add('active');
+    const cat = document.getElementById('cat-' + tab);
+    if (cat) cat.classList.add('active');
+    try {
+      const url = new URL(location.href);
+      if (tab === 'info') url.searchParams.delete('tab');
+      else url.searchParams.set('tab', tab);
+      history.replaceState(null, '', url.toString());
+    } catch(e) { /* srcdoc/iframe 환경에서는 무시 */ }
+  }
+
+
+  // ─── 인증 UI ────────────────────────────────────────────────
+  let _adminMembers=[], _adminPage=0, _adminQ='';
+  const PAGE_SIZE=15;
+
+  function initAuth(){
+    const user=getUser();
+    const pc=document.getElementById('pc-auth');
+    const mob=document.getElementById('mob-auth-icon');
+
+    if(user){
+      // PC: 닉네임 + 로그아웃
+      if(pc) pc.innerHTML=`
+        <span class="pill-btn auth-user" style="pointer-events:none">👤 ${dbEsc(user.nickname||user.username)}</span>
+        <a href="./my.html" class="pill-btn">내 스펙</a>
+        <button class="pill-btn" onclick="doLogout()">로그아웃</button>`;
+      // 모바일 아이콘
+      if(mob) mob.title='내 스펙';
+      // 어드민 탭
+      if(user.is_admin){
+        const t=document.getElementById('tab-admin');
+        if(t) t.style.display='';
+        document.querySelectorAll('.lk-admin-row').forEach(function(r){ r.style.display=''; });
+        loadAdminMembers();
+      }
+    }else{
+      if(pc) pc.innerHTML=`
+        <a href="./login.html" class="pill-btn">로그인</a>
+        <a href="./register.html" class="pill-btn">회원가입</a>`;
+      if(mob) mob.title='로그인';
+    }
+  }
+
+  function handleMobAuth(){
+    const user=getUser();
+    location.href=user?'./my.html':'./login.html';
+  }
+
+  function doLogout(){
+    if(!confirm('로그아웃할까요?'))return;
+    logout();
+    location.reload();
+  }
+
+  // ─── 어드민: 회원 목록 ───────────────────────────────────────
+  async function loadAdminMembers(){
+    const list=document.getElementById('admin-member-list');
+    if(!list)return;
+    list.innerHTML='<div style="color:var(--text4);font-size:13px;text-align:center;padding:20px">로딩 중...</div>';
+    try{
+      const rows=await supabase('GET','users',null,'?order=id.desc&select=id,username,nickname,friend_code,is_banned,is_admin');
+      _adminMembers=rows||[];
+      _adminPage=0;
+      _adminQ='';
+      document.getElementById('admin-search').value='';
+      renderAdminMembers();
+    }catch(e){
+      list.innerHTML='<div style="color:#ef5350;font-size:13px;text-align:center;padding:20px">로드 오류</div>';
+    }
+  }
+
+  function adminSearch(){
+    _adminQ=(document.getElementById('admin-search').value||'').trim().toLowerCase();
+    _adminPage=0;
+    renderAdminMembers();
+  }
+
+  function renderAdminMembers(){
+    const list=document.getElementById('admin-member-list');
+    const pg=document.getElementById('admin-pagination');
+    if(!list)return;
+    const filtered=_adminQ
+      ?_adminMembers.filter(u=>(u.nickname||'').toLowerCase().includes(_adminQ)||(u.username||'').toLowerCase().includes(_adminQ))
+      :_adminMembers;
+    const total=filtered.length;
+    const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+    _adminPage=Math.min(_adminPage,pages-1);
+    const slice=filtered.slice(_adminPage*PAGE_SIZE,(_adminPage+1)*PAGE_SIZE);
+    if(!slice.length){list.innerHTML='<div style="color:var(--text4);font-size:13px;text-align:center;padding:20px">회원이 없습니다.</div>';pg.innerHTML='';return;}
+    list.innerHTML=slice.map(u=>`
+      <div class="admin-member-card">
+        <div class="admin-member-info">
+          <div class="admin-member-name">
+            ${dbEsc(u.nickname||u.username)}
+            ${u.is_admin?'<span style="font-size:10px;padding:1px 6px;border-radius:3px;background:rgba(167,139,250,.15);color:#a78bfa;border:1px solid rgba(167,139,250,.3);margin-left:4px">어드민</span>':''}
+            ${u.is_banned?'<span style="font-size:10px;padding:1px 6px;border-radius:3px;background:rgba(239,83,80,.12);color:#ef5350;border:1px solid rgba(239,83,80,.3);margin-left:4px">정지</span>':''}
+          </div>
+          <div class="admin-member-meta">@${dbEsc(u.username)} · ${dbEsc(u.friend_code||'—')}</div>
+        </div>
+        ${!u.is_admin?`<button class="admin-ban-btn ${u.is_banned?'ban-off':'ban-on'}" onclick="toggleBan(${dbArg(u.id)},${!!u.is_banned},${dbArg(u.nickname||u.username)})">${u.is_banned?'정지 해제':'계정 정지'}</button>`:'<span style="font-size:11px;color:var(--text4)">나</span>'}
+      </div>`).join('');
+    // 페이지네이션
+    if(pages<=1){pg.innerHTML='';return;}
+    let btns='';
+    for(let i=0;i<pages;i++) btns+=`<button onclick="_adminPage=${i};renderAdminMembers()" style="padding:4px 10px;border-radius:5px;border:1px solid var(--border);background:${i===_adminPage?'var(--accent-bg)':'var(--bg3)'};color:${i===_adminPage?'var(--accent)':'var(--text3)'};cursor:pointer;font-family:inherit;font-size:12px">${i+1}</button>`;
+    pg.innerHTML=btns;
+  }
+
+  async function toggleBan(id,isBanned,name){
+    if(!confirm(`${name}님을 ${isBanned?'정지 해제':'계정 정지'}할까요?`))return;
+    try{
+      await supabase('PATCH','users',{is_banned:!isBanned},`?id=eq.${id}`);
+      const u=_adminMembers.find(m=>m.id===id);
+      if(u)u.is_banned=!isBanned;
+      renderAdminMembers();
+    }catch(e){alert('오류: '+(e.message||e));}
+  }
+
+  // 초기화 실행
+  initAuth();
+
+  // ─── 방문자 통계 (원본 trackVisitor 그대로) ─────────────────
+  async function trackVisitor() {
+    try {
+      const today = new Date().toISOString().slice(0,10);
+      const lastVisit = localStorage.getItem('last_visit');
+      if (lastVisit !== today) {
+        await supabase('POST', 'visitors', { visited_at: today });
+        localStorage.setItem('last_visit', today);
+      }
+      const todayCount  = await getCount('visitors', `?visited_at=eq.${today}`);
+      const totalCount  = await getCount('visitors');
+      const memberCount = await getCount('users_public');
+      document.getElementById('s-today').textContent   = todayCount.toLocaleString();
+      document.getElementById('s-total').textContent   = totalCount.toLocaleString();
+      document.getElementById('s-members').textContent = memberCount.toLocaleString();
+    } catch (e) { console.error(e); }
+  }
+  if (typeof supabase === 'function' && typeof getCount === 'function') trackVisitor();
+
+  // ─── ?tab= 파라미터 자동 활성화 ──────────────────────────────
+  (function() {
+    const tab = new URLSearchParams(location.search).get('tab');
+    if (!tab) return;
+    const btn = document.querySelector(`.tab[onclick*="'${tab}'"]`);
+    if (btn) switchTab(tab, btn);
+  })();
+
+  // ─── theme.js 가 로드한 CSS 파일을 감지해 <html data-theme=...> 셋팅 ────
+  //  → 리디자인된 [data-theme="dark"] 컬러 팔레트가 원본 위에 오버라이드됨
+  //  → 사용자가 커스텀 테마를 선택하면 data-theme 속성을 비워 사용자 색이 우선
+  (function(){
+    var link = document.getElementById('theme-css');
+    if (!link) return;
+    var sync = function() {
+      var c = document.getElementById('custom-theme-style');
+      if (c && c.textContent && c.textContent.length > 0) {
+        document.documentElement.removeAttribute('data-theme');
+        return;
+      }
+      var m = String(link.href || '').match(/theme-(dark|light|beige)\.css/);
+      document.documentElement.setAttribute('data-theme', m ? m[1] : 'dark');
+    };
+    sync();
+    new MutationObserver(sync).observe(link, { attributes: true, attributeFilter: ['href'] });
+    new MutationObserver(sync).observe(document.head, { childList: true, subtree: true, characterData: true });
+  })();
+</script>
+
+<script>function toggleLangMenu(e){e.stopPropagation();const m=e.currentTarget.nextElementSibling;m.hidden=!m.hidden;}document.addEventListener('click',()=>document.querySelectorAll('.lang-menu').forEach(m=>m.hidden=true));</script>
+</body>
+</html>

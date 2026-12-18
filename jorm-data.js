@@ -1,4 +1,4 @@
-var __DVR=/\/en\//.test(location.pathname)?'../':'./';
+var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
 /* Accessories/potions from the original PVE calculator CSV (champion claws excluded); not verified as current game data. */
 globalThis.JormData={
   "accessories": [

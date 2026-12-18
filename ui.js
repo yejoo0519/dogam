@@ -27,7 +27,9 @@
   }
 
   var EN = /\/en\//.test(location.pathname);
-  var UP = EN ? '../' : './';
+  var JA = /\/ja\//.test(location.pathname);   // 일본어판: 한국어 화면을 ja-locale.js가 번역 (계산·저장은 한국어판과 같음)
+  var SUB = EN || JA;
+  var UP = SUB ? '../' : './';
   var HOME = EN ? './index.html' : './index.html';
 
   var T = EN ? {
@@ -106,7 +108,7 @@
   var TASK_GO = null;
 
   function navHref(f) {
-    return (EN && ['score-guide.html','index.html','calculator.html','spirit-peak.html','pvp.html','noob.html','colo.html','colo_manual.html','cham_auto.html','cham_manual.html','dex.html','tier.html','sss.html','cham.html','raid.html','raid_info.html','my.html','aura-preview.html','essence.html','patchnote.html','pkgeff.html','item.html','raid_reward.html','rookie_auto.html','rookie_manual.html','jorm.html','jorm-place.html','jorm-calc.html','monster.html','spirit-draw.html','spirit-evo.html','lucky-box.html','dragon-draw.html','event-draw.html','sim-luck.html'].includes(f) ? './' : UP) + f;
+    return (SUB && ['score-guide.html','index.html','calculator.html','spirit-peak.html','pvp.html','noob.html','colo.html','colo_manual.html','cham_auto.html','cham_manual.html','dex.html','tier.html','sss.html','cham.html','raid.html','raid_info.html','my.html','aura-preview.html','essence.html','patchnote.html','pkgeff.html','item.html','raid_reward.html','rookie_auto.html','rookie_manual.html','jorm.html','jorm-place.html','jorm-calc.html','monster.html','spirit-draw.html','spirit-evo.html','lucky-box.html','dragon-draw.html','event-draw.html','sim-luck.html'].includes(f) ? './' : UP) + f;
   }
 
   function el(tag, cls, html) {
@@ -178,7 +180,9 @@
       ft.innerHTML = (opt.foot || '') +
         '<div class="u-row" style="margin-top:10px;gap:6px">' +
         '<button type="button" class="u-btn sm" onclick="UI.theme()">' + esc(T.theme) + '</button>' +
-        '<a class="u-btn sm" href="' + (EN ? '../index.html' : './en/index.html') + '">' + esc(T.lang) + '</a>' +
+        (EN ? '<a class="u-btn sm" href="../index.html">한국어</a><a class="u-btn sm" href="../ja/index.html">日本語</a>'
+          : JA ? '<a class="u-btn sm" href="../index.html">한국어</a><a class="u-btn sm" href="../en/index.html">EN</a>'
+          : '<a class="u-btn sm" href="./en/index.html">EN</a><a class="u-btn sm" href="./ja/index.html">日本語</a>') +
         '</div>';
       side.appendChild(ft);
       app.insertBefore(side, app.firstChild);

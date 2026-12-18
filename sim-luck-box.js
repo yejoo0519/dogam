@@ -1,4 +1,4 @@
-var __DVR=/\/en\//.test(location.pathname)?'../':'./';
+var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
 /* sim-luck-box.js — 행운의 상자: 인게임 화면 배치 (800×480) + 결과 칸 + 확률 정보 팝업
    뽑기 자체는 sim-luck.js의 bDrawOne / bDrawTen (ITEMS 확률표) 그대로 사용 */
 (function () {

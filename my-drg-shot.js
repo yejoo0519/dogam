@@ -10,7 +10,7 @@
   var root = document.getElementById('owned-root');
   if (!root) return;
 
-  var EN = /\/en\//.test(location.pathname), BASE = EN ? '..' : '.';
+  var EN = /\/en\//.test(location.pathname), BASE = /\/(en|ja)\//.test(location.pathname) ? '..' : '.';
   function T(ko, en) { return EN ? en : ko; }
   var ROWS = DV1_DRAGON_VIEWS.dexRows();
   var BYID = {};

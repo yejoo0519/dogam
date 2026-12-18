@@ -1,4 +1,4 @@
-var __DVR=/\/en\//.test(location.pathname)?'../':'./';
+var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
 /* spirit-draw.js — 정령 뽑기 시뮬 (인게임 정령 뽑기 화면 배치: RenewalSpiritMain/SpiritPullLayer, 800×480) */
 (function () {
   'use strict';

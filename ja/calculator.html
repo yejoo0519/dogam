@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<script src="../ja-messages.js?v=20261218"></script>
+<script src="../ja-locale.js?v=20261218"></script>
+<script src="../dragons.js"></script>
+<script src="../cham-rules.js"></script>
+<script src="../dragon-views.js"></script>
+<script>
+if (!globalThis.DV1_DRAGON_VIEWS) {
+  document.addEventListener('DOMContentLoaded', function () {
+    var warning = document.createElement('div');
+    warning.setAttribute('role', 'alert');
+    warning.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#171b25;color:#fff;padding:48px;font:18px/1.8 sans-serif';
+    warning.textContent = '드래곤 데이터를 불러오지 못해 페이지를 시작하지 않았습니다. 새로고침하거나 사이트 관리자에게 문의해 주세요.';
+    document.body.appendChild(warning);
+  });
+}
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>드래곤빌리지1 정령 계산/배분</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<link id="theme-css" rel="stylesheet" href="../theme-dark.css">
+<link rel="stylesheet" href="../ui.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<style>
+
+.hd-icon{font-size:26px}.hd-t{font-size:15px;font-weight:800;color:var(--gold)}.hd-s{font-size:11px;color:var(--dim);margin-top:2px}
+.tabs{display:flex;background:var(--sf);border-bottom:1px solid var(--bd);position:sticky;top:50px;z-index:99}
+.tab-btn{flex:1;padding:12px 20px;background:none;border:none;border-bottom:3px solid transparent;color:var(--dim);font-family:'Nanum Gothic',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tc{display:none}.tc.active{display:block}
+.ti{max-width:100%;padding:14px 24px}.ti-sim{max-width:1200px;margin:0 auto;padding:14px 24px}
+.sec{background:var(--sf);border:1px solid var(--bd);border-radius:8px;margin-bottom:14px;overflow:hidden}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 15px;background:transparent;border-bottom:1px solid var(--bd);font-size:13.5px;font-weight:600;color:var(--text)}
+.sec-bd{padding:14px 16px}
+select,input[type=number],input[type=text]{background:var(--sf2);border:1px solid var(--bd);color:var(--text);padding:5px 9px;border-radius:5px;font-family:'Nanum Gothic',sans-serif;font-size:13px}
+select:focus,input:focus{outline:none;border-color:var(--gold)}
+select:disabled,input:disabled{opacity:.3;cursor:not-allowed}
+.acc-srch{width:100%;padding:8px 12px;margin-bottom:10px;background:var(--sf2);border:1px solid var(--bd);border-radius:5px;color:var(--text);font-family:'Nanum Gothic',sans-serif;font-size:13px}
+.acc-srch:focus{outline:none;border-color:var(--gold)}
+.acc-list{max-height:260px;overflow-y:auto;padding-right:2px}
+.acc-row{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:4px}
+.acc-row:hover{background:var(--sf2)}
+.acc-row input[type=checkbox]{accent-color:var(--gold);cursor:pointer;flex-shrink:0}
+.acc-row label{flex:1;cursor:pointer;font-size:13px}
+.acc-st{font-size:11px;min-width:68px}
+.acc-card{background:var(--sf2);border:1px solid var(--bd);border-radius:6px;padding:8px 12px;margin-bottom:8px}
+.acc-card-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.acc-search-wrap{position:relative;flex:1;min-width:140px}
+.acc-search-input{width:100%;background:var(--sf2);border:1px solid var(--bd);color:var(--text);padding:5px 9px;border-radius:5px;font-family:'Nanum Gothic',sans-serif;font-size:13px}
+.acc-search-input:focus{outline:none;border-color:var(--gold)}
+.acc-search-input::placeholder{color:var(--dimmer)}
+.acc-dropdown{position:absolute;top:100%;left:0;right:0;background:var(--sf2);border:1px solid var(--gold);border-radius:5px;max-height:200px;overflow-y:auto;z-index:200;margin-top:2px;display:none}
+.acc-dropdown.open{display:block}
+.acc-drop-item{padding:6px 10px;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--text);font-family:'Nanum Gothic',sans-serif}
+.acc-drop-item:hover{background:rgba(232,184,75,.12)}
+.acc-drop-item.focused{background:rgba(232,184,75,.2);outline:none}
+.acc-drop-name{flex:1}
+.acc-preset-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 16px;border-bottom:1px solid var(--bd);background:rgba(255,255,255,.015)}
+.acc-preset-row button{padding:6px 4px}
+.gem-grid{display:grid;grid-template-columns:42px repeat(3,1fr);gap:6px;align-items:center}
+.gem-hdr{font-size:11px;color:var(--dim);text-align:center}
+.gem-lbl{font-weight:800;font-size:13px}
+.gem-grid input{width:100%;text-align:center;padding:5px;font-size:13px}
+.gem-grid input[type=number]::-webkit-outer-spin-button,.gem-grid input[type=number]::-webkit-inner-spin-button{-webkit-appearance:auto!important;margin:0}
+.gem-grid input[type=number]{-moz-appearance:number-input!important}
+.pcard{background:var(--sf2);border:1px solid var(--bd);border-radius:6px;padding:12px;margin-bottom:10px}
+.pcard-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.popt-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px}
+.popt-idx{color:var(--dim);min-width:22px;font-size:11px}
+.sp-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.fg label{display:block;font-size:11px;color:var(--dim);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+.fg select,.fg input{width:100%}
+.sp-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sp-ocard{display:flex;align-items:center;gap:7px;padding:8px 10px;background:var(--sf);border:1px solid var(--bd);border-radius:5px}
+.sp-ocard.dis{opacity:.3}
+.sp-onum{color:var(--gold);font-size:11px;font-weight:800;min-width:18px}
+.sp-ocard select{flex:1;font-size:12px}
+.sp-oval{color:var(--green);font-size:11px;min-width:46px;text-align:right}
+.sp-preset-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.sp-preset-btn{background:var(--sf2);border:1px solid var(--bd);border-radius:5px;padding:6px 8px;color:var(--text);cursor:pointer;font-family:'Nanum Gothic',sans-serif;text-align:center;transition:all .15s;min-height:34px;white-space:nowrap}
+.sp-preset-btn:hover{border-color:var(--gold);background:rgba(232,184,75,.08)}
+.sp-preset-btn.active{border-color:var(--gold);background:rgba(232,184,75,.14)}
+.sp-preset-name{display:inline;font-size:12px;font-weight:800;color:var(--gold)}
+.sp-preset-desc{display:inline;font-size:11px;color:var(--text);margin-left:5px}
+.coll-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.coll-g label{display:block;font-size:12px;color:var(--dim);margin-bottom:4px}
+.coll-g input{width:100%;text-align:center}
+.btn-white{background:none;border:1px solid var(--text);color:var(--text);padding:6px 13px;border-radius:5px;cursor:pointer;font-family:'Nanum Gothic',sans-serif;font-size:13px;font-weight:700}
+.btn-white:hover{background:rgba(255,255,255,.1)}
+.btn-gold{background:none;border:1px solid var(--gold);color:var(--gold);padding:6px 13px;border-radius:5px;cursor:pointer;font-family:'Nanum Gothic',sans-serif;font-size:13px;font-weight:700}
+.btn-gold:hover{background:rgba(232,184,75,.1)}
+.btn-red{background:none;border:1px solid var(--red);color:var(--red);padding:3px 9px;border-radius:4px;cursor:pointer;font-family:'Nanum Gothic',sans-serif;font-size:12px}
+.btn-reset{background:none;border:1px solid var(--red);color:var(--red);padding:6px 13px;border-radius:5px;cursor:pointer;font-family:'Nanum Gothic',sans-serif;font-size:13px;font-weight:700}
+.btn-reset:hover{background:rgba(248,113,113,.1)}
+.btn-save{background:var(--gold);border:none;color:#0a0c18;padding:10px 28px;border-radius:6px;cursor:pointer;font-family:'Nanum Gothic',sans-serif;font-size:14px;font-weight:800}
+.btn-save:hover{background:var(--gold2)}
+.save-row{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:4px}
+.save-msg{font-size:12px;color:var(--green)}
+.sim-cfg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cfg-lbl{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;font-weight:700;margin-bottom:7px}
+.btn-grp{display:flex;gap:4px}
+.btn-grp button{flex:1;padding:8px 4px;background:var(--sf2);border:1px solid var(--bd);border-radius:4px;color:var(--dim);cursor:pointer;font-family:'Nanum Gothic',sans-serif;font-size:13px;font-weight:700;transition:all .15s}
+.btn-grp button.active{background:rgba(232,184,75,.12);border-color:var(--gold);color:var(--gold)}
+.radio-opts label{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;margin-bottom:5px}
+.radio-opts input[type=radio]{accent-color:var(--gold)}
+.btn-sim{width:100%;padding:14px;background:var(--gold);border:none;border-radius:8px;color:#12151c;font-family:'Nanum Gothic',sans-serif;font-size:16px;font-weight:800;cursor:pointer;margin:12px 0;letter-spacing:-.5px;transition:opacity .15s,transform .1s}
+.btn-sim:hover{opacity:.92}.btn-sim:active{transform:scale(.99)}.btn-sim:disabled{opacity:.5;cursor:not-allowed}
+.res-wrap{overflow-x:auto}
+table.rtbl{width:100%;border-collapse:collapse;min-width:840px}
+.rtbl th{background:var(--sf2);padding:9px 11px;text-align:left;font-size:11px;color:var(--dim);border-bottom:1px solid var(--bd);white-space:nowrap}
+.rtbl td{padding:10px 11px;border-bottom:1px solid var(--bd);font-size:13px;vertical-align:middle}
+.rtbl tr:last-child td{border-bottom:none}
+.rtbl tbody tr:hover td{background:rgba(255,255,255,.015)}
+.td-pc{display:table-cell}.td-mob{display:none}
+.mob-only{display:none}
+.acc-name-short{display:none}.pend-name-full{display:none}.pend-name-short{display:inline}
+@media(max-width:600px){
+  .res-wrap{overflow-x:hidden}
+  table.rtbl{display:block;width:100%!important;min-width:0!important;box-sizing:border-box}
+  .rtbl thead{display:none}
+  .rtbl tbody{display:block;width:100%}
+  .rtbl tbody tr{display:block;width:100%;border-bottom:1px solid var(--bd);padding:0;box-sizing:border-box}
+  .rtbl tbody td{display:block;width:100%;box-sizing:border-box}
+  .td-pc{display:none!important}
+  .td-mob{display:block!important;padding:0;width:100%!important;box-sizing:border-box}
+  .mob-card{padding:14px 16px;border-bottom:2px solid var(--bd2);width:100%;box-sizing:border-box}
+  .acc-name-full{display:none}.acc-name-short{display:inline}
+  .pend-name-full{display:none}.pend-name-short{display:inline}
+  .mob-row1{display:flex;align-items:center;gap:12px;margin-bottom:10px;width:100%}
+  .mob-rank{font-size:22px;flex-shrink:0;width:28px;text-align:center}
+  .mob-acc-info{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+  .mob-acc-text{min-width:0}
+  .mob-acc-name{font-weight:800;font-size:14px;line-height:1.3}
+  .mob-bv{font-family:"Courier New",monospace;font-size:18px;font-weight:800;color:var(--gold);white-space:nowrap;flex-shrink:0}
+  .mob-row2{width:100%;margin-bottom:8px;padding-top:8px;border-top:1px solid var(--bd)}
+  .mob-row3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;width:100%}
+  .mob-pend{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+  .mob-stats{font-family:"Courier New",monospace;font-size:12px;white-space:nowrap;color:var(--text2)}
+  .avg-mob-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;flex-wrap:wrap;gap:8px}
+  .mob-only{display:block!important}
+  .pc-only{display:none!important}
+  td.mob-only{display:block!important}
+}
+.medal{font-size:20px}.rank-n{font-weight:800;color:var(--dim)}
+.dtype-b{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:800;border:1px solid}
+.bv-cell{font-family:'Courier New',monospace;font-size:14px;font-weight:800;color:var(--gold);white-space:nowrap}
+.st-cell{font-family:'Courier New',monospace;font-size:12px;white-space:nowrap}
+.gem-tags{display:flex;flex-wrap:wrap;gap:3px}
+.gem-tag{padding:2px 6px;border-radius:3px;font-size:11px;font-weight:700;background:rgba(255,255,255,.07)}
+.enc-b{display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:700;border:1px solid var(--green);color:var(--green);background:rgba(74,222,128,.1)}
+.enc-none{border-color:var(--dimmer);color:var(--dimmer);background:none}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.spec-layout{display:flex;flex-direction:column;gap:36px;align-items:stretch}
+.spec-spirit{width:100%;display:flex;justify-content:center}
+.spec-spirit .sec{margin-bottom:0;width:100%;max-width:760px}
+.spec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.spec-col{display:flex;flex-direction:column;gap:14px}
+.spec-col .sec{margin-bottom:0}
+@media(max-width:1100px) and (min-width:701px){.spec-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.spec-grid{grid-template-columns:1fr}}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+@media(max-width:580px){.sim-cfg{grid-template-columns:1fr}.sp-top{grid-template-columns:1fr}.sp-opts{grid-template-columns:1fr}.sp-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-preset-btn{white-space:normal}}
+.res-tab-btn{padding:9px 18px;background:none;border:none;border-bottom:3px solid transparent;color:var(--dim);font-family:'Nanum Gothic',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.res-tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* spec 커스텀 변수 → 테마 변수로 매핑 */
+/* ── 스펙 보기 전용 ── */
+.sv-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.sv-badge{font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(100,200,100,.12);color:#4ade80;border:1px solid rgba(74,222,128,.25);font-weight:800}
+.sv-edit-btn{background:none;border:1px solid var(--gold);color:var(--gold);padding:7px 16px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;text-decoration:none;display:inline-block;transition:background .15s}
+.sv-edit-btn:hover{background:var(--accent-bg)}
+.sv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sv-sec{background:var(--sf);border:1px solid var(--bd);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.sv-sec-hd{padding:9px 14px;background:var(--sf2);border-bottom:1px solid var(--bd);font-size:11px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.5px}
+.sv-sec-bd{padding:12px 14px}
+.sv-gem-table{width:100%;border-collapse:collapse;font-size:13px}
+.sv-gem-table th{font-size:10px;color:var(--dim);padding:4px 8px;text-align:center;border-bottom:1px solid var(--bd)}
+.sv-gem-table td{padding:5px 8px;text-align:center;border-bottom:1px solid var(--bd);font-size:12px}
+.sv-gem-table tr:last-child td{border-bottom:none}
+.sv-gem-hp{color:#fbbf24}.sv-gem-atk{color:#f87171}.sv-gem-def{color:#60a5fa}
+.sv-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd);font-size:12px}
+.sv-item:last-child{border-bottom:none}
+.sv-item-img{width:28px;height:28px;object-fit:contain;border-radius:3px;flex-shrink:0}
+.sv-item-name{flex:1}
+.sv-enc{font-size:10px;padding:1px 6px;border-radius:3px;border:1px solid;font-weight:800}
+.sv-coll-row{display:flex;justify-content:space-around;padding:8px 0;font-size:13px;font-weight:700}
+.sv-empty{color:var(--dimmer);font-style:italic;font-size:12px;padding:8px 0;text-align:center}
+/* 스펙 요약 (시뮬 탭) */
+.spec-summary{background:var(--sf);border:1px solid var(--bd);border-radius:8px;margin-bottom:14px;overflow:hidden}
+.spec-summary-hd{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;background:var(--sf2);border-bottom:1px solid var(--bd);font-size:11px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.5px}
+.spec-summary-bd{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.ss-row{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.7}
+.ss-lbl{color:var(--dim);flex-shrink:0;width:52px;font-size:11px;font-weight:700;padding-top:1px}
+.ss-val{color:var(--text);flex:1;word-break:break-all}
+.ss-empty{color:var(--dimmer);font-style:italic}
+.ss-gem-hp{color:#fbbf24}.ss-gem-atk{color:#f87171}.ss-gem-def{color:#60a5fa}
+.ss-edit-btn{background:none;border:1px solid var(--gold);color:var(--gold);padding:4px 12px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;white-space:nowrap;transition:background .15s}
+.ss-edit-btn:hover{background:var(--accent-bg)}
+@media(max-width:700px){.sv-grid{grid-template-columns:1fr}}
+
+/* ── 콘솔 레이아웃 보정 ── */
+.u-setpane .sec{background:none;border:0;border-radius:0;margin-bottom:18px;overflow:visible}
+.u-setpane .sec-hd{padding:0 0 10px;border-bottom:1px solid var(--bd);margin-bottom:12px}
+.u-setpane .sec-bd{padding:0}
+.u-setpane .sim-cfg{display:flex;flex-direction:column;gap:16px}
+/* 설정 패널: 버프 한 줄, 그 아래 디버프 한 줄 — 속성 아이콘 · 속성 · 타입 · 스탯 · 스탯 */
+.u-setpane .buff-setting-grid{grid-template-columns:1fr;gap:10px}
+.u-setpane .buff-setting-title{padding:7px 10px;text-align:left;font-size:12.5px}
+.u-setpane .buff-setting-body{display:grid;grid-template-columns:26px repeat(4,minmax(0,1fr));gap:5px;align-items:center;padding:9px}
+.u-setpane .buff-setting-cell{display:contents}
+.u-setpane .buff-setting-lbl{display:none}
+.u-setpane .buff-attr-icon{grid-column:1;grid-row:1;width:26px;height:26px;object-fit:contain}
+.u-setpane .buff-setting-cell select{width:100%;max-width:none;min-width:0;padding:7px 15px 7px 4px;font-size:12.5px;text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none;background:var(--sf2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M1 1l3 3 3-3' fill='none' stroke='%238a93a6' stroke-width='1.3'/%3E%3C/svg%3E") no-repeat right 5px center}
+/* 기본 셀렉트 화살표는 패딩과 별개로 20px 가량을 먹어 '어둠'·'ATK' 가 잘렸습니다 — 8px 짜리로 교체 */
+@media(max-width:760px){.u-setpane .buff-setting-cell select{font-size:16px;padding:9px 15px 9px 4px}}
+/* 아직 돌리지 않았을 때 오른쪽이 비어 보이지 않게 */
+.u-main #res-sec-empty{padding:80px 20px;text-align:center;font-size:13.5px;color:var(--text4);line-height:1.9}
+/* 결과 표 '용' 칸 — 정령 네 옵션을 줄글로 이으면 좁은 칸에서 서로 뭉칩니다.
+   2×2 칩으로 세워 칸이 제 폭을 주장하게 하고, 색으로 체/공/방을 구분합니다. */
+.rtbl .sp-chips{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:3px;margin-top:5px}
+.rtbl .sp-chip{display:inline-block;padding:2px 5px;border-radius:4px;font-size:10.5px;font-weight:600;line-height:1.35;white-space:nowrap;text-align:center}
+.rtbl .sp-chip b{font-weight:700}
+.rtbl .sp-hp{background:rgba(251,191,36,.13);color:var(--hpc)}
+.rtbl .sp-atk{background:rgba(248,113,113,.13);color:var(--atc)}
+.rtbl .sp-def{background:rgba(96,165,250,.13);color:var(--dfc)}
+.rtbl .sp-bonus{grid-column:1/-1;background:rgba(224,177,91,.12);color:var(--gold)}
+.rtbl .sp-none{font-size:10.5px;color:var(--dimmer);margin-top:5px}
+.rtbl .dname{font-weight:800;white-space:nowrap}
+/* 칸마다 최소 폭을 못 박아 둡니다 — 표가 좁아져도 이 아래로는 안 줄어듭니다 */
+.rtbl th:nth-child(2),.rtbl td.td-pc:nth-child(2){min-width:106px}
+.rtbl th:nth-child(6),.rtbl td.td-pc:nth-child(6){min-width:94px}
+.rk1{color:var(--gold)}.rk2{color:#c3c9d6}.rk3{color:#c08552}
+.u-setpane .radio-opts label{display:flex;align-items:flex-start;gap:7px;word-break:keep-all}
+.u-setpane .btn-sim{width:100%;margin:0}
+.u-main .ti,.u-main .ti-sim,.u-main .ti-dragon{max-width:none;margin:0;padding:0}
+.u-main #res-sec{margin-top:0}
+</style>
+<link rel="stylesheet" href="../spirit-simulator.css">
+<link rel="stylesheet" href="../spirit-input.css">
+<style>
+/* ── 정령 계산 / 정령 배분 모드 전환 ── */
+body[data-calc-mode="dist"] [data-mode="calc"],body:not([data-calc-mode="dist"]) [data-mode="dist"]{display:none!important}
+.calc-mode{display:flex;align-items:center;gap:12px;padding:0 0 16px;flex-wrap:wrap}
+.calc-mode-lbl{font-size:12px;font-weight:700;color:var(--dim)}
+.calc-mode .sp-priority{flex:0 1 360px}
+.spx-wrap{margin-bottom:28px}
+.spx-dim{color:var(--dim);font-size:12px}
+/* 보유 정령 입력 — 챔대 자동 계산기 [정령 배분]과 같은 모양 (이 영역 안으로만 한정) */
+#spx-wrap .sec-hd{user-select:none}
+#spx-wrap .btn{background:none;border:1px solid var(--gold);color:var(--gold);padding:5px 12px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700}
+#spx-wrap .spx-note{font-size:12px;color:var(--dim);line-height:1.7;margin-bottom:10px}
+#spx-wrap .spx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#spx-wrap .spx-card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:9px 10px}
+#spx-wrap .spx-hd{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#spx-wrap .spx-rsv{background:none;border:1px solid var(--bd);color:var(--text2,var(--dim));border-radius:5px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+#spx-wrap .spx-rsv:hover{border-color:var(--gold);color:var(--gold)}
+#spx-wrap .spx-rsv.done{color:var(--green,#4ade80);border-color:rgba(74,222,128,.4)}
+#spx-wrap .spx-no{font-size:11px;font-weight:800;color:var(--gold);white-space:nowrap}
+#spx-wrap .spx-memo{flex:1;min-width:0;font-size:12px!important;padding:4px 7px!important}
+#spx-wrap .spx-empty{border:1px dashed var(--bd);border-radius:10px;padding:18px;text-align:center;color:var(--dim);font-size:12px}
+#spx-wrap .icon-btn{background:none;border:1px solid var(--bd);color:var(--dim);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:0}
+#spx-wrap .icon-btn:hover{border-color:var(--gold);color:var(--gold)}
+#spx-wrap .icon-btn.red:hover{border-color:var(--red);color:var(--red)}
+#spx-wrap .chip{padding:4px 0;min-width:0;background:var(--sf2);border:1px solid var(--bd);border-radius:6px;color:var(--dim);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;text-align:center}
+#spx-wrap .chip.on-hp{border-color:var(--hpc);color:var(--hpc);background:rgba(251,191,36,.12)}
+#spx-wrap .chip.on-atk{border-color:var(--atc);color:var(--atc);background:rgba(248,113,113,.12)}
+#spx-wrap .chip.on-def{border-color:var(--dfc);color:var(--dfc);background:rgba(96,165,250,.12)}
+#spx-wrap .chip.on{border-color:var(--gold);color:var(--gold);background:var(--accent-bg)}
+#spx-wrap .preset-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+#spx-wrap .preset-row .chip{padding:3px 9px;font-size:11px}
+#spx-wrap .preset-row .chip.pat{font-family:'Courier New',monospace;letter-spacing:1px;font-size:12px}
+#spx-wrap .sp2-row{display:grid;grid-template-columns:30px repeat(3,1fr) 44px 50px;gap:4px;align-items:center;margin-top:4px}
+#spx-wrap .sp2-row .k{font-size:11px;color:var(--dim);font-weight:700}
+#spx-wrap .sp2-row .v{font-size:11px;color:var(--text2);text-align:right;font-weight:700;white-space:nowrap}
+#spx-wrap .sp2-bonus{grid-template-columns:30px repeat(3,1fr) 98px}
+#spx-wrap .sp-chips,#spx-res .sp-chips,#res-sec .sp-chips{display:inline-flex;gap:3px;align-items:center}
+#spx-wrap .sp-chip,#spx-res .sp-chip,#res-sec .sp-chip{min-width:26px;height:22px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;font-size:11px;font-weight:600}
+#spx-wrap .sp-chip.hp,#spx-res .sp-chip.hp,#res-sec .sp-chip.hp{background:rgba(251,191,36,.14);color:var(--hpc)}
+#spx-wrap .sp-chip.atk,#spx-res .sp-chip.atk,#res-sec .sp-chip.atk{background:rgba(248,113,113,.14);color:var(--atc)}
+#spx-wrap .sp-chip.def,#spx-res .sp-chip.def,#res-sec .sp-chip.def{background:rgba(96,165,250,.14);color:var(--dfc)}
+#spx-wrap .sp-chip.none,#spx-res .sp-chip.none,#res-sec .sp-chip.none{border:1px dashed var(--border3,var(--bd));color:var(--text4,var(--dim))}
+#spx-wrap .sp-chip.bn,#spx-res .sp-chip.bn,#res-sec .sp-chip.bn{border:1px solid currentColor;background:none}
+/* 접은 상태: 정령마다 번호·메모·옵션 칩 한 줄 */
+#spx-wrap .spx-fold-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+#spx-wrap .spx-fold-item{display:flex;align-items:center;gap:7px;min-width:0;padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--sf2)}
+#spx-wrap .spx-fold-item.is-empty{border-style:dashed;opacity:.6}
+#spx-wrap .spx-fold-item .sp-chips{margin-left:auto;flex-shrink:0}
+#spx-wrap .spx-fold-memo{font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1000px){#spx-wrap .spx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){#spx-wrap .spx-grid{grid-template-columns:1fr}}
+.spx-res-empty{padding:80px 20px;text-align:center;color:var(--text4);font-size:13.5px}
+.spx-cfg{display:flex;flex-direction:column;gap:16px}
+.spx-types{flex-wrap:wrap}.spx-types button{flex:1 1 30%}
+.spx-types button.excl{background:rgba(248,113,113,.08);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.spx-send{display:flex;flex-wrap:wrap;align-items:center;gap:6px;grid-column:1/-1}.spx-send select{flex:1 1 180px;min-width:0}.spx-send button{width:auto;flex:0 0 auto;padding:6px 12px}.spx-send small{flex-basis:100%;margin:0!important}
+.spx-warn{font-size:12px;line-height:1.7;color:var(--red);border:1px solid var(--red);border-radius:6px;padding:8px 10px;background:rgba(248,113,113,.06)}
+.spx-left-chip{font-size:12px;padding:4px 9px;border:1px solid var(--bd);border-radius:5px;background:var(--sf2)}
+/* 정령 계산 결과: 타입 요약표 + 한 줄 목록 */
+#res-sec #spirit-type-summary{display:block;margin-bottom:18px}
+#res-sec .sim-ttbl{border:1px solid var(--bd);border-radius:8px;background:var(--sf);overflow:hidden}
+#res-sec .sim-thead,#res-sec .sim-trow{display:grid;grid-template-columns:minmax(80px,1.2fr) 1fr 80px 80px 90px;gap:10px;align-items:center;padding:9px 14px}
+#res-sec .sim-ttbl:not(:has(.sim-thead span:nth-child(4))) .sim-thead,#res-sec .sim-ttbl:not(:has(.sim-thead span:nth-child(4))) .sim-trow{grid-template-columns:minmax(80px,1.2fr) 1fr 80px}
+#res-sec .sim-thead{font-size:11px;color:var(--dim);font-weight:700;border-bottom:1px solid var(--bd)}
+#res-sec .sim-thead span:nth-child(n+3),#res-sec .sim-trow .n{text-align:right}
+#res-sec .sim-trow{width:100%;background:none;border:0;border-bottom:1px solid var(--bd);color:var(--text);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+#res-sec .sim-trow:last-child{border-bottom:0}
+#res-sec .sim-trow:hover{background:var(--sf2)}
+#res-sec .sim-trow.on{background:rgba(224,177,91,.08);box-shadow:inset 3px 0 0 var(--gold)}
+#res-sec .sim-trow .n{font-family:'IBM Plex Mono',monospace;color:var(--dim)}
+#res-sec .sim-trow .n.on{color:var(--gold);font-weight:700}
+#res-sec .spx-cols.sim-cols,#res-sec .spx-row.sim-row>summary{grid-template-columns:30px minmax(110px,1.1fr) minmax(0,1fr) minmax(0,1fr) 72px 56px}
+#res-sec .spx-cols.sim-cols{padding:10px 14px 8px;border-bottom:1px solid var(--bd)}
+#res-sec .spx-cols.sim-cols span:first-child{grid-column:auto}
+#res-sec .spx-cols.sim-cols span:nth-child(-n+4){text-align:left}
+#res-sec .sim-r-type{font-size:12.5px;white-space:nowrap}
+#res-sec .sim-r-type span{color:var(--dim);font-size:12px}
+#res-sec .sim-r-gear{font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#res-sec .sim-row .spx-r-detail{padding-left:54px}
+#res-sec .sim-ico{width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:5px}
+#res-sec .sim-gear-line{display:flex;align-items:center;gap:8px}
+#res-sec .sim-img{width:34px;height:34px;object-fit:contain;flex-shrink:0}
+#res-sec .sim-best{margin-bottom:14px;border-color:var(--gold)}
+#res-sec .sim-best-tag{font-size:11px;font-weight:800;color:#12151c;background:var(--gold);border-radius:4px;padding:2px 7px;white-space:nowrap}
+#res-sec .sp-result-buff-filters{margin:4px 0 12px}
+#spirit-run-caption .sp-chips{vertical-align:middle;margin-left:4px}
+@media(max-width:600px){
+  #res-sec .sim-thead,#res-sec .sim-trow{grid-template-columns:1fr 1fr 64px!important}
+  #res-sec .sim-thead span:nth-child(n+4),#res-sec .sim-trow span:nth-child(n+4){display:none}
+  #res-sec .spx-cols.sim-cols{display:none}
+  #res-sec .spx-row.sim-row>summary{grid-template-columns:24px minmax(0,1fr) 46px 40px;gap:6px}
+  #res-sec .sim-r-gear{display:none}
+  #res-sec .sim-row .spx-r-detail{padding-left:10px}
+}
+/* 정령 배분 결과: 타입별 묶음 + 한 줄 목록 */
+#spx-res .spx-cols,#spx-res .spx-row>summary,#res-sec .spx-cols,#res-sec .spx-row>summary{display:grid;grid-template-columns:38px minmax(0,1fr) auto 70px 78px 58px;gap:10px;align-items:center}
+#spx-res .spx-cols,#res-sec .spx-cols{padding:0 14px 8px;font-size:11px;color:var(--dim);font-weight:700}
+#spx-res .spx-cols span:first-child,#res-sec .spx-cols span:first-child{grid-column:1/3}
+#spx-res .spx-cols span:nth-child(n+3),#res-sec .spx-cols span:nth-child(n+3){text-align:right}
+#spx-res .spx-cols span:nth-child(2),#res-sec .spx-cols span:nth-child(2){text-align:left}
+#spx-res .spx-tblock,#res-sec .spx-tblock{border:1px solid var(--bd);border-left:3px solid var(--tc);border-radius:8px;background:var(--sf);margin-bottom:10px;overflow:hidden}
+#spx-res .spx-thead,#res-sec .spx-thead{display:flex;align-items:baseline;gap:8px;padding:9px 14px;border-bottom:1px solid var(--bd)}
+#spx-res .spx-thead b,#res-sec .spx-thead b{color:var(--tc);font-size:14px}
+#spx-res .spx-thead span,#res-sec .spx-thead span{font-size:11px;color:var(--dim)}
+#spx-res .spx-row,#res-sec .spx-row{border-bottom:1px solid var(--bd)}
+#spx-res .spx-row:last-child,#res-sec .spx-row:last-child{border-bottom:0}
+#spx-res .spx-row>summary,#res-sec .spx-row>summary{list-style:none;cursor:pointer;padding:9px 14px}
+#spx-res .spx-row>summary::-webkit-details-marker,#res-sec .spx-row>summary::-webkit-details-marker{display:none}
+#spx-res .spx-row>summary:hover,#res-sec .spx-row>summary:hover{background:var(--sf2)}
+#spx-res .spx-row[open]>summary,#res-sec .spx-row[open]>summary{background:var(--sf2)}
+#spx-res .spx-r-no,#res-sec .spx-r-no{font-size:12px;font-weight:800;color:var(--gold)}
+#spx-res .spx-r-name,#res-sec .spx-r-name{font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#spx-res .spx-r-buf,#res-sec .spx-r-buf{font-size:12px;font-weight:700;text-align:right;white-space:nowrap}
+#spx-res .spx-r-num,#res-sec .spx-r-num{font-family:'IBM Plex Mono',monospace;font-size:13px;text-align:right;color:var(--dim)}
+#spx-res .spx-r-num.on,#res-sec .spx-r-num.on{color:var(--gold);font-weight:700}
+#spx-res .spx-r-detail,#res-sec .spx-r-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;padding:10px 14px 14px 62px;font-size:12px;background:var(--sf2)}
+#spx-res .spx-r-detail small,#res-sec .spx-r-detail small{display:block;font-size:10.5px;color:var(--dim);margin-bottom:3px}
+#spx-res .spx-r-others,#res-sec .spx-r-others{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px}
+#spx-res .spx-r-others small,#res-sec .spx-r-others small{width:100%}
+@media(max-width:600px){
+  #spx-res .spx-cols,#spx-res .spx-row>summary,#res-sec .spx-cols,#res-sec .spx-row>summary{grid-template-columns:30px auto minmax(0,1fr) 46px 40px;gap:6px}
+  #spx-res .spx-cols,#spx-res .spx-r-name,#res-sec .spx-cols,#res-sec .spx-r-name{display:none}
+  #spx-res .spx-row>summary,#res-sec .spx-row>summary{padding:9px 10px}
+  #spx-res .spx-r-num,#res-sec .spx-r-num{font-size:12px}
+  #spx-res .spx-r-detail,#res-sec .spx-r-detail{grid-template-columns:1fr;padding:10px}
+}
+.weekly-stat b{margin-right:6px}.weekly-plus{color:var(--gold);font-weight:700}.weekly-minus{color:#f87171;font-weight:700}
+</style>
+</head>
+<body class="u">
+<div class="u-app">
+<div class="u-content">
+<aside class="u-setpane" id="setpane">
+<div class="sec">
+    <div class="sec-hd">시뮬레이션 설정</div>
+    <div class="sec-bd">
+      <div class="sim-cfg">
+<div><div class="cfg-lbl">펜던트 옵션</div><label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="exc-sun-pend" style="accent-color:var(--gold)">태펜 제외</label></div>
+        <div id="spx-cfg" class="spx-cfg" data-mode="dist"></div>
+        <div>
+          <div class="cfg-lbl">드래곤 등급</div>
+          <div class="btn-grp" id="grd-grp">
+            <button onclick="setGrade('7.0')">7.0</button>
+            <button onclick="setGrade('8.0')">8.0</button>
+            <button class="active" onclick="setGrade('9.0')">9.0</button>
+          </div>
+        </div>
+        <div>
+          <div class="cfg-lbl">버프 설정</div><select id="spirit-buff-mode" aria-label="버프 설정 방식"><option value="auto">버프 최적화</option><option value="manual">버프 직접 지정</option></select><div id="spirit-auto-buffs">
+          <div class="btn-grp" id="buf-grp">
+            <button onclick="setBuf(0)">0버프</button>
+            <button onclick="setBuf(1)">1버프</button>
+            <button class="active" onclick="setBuf(2)">2버프</button>
+          </div></div><div id="spirit-manual-buffs" class="sp-buff-choices" hidden><label>HP<select id="spirit-manual-hp"><option value="0">없음</option><option value="1">20%</option><option value="2">40%</option></select></label><label>ATK<select id="spirit-manual-atk"><option value="0">없음</option><option value="1">20%</option><option value="2">40%</option></select></label><label>DEF<select id="spirit-manual-def"><option value="0">없음</option><option value="1">20%</option><option value="2">40%</option></select></label></div><p id="spirit-buff-help" class="sp-help"></p>
+        </div>
+        <div>
+          <div class="cfg-lbl">추천 기준</div><div class="sp-priority"><button type="button" data-spirit-priority="bv">비밸 우선</button><button type="button" data-spirit-priority="tar">TAR 우선</button></div><p id="spirit-tar-note" class="sp-help"></p></div><div><div class="cfg-lbl">인챈트 옵션</div>
+          <div class="radio-opts">
+            <label><input type="radio" name="enc-mode" value="fixed"> 보유중인 인챈트 사용</label>
+            <label><input type="radio" name="enc-mode" value="infinite" checked> 인챈트 상관X 승계 가능</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+<button class="btn-sim" id="sim-btn" onclick="runSim()" disabled>내 세팅 비교하기</button><div id="spirit-status" role="status" aria-live="polite">계산기 준비 중…</div>
+</aside>
+<main class="u-main" id="mainpane">
+<div class="calc-mode"><span class="calc-mode-lbl">계산 방식</span><div class="sp-priority" role="group" aria-label="계산 방식"><button type="button" data-calc-mode="calc" aria-pressed="true">정령 계산</button><button type="button" data-calc-mode="dist" aria-pressed="false">정령 배분</button></div></div>
+<!-- ■ 내 스펙 탭 (보기 전용) -->
+<div id="tab-spec" class="tc active"><div class="ti">
+  <div class="spec-spirit" id="spec-spirit-wrap" data-mode="calc">
+    <div class="sec">
+      <div class="sec-hd">
+        <span>정령</span>
+        <button class="btn-reset" onclick="resetSpirit()">초기화</button>
+      </div>
+      <div class="sec-bd" id="sp-bd"></div>
+    </div>
+  </div>
+  <div class="spx-wrap" id="spx-wrap" data-mode="dist"><!-- spirit-distribute.js로 채워짐 --></div>
+  <div id="spec-view-wrap"><!-- renderSpecView()로 채워짐 --></div>
+</div></div>
+
+<!-- ■ 시뮬레이터 탭 -->
+<div id="tab-sim" class="tc"><div class="ti ti-sim">
+<div data-mode="dist"><div id="spx-res-empty" class="spx-res-empty">왼쪽에서 설정을 마치고 [정령 배분 실행]을 눌러주세요.</div><section id="spx-res" class="sp-workspace" hidden></section></div>
+<div data-mode="calc">
+<div id="res-sec-empty">왼쪽에서 설정을 마치고 [시뮬레이션 실행]을 눌러주세요.</div>
+  <section id="res-sec" class="sp-workspace" style="display:none"><header class="sp-workspace-head"><div><h2>시뮬레이션 결과</h2><p id="spirit-run-caption"></p></div><div class="sp-priority"><button data-spirit-priority="bv">비밸 우선</button><button data-spirit-priority="tar">TAR 우선</button></div></header><div id="spirit-type-summary" class="sp-type-grid"></div><h3 class="sp-list-title" id="spirit-ranking-label"></h3><div id="spirit-result-list"></div></section>
+</div>
+
+</div></div>
+
+<script>
+if (!globalThis.DV1_DRAGON_VIEWS) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
+
+// ================================================================
+// 게임 데이터
+// ================================================================
+
+
+const TEM_BASE='https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/tem';
+const ACC_IMG_MAP={
+  '20':{'빛뿔':12,'바뿔':13,'악보':20,'황보':21,'여보':22,'대뿔':1433,'물뿔':1435,'불뿔':1437},
+  '19':{'악보':1273,'황보':1274,'여보':1275,'바뿔':1276,'대뿔':1306,'물뿔':1308,'불뿔':1310},
+  '18':{'빛뿔':1209,'악보':1205,'황보':1206,'여보':1207,'바뿔':1202,'대뿔':1247,'물뿔':1249,'불뿔':1251},
+  '17':{'악보':1102,'황보':1103,'여보':1104,'바뿔':1105,'대뿔':1130,'물뿔':1132,'불뿔':1134},
+  '16':{'악보':1046,'황보':1047,'여보':1048,'바뿔':1049,'대뿔':1130,'물뿔':1132,'불뿔':1134},
+};
+const accImg=(lv,name)=>{const n=ACC_IMG_MAP[String(lv)]?.[name];return n?`${TEM_BASE}/${n}.png`:'';}
+
+const IMG_빛뿔18=accImg(18,'빛뿔');
+const IMG_빛뿔20=accImg(20,'빛뿔');
+const IMG_악보16=accImg(16,'악보');
+const IMG_황보16=accImg(16,'황보');
+const IMG_여보16=accImg(16,'여보');
+const IMG_물16=accImg(16,'물뿔');
+const IMG_불16=accImg(16,'불뿔');
+const IMG_땅16=accImg(16,'대뿔');
+const IMG_바람16=accImg(16,'바뿔');
+const IMG_악보17=accImg(17,'악보');
+const IMG_황보17=accImg(17,'황보');
+const IMG_여보17=accImg(17,'여보');
+const IMG_물17=accImg(17,'물뿔');
+const IMG_불17=accImg(17,'불뿔');
+const IMG_땅17=accImg(17,'대뿔');
+const IMG_바람17=accImg(17,'바뿔');
+const IMG_악보18=accImg(18,'악보');
+const IMG_황보18=accImg(18,'황보');
+const IMG_여보18=accImg(18,'여보');
+const IMG_물18=accImg(18,'물뿔');
+const IMG_불18=accImg(18,'불뿔');
+const IMG_땅18=accImg(18,'대뿔');
+const IMG_바람18=accImg(18,'바뿔');
+const IMG_악보19=accImg(19,'악보');
+const IMG_황보19=accImg(19,'황보');
+const IMG_여보19=accImg(19,'여보');
+const IMG_물19=accImg(19,'물뿔');
+const IMG_불19=accImg(19,'불뿔');
+const IMG_땅19=accImg(19,'대뿔');
+const IMG_바람19=accImg(19,'바뿔');
+const IMG_악보20=accImg(20,'악보');
+const IMG_황보20=accImg(20,'황보');
+const IMG_여보20=accImg(20,'여보');
+const IMG_물20=accImg(20,'물뿔');
+const IMG_불20=accImg(20,'불뿔');
+const IMG_땅20=accImg(20,'대뿔');
+const IMG_바뿔20=accImg(20,'바뿔');
+const IMG_PEND={
+  태양:`${TEM_BASE}/1337.png`,
+  달:`${TEM_BASE}/1336.png`,
+  별:`${TEM_BASE}/1335.png`
+};
+
+const ACC_DB=[
+
+  {n:'빛뿔 (크/체) 18',hp:0.08, atk:0,    def:0   , img:IMG_빛뿔18},
+  {n:'빛뿔 (크/공) 18',hp:0,    atk:0.08, def:0   , img:IMG_빛뿔18},
+  {n:'빛뿔 (크/방) 18',hp:0,    atk:0,    def:0.08, img:IMG_빛뿔18},
+
+  {n:'빛뿔 (크/체) 20',hp:0.1, atk:0,    def:0   , img:IMG_빛뿔20},
+  {n:'빛뿔 (크/공) 20',hp:0,    atk:0.1, def:0   , img:IMG_빛뿔20},
+  {n:'빛뿔 (크/방) 20',hp:0,    atk:0,    def:0.1, img:IMG_빛뿔20},
+  {n:'아르하의 깃털 (회피) 14',hp:0,atk:0,def:0,img:TEM_BASE+'/645.png'},
+  {n:'아르하의 깃털 (회피) 13',hp:0,atk:0,def:0,img:TEM_BASE+'/645.png'},
+
+  {n:'악몽 수호자의 보주 (악보) 16',hp:0.16, atk:0,    def:0   , img:IMG_악보16},
+  {n:'황혼 수호자의 보주 (황보) 16',hp:0,    atk:0.16, def:0   , img:IMG_황보16},
+  {n:'여명 수호자의 보주 (여보) 16',hp:0,    atk:0,    def:0.16, img:IMG_여보16},
+  {n:'물뿔 (체/공) 16',hp:0.1,  atk:0.06, def:0   , img:IMG_물16},
+  {n:'물뿔 (체/방) 16',hp:0.1,  atk:0,    def:0.06, img:IMG_물16},
+  {n:'불뿔 (공/체) 16',hp:0.06, atk:0.1,  def:0   , img:IMG_불16},
+  {n:'불뿔 (공/방) 16',hp:0,    atk:0.1,  def:0.06, img:IMG_불16},
+  {n:'대뿔 (방/체) 16',hp:0.06, atk:0,    def:0.1 , img:IMG_땅16},
+  {n:'대뿔 (방/공) 16',hp:0,    atk:0.06, def:0.1 , img:IMG_땅16},
+  {n:'바뿔 (체/방) 16',hp:0.08, atk:0,    def:0.08, img:IMG_바람16},
+  {n:'바뿔 (공/체) 16',hp:0.08, atk:0.08, def:0   , img:IMG_바람16},
+  {n:'바뿔 (공/방) 16',hp:0,    atk:0.08, def:0.08, img:IMG_바람16},
+
+  {n:'악몽 수호자의 보주 (악보) 17',hp:0.17, atk:0,    def:0   , img:IMG_악보17},
+  {n:'황혼 수호자의 보주 (황보) 17',hp:0,    atk:0.17, def:0   , img:IMG_황보17},
+  {n:'여명 수호자의 보주 (여보) 17',hp:0,    atk:0,    def:0.17, img:IMG_여보17},
+  {n:'물뿔 (체/공) 17',hp:0.11, atk:0.06, def:0   , img:IMG_물17},
+  {n:'물뿔 (체/방) 17',hp:0.11, atk:0,    def:0.06, img:IMG_물17},
+  {n:'불뿔 (공/체) 17',hp:0.06, atk:0.11, def:0   , img:IMG_불17},
+  {n:'불뿔 (공/방) 17',hp:0,    atk:0.11, def:0.06, img:IMG_불17},
+  {n:'대뿔 (방/체) 17',hp:0.06, atk:0,    def:0.11, img:IMG_땅17},
+  {n:'대뿔 (방/공) 17',hp:0,    atk:0.06, def:0.11, img:IMG_땅17},
+  {n:'바뿔 (체/방) 17',hp:0.09, atk:0,    def:0.08, img:IMG_바람17},
+  {n:'바뿔 (공/체) 17',hp:0.08, atk:0.09, def:0   , img:IMG_바람17},
+  {n:'바뿔 (공/방) 17',hp:0,    atk:0.09, def:0.08, img:IMG_바람17},
+
+  {n:'악몽 수호자의 보주 (악보) 18',hp:0.18, atk:0,    def:0   , img:IMG_악보18},
+  {n:'황혼 수호자의 보주 (황보) 18',hp:0,    atk:0.18, def:0   , img:IMG_황보18},
+  {n:'여명 수호자의 보주 (여보) 18',hp:0,    atk:0,    def:0.18, img:IMG_여보18},
+  {n:'물뿔 (체/공) 18',hp:0.12, atk:0.06, def:0   , img:IMG_물18},
+  {n:'물뿔 (체/방) 18',hp:0.12, atk:0,    def:0.06, img:IMG_물18},
+  {n:'불뿔 (공/체) 18',hp:0.06, atk:0.12, def:0   , img:IMG_불18},
+  {n:'불뿔 (공/방) 18',hp:0,    atk:0.12, def:0.06, img:IMG_불18},
+  {n:'대뿔 (방/체) 18',hp:0.06, atk:0,    def:0.12, img:IMG_땅18},
+  {n:'대뿔 (방/공) 18',hp:0,    atk:0.06, def:0.12, img:IMG_땅18},
+  {n:'바뿔 (체/방) 18',hp:0.09, atk:0,    def:0.09, img:IMG_바람18},
+  {n:'바뿔 (공/체) 18',hp:0.09, atk:0.09, def:0   , img:IMG_바람18},
+  {n:'바뿔 (공/방) 18',hp:0,    atk:0.09, def:0.09, img:IMG_바람18},
+
+  {n:'악몽 수호자의 보주 (악보) 19',hp:0.19, atk:0,    def:0   , img:IMG_악보19},
+  {n:'황혼 수호자의 보주 (황보) 19',hp:0,    atk:0.19, def:0   , img:IMG_황보19},
+  {n:'여명 수호자의 보주 (여보) 19',hp:0,    atk:0,    def:0.19, img:IMG_여보19},
+  {n:'물뿔 (체/공) 19',hp:0.13, atk:0.06, def:0   , img:IMG_물19},
+  {n:'물뿔 (체/방) 19',hp:0.13, atk:0,    def:0.06, img:IMG_물19},
+  {n:'불뿔 (공/체) 19',hp:0.06, atk:0.13, def:0   , img:IMG_불19},
+  {n:'불뿔 (공/방) 19',hp:0,    atk:0.13, def:0.06, img:IMG_불19},
+  {n:'대뿔 (방/체) 19',hp:0.06, atk:0,    def:0.13, img:IMG_땅19},
+  {n:'대뿔 (방/공) 19',hp:0,    atk:0.06, def:0.13, img:IMG_땅19},
+  {n:'바뿔 (체/방) 19',hp:0.1,  atk:0,    def:0.09, img:IMG_바람19},
+  {n:'바뿔 (공/체) 19',hp:0.09, atk:0.1,  def:0   , img:IMG_바람19},
+  {n:'바뿔 (공/방) 19',hp:0,    atk:0.1,  def:0.09, img:IMG_바람19},
+
+  {n:'악몽 수호자의 보주 (악보) 20',hp:0.2,  atk:0,    def:0   , img:IMG_악보20},
+  {n:'황혼 수호자의 보주 (황보) 20',hp:0,    atk:0.2,  def:0   , img:IMG_황보20},
+  {n:'여명 수호자의 보주 (여보) 20',hp:0,    atk:0,    def:0.2 , img:IMG_여보20},
+  {n:'물뿔 (체/공) 20',hp:0.14, atk:0.06, def:0   , img:IMG_물20},
+  {n:'물뿔 (체/방) 20',hp:0.14, atk:0,    def:0.06, img:IMG_물20},
+  {n:'불뿔 (공/체) 20',hp:0.06, atk:0.14, def:0   , img:IMG_불20},
+  {n:'불뿔 (공/방) 20',hp:0,    atk:0.14, def:0.06, img:IMG_불20},
+  {n:'대뿔 (방/체) 20',hp:0.06, atk:0,    def:0.14, img:IMG_땅20},
+  {n:'대뿔 (방/공) 20',hp:0,    atk:0.06, def:0.14, img:IMG_땅20},
+  {n:'바뿔 (체/방) 20',hp:0.1, atk:0,    def:0.1, img:IMG_바뿔20},
+  {n:'바뿔 (공/체) 20',hp:0.1, atk:0.1, def:0   , img:IMG_바뿔20},
+  {n:'바뿔 (공/방) 20',hp:0,    atk:0.1, def:0.1, img:IMG_바뿔20},
+];
+
+// 신규 장신구 입력 시 정렬 판단 기준
+const ACC_TYPE_ORDER=['악보','황보','여보','물뿔','불뿔','대뿔','바뿔','빛뿔'];
+const ENC_ORDER={hp:0,atk:1,def:2,none:3}
+
+// 기본스탯 DB (등급별 × 타입별)
+const BASE={
+  '7.0':{체력형:{hp:1252,atk:176,def:176},공격형:{hp:876,atk:285,def:161},방어형:{hp:788,atk:185,def:283},공방형:{hp:720,atk:242,def:243},체공형:{hp:1080,atk:262,def:133},체방형:{hp:1080,atk:133,def:262}},
+  '8.0':{체력형:{hp:1332,atk:176,def:176},공격형:{hp:876,atk:305,def:161},방어형:{hp:788,atk:185,def:303},공방형:{hp:720,atk:252,def:253},체공형:{hp:1120,atk:272,def:133},체방형:{hp:1120,atk:133,def:272}},
+  '9.0':{체력형:{hp:1412,atk:176,def:176},공격형:{hp:876,atk:325,def:161},방어형:{hp:788,atk:185,def:323},공방형:{hp:720,atk:262,def:263},체공형:{hp:1160,atk:282,def:133},체방형:{hp:1160,atk:133,def:282}},
+};
+
+// 젬 DB (단계별 체/공/방 수치)
+const GEM={36:{hp:144,atk:36,def:36},37:{hp:152,atk:38,def:38},38:{hp:160,atk:40,def:40},39:{hp:168,atk:42,def:42},40:{hp:176,atk:44,def:44}};
+const GEM_NAME={36:36,37:38,38:40,39:42,40:44}; // 저장키(구 단계) → 표시명(신 단계)
+const FALLBACK_GEM_LV=36;
+const FALLBACK_GEM_COUNT=999;
+
+// 정령 DB: +옵 수치 (스탯×옵번호), %옵 수치 (옵번호), 부가옵 수치
+const SP_PLUS={hp:{1:216,2:240,3:264,4:480},atk:{1:54,2:60,3:66,4:120},def:{1:54,2:60,3:66,4:120}};
+const SP_PCT={1:0.24,2:0.28,3:0.32,4:0.40};
+const SP_BONUS={hp:40,atk:10,def:10};
+const SP_PRESETS=[
+  {id:'custom',name:'직접입력',types:['','','','']},
+  {id:'last_plus',name:'막플',types:['%','%','%','+']},
+  {id:'all_pct',name:'올퍼',types:['%','%','%','%']},
+  {id:'one_four_plus',name:'14플',types:['+','%','%','+']},
+  {id:'first_plus',name:'24플',types:['%','+','%','+']}
+];
+
+const DTYPES=['체력형','공격형','방어형','체공형','체방형','공방형'];
+const DCOLORS={체력형:'#fbbf24',공격형:'#f87171',방어형:'#60a5fa',체공형:'#f59e4a',체방형:'#90d97f',공방형:'#c084fc'};
+const SK={hp:'체',atk:'공',def:'방'};
+const SKEYS=['hp','atk','def'];
+
+// ================================================================
+// 상태 관리 (LocalStorage)
+// ================================================================
+const mkState=()=>({
+  accCards:[],
+  gems:{hp:{37:0,38:0,39:0,40:0},atk:{37:0,38:0,39:0,40:0},def:{37:0,38:0,39:0,40:0}},
+  pendants:[],
+  spirit:{level:1,maxLvl:false,opts:[{stat:'',type:''},{stat:'',type:''},{stat:'',type:''},{stat:'',type:''}],bonus:''},
+  coll:{hp:0,atk:0,def:0},
+  calcMode:'calc',
+  spxList:[]
+});
+
+let S=mkState();
+let simGrade='9.0', simBuf=2;
+
+const 
+SAVE_KEY='dv1sim_'+location.pathname.split('/').pop().replace(/\.[^.]+$/,'');
+
+// ── [일회성 마이그레이션 v2] EN 키(dv1simEN_) 데이터 복구 + 드래곤 셋팅 보존/복원 ──
+(function(){
+  try{
+    var MIG_ACC={'Horn of light +18 (Crit/HP)':'빛뿔 (크/체) 18','Horn of light +18 (Crit/ATK)':'빛뿔 (크/공) 18','Horn of light +18 (Crit/DEF)':'빛뿔 (크/방) 18','Horn of light +20 (Crit/HP)':'빛뿔 (크/체) 20','Horn of light +20 (Crit/ATK)':'빛뿔 (크/공) 20','Horn of light +20 (Crit/DEF)':'빛뿔 (크/방) 20','Nightmare Orb +16 (HP)':'악몽 수호자의 보주 (악보) 16','Dusk Orb +16 (ATK)':'황혼 수호자의 보주 (황보) 16','Dawn Orb +16 (DEF)':'여명 수호자의 보주 (여보) 16','Horn of water +16 (HP/ATK)':'물뿔 (체/공) 16','Horn of water +16 (HP/DEF)':'물뿔 (체/방) 16','Horn of fire +16 (ATK/HP)':'불뿔 (공/체) 16','Horn of fire +16 (ATK/DEF)':'불뿔 (공/방) 16','Horn of earth +16 (DEF/HP)':'대뿔 (방/체) 16','Horn of earth +16 (DEF/ATK)':'대뿔 (방/공) 16','Horn of wind +16 (HP/DEF)':'바뿔 (체/방) 16','Horn of wind +16 (ATK/HP)':'바뿔 (공/체) 16','Horn of wind +16 (ATK/DEF)':'바뿔 (공/방) 16','Nightmare Orb +17 (HP)':'악몽 수호자의 보주 (악보) 17','Dusk Orb +17 (ATK)':'황혼 수호자의 보주 (황보) 17','Dawn Orb +17 (DEF)':'여명 수호자의 보주 (여보) 17','Horn of water +17 (HP/ATK)':'물뿔 (체/공) 17','Horn of water +17 (HP/DEF)':'물뿔 (체/방) 17','Horn of fire +17 (ATK/HP)':'불뿔 (공/체) 17','Horn of fire +17 (ATK/DEF)':'불뿔 (공/방) 17','Horn of earth +17 (DEF/HP)':'대뿔 (방/체) 17','Horn of earth +17 (DEF/ATK)':'대뿔 (방/공) 17','Horn of wind +17 (HP/DEF)':'바뿔 (체/방) 17','Horn of wind +17 (ATK/HP)':'바뿔 (공/체) 17','Horn of wind +17 (ATK/DEF)':'바뿔 (공/방) 17','Nightmare Orb +18 (HP)':'악몽 수호자의 보주 (악보) 18','Dusk Orb +18 (ATK)':'황혼 수호자의 보주 (황보) 18','Dawn Orb +18 (DEF)':'여명 수호자의 보주 (여보) 18','Horn of water +18 (HP/ATK)':'물뿔 (체/공) 18','Horn of water +18 (HP/DEF)':'물뿔 (체/방) 18','Horn of fire +18 (ATK/HP)':'불뿔 (공/체) 18','Horn of fire +18 (ATK/DEF)':'불뿔 (공/방) 18','Horn of earth +18 (DEF/HP)':'대뿔 (방/체) 18','Horn of earth +18 (DEF/ATK)':'대뿔 (방/공) 18','Horn of wind +18 (HP/DEF)':'바뿔 (체/방) 18','Horn of wind +18 (ATK/HP)':'바뿔 (공/체) 18','Horn of wind +18 (ATK/DEF)':'바뿔 (공/방) 18','Nightmare Orb +19 (HP)':'악몽 수호자의 보주 (악보) 19','Dusk Orb +19 (ATK)':'황혼 수호자의 보주 (황보) 19','Dawn Orb +19 (DEF)':'여명 수호자의 보주 (여보) 19','Horn of water +19 (HP/ATK)':'물뿔 (체/공) 19','Horn of water +19 (HP/DEF)':'물뿔 (체/방) 19','Horn of fire +19 (ATK/HP)':'불뿔 (공/체) 19','Horn of fire +19 (ATK/DEF)':'불뿔 (공/방) 19','Horn of earth +19 (DEF/HP)':'대뿔 (방/체) 19','Horn of earth +19 (DEF/ATK)':'대뿔 (방/공) 19','Horn of wind +19 (HP/DEF)':'바뿔 (체/방) 19','Horn of wind +19 (ATK/HP)':'바뿔 (공/체) 19','Horn of wind +19 (ATK/DEF)':'바뿔 (공/방) 19','Nightmare Orb +20 (HP)':'악몽 수호자의 보주 (악보) 20','Dusk Orb +20 (ATK)':'황혼 수호자의 보주 (황보) 20','Dawn Orb +20 (DEF)':'여명 수호자의 보주 (여보) 20','Horn of water +20 (HP/ATK)':'물뿔 (체/공) 20','Horn of water +20 (HP/DEF)':'물뿔 (체/방) 20','Horn of fire +20 (ATK/HP)':'불뿔 (공/체) 20','Horn of fire +20 (ATK/DEF)':'불뿔 (공/방) 20','Horn of earth +20 (DEF/HP)':'대뿔 (방/체) 20','Horn of earth +20 (DEF/ATK)':'대뿔 (방/공) 20','Horn of wind +20 (HP/DEF)':'바뿔 (체/방) 20','Horn of wind +20 (ATK/HP)':'바뿔 (공/체) 20','Horn of wind +20 (ATK/DEF)':'바뿔 (공/방) 20'};
+    var MIG_DRG=DV1_DRAGON_VIEWS.savedNameMap('calculator');
+    var MIG_PAGE_HAS_DRAGONS=false;
+    function migName(map,n){return (n&&map[n])?map[n]:n;}
+    function migState(p){
+      if(p&&p.accCards)p.accCards.forEach(function(c){if(c)c.name=migName(MIG_ACC,c.name);});
+      if(p&&p.dragonCards)Object.keys(p.dragonCards).forEach(function(cat){
+        (p.dragonCards[cat]||[]).forEach(function(c){if(c)c.name=migName(MIG_DRG,c.name);});
+      });
+      return p;
+    }
+    function hasDragons(p){
+      if(!p||!p.dragonCards)return false;
+      return Object.keys(p.dragonCards).some(function(cat){
+        return (p.dragonCards[cat]||[]).some(function(d){return d&&d.name;});
+      });
+    }
+    // [1단계] EN 키 → KR 키 (최초 1회). 덮어쓰기 전 백업, EN쪽 드래곤이 비었으면 기존 KR 드래곤 유지
+    var pageFlag='dv1sim_mig_'+SAVE_KEY;
+    if(!localStorage.getItem(pageFlag)){
+      var enKey='dv1simEN_'+SAVE_KEY.replace(/^dv1sim_/,'');
+      var enRaw=localStorage.getItem(enKey);
+      if(enRaw){
+        var krRaw=localStorage.getItem(SAVE_KEY);
+        if(krRaw&&!localStorage.getItem('dv1sim_bak_'+SAVE_KEY))localStorage.setItem('dv1sim_bak_'+SAVE_KEY,krRaw);
+        var enP=migState(JSON.parse(enRaw));
+        if(MIG_PAGE_HAS_DRAGONS&&!hasDragons(enP)&&krRaw){
+          try{var krP=JSON.parse(krRaw);if(hasDragons(krP))enP.dragonCards=krP.dragonCards;}catch(_e2){}
+        }
+        localStorage.setItem(SAVE_KEY,JSON.stringify(enP));
+      }
+      localStorage.setItem(pageFlag,'1');
+    }
+    // 스펙: EN spec을 병합(필드 보존). 드래곤은 비어있는 쪽이 이기지 않음
+    if(!localStorage.getItem('dv1sim_mig_spec')){
+      var enSpec=localStorage.getItem('dv1simEN_spec');
+      if(enSpec){
+        var krSpecRaw=localStorage.getItem('dv1sim_spec');
+        if(krSpecRaw&&!localStorage.getItem('dv1sim_bak_spec'))localStorage.setItem('dv1sim_bak_spec',krSpecRaw);
+        var enSp=migState(JSON.parse(enSpec));
+        var krSp={};try{krSp=krSpecRaw?JSON.parse(krSpecRaw):{};}catch(_e3){}
+        var merged=Object.assign({},krSp,enSp);
+        if(!hasDragons(enSp)&&hasDragons(krSp))merged.dragonCards=krSp.dragonCards;
+        localStorage.setItem('dv1sim_spec',JSON.stringify(merged));
+      }
+      localStorage.setItem('dv1sim_mig_spec','1');
+    }
+    // [2단계 v2 복구] v1 초기버전을 거친 사용자 포함 전원 1회:
+    // (a) KR 키 안의 영어 이름 정규화(멱등) (b) 페이지 드래곤이 비었으면 spec → 백업 순으로 복원
+    if(!localStorage.getItem('dv1sim_mig2_'+SAVE_KEY)){
+      ['dv1sim_spec',SAVE_KEY].forEach(function(k){
+        try{var r0=localStorage.getItem(k);if(r0)localStorage.setItem(k,JSON.stringify(migState(JSON.parse(r0))));}catch(_e4){}
+      });
+      if(MIG_PAGE_HAS_DRAGONS){
+        try{
+          var curRaw=localStorage.getItem(SAVE_KEY);
+          var cur=curRaw?JSON.parse(curRaw):null;
+          if(cur&&!hasDragons(cur)){
+            var srcs=['dv1sim_spec','dv1sim_bak_'+SAVE_KEY];
+            for(var i=0;i<srcs.length;i++){
+              var sRaw=localStorage.getItem(srcs[i]);if(!sRaw)continue;
+              try{
+                var sP=migState(JSON.parse(sRaw));
+                if(hasDragons(sP)){cur.dragonCards=sP.dragonCards;localStorage.setItem(SAVE_KEY,JSON.stringify(cur));break;}
+              }catch(_e6){}
+            }
+          }
+        }catch(_e5){}
+      }
+      localStorage.setItem('dv1sim_mig2_'+SAVE_KEY,'1');
+    }
+  }catch(_e){console.warn('migration skip:',_e);}
+})();
+
+
+function doLoad(){
+  try{
+    const r=localStorage.getItem(SAVE_KEY);
+    // ── 내 스펙 자동 적용 ──
+    (function(){
+      try{
+        const _sr=localStorage.getItem('dv1sim_spec');
+        if(!_sr)return;
+        const _sp=JSON.parse(_sr);
+        if(_sp.accCards)S.accCards=_sp.accCards;
+        if(_sp.gems)Object.keys(_sp.gems).forEach(k=>{if(S.gems&&S.gems[k])Object.assign(S.gems[k],_sp.gems[k]);});
+        if(_sp.pendants)S.pendants=_sp.pendants;
+        if(_sp.coll)Object.assign(S.coll,_sp.coll);
+      }catch(_e){}
+    })();
+    if(!r)return;
+    const p=JSON.parse(r);
+    S={...mkState(),...p,accCards:p.accCards||[],gems:{...mkState().gems,...(p.gems||{})},spirit:{...mkState().spirit,...(p.spirit||{})},coll:{...mkState().coll,...(p.coll||{})}};
+    while(S.spirit.opts.length<4)S.spirit.opts.push({stat:'',type:''});
+    // ── 내 스펙 자동 적용 ──
+    (function(){
+      try{
+        const _sr=localStorage.getItem('dv1sim_spec');
+        if(!_sr)return;
+        const _sp=JSON.parse(_sr);
+        if(_sp.accCards)S.accCards=_sp.accCards;
+        if(_sp.gems)Object.keys(_sp.gems).forEach(k=>{if(S.gems&&S.gems[k])Object.assign(S.gems[k],_sp.gems[k]);});
+        if(_sp.pendants)S.pendants=_sp.pendants;
+        if(_sp.coll)Object.assign(S.coll,_sp.coll);
+      }catch(_e){}
+    })();
+  }catch(e){console.error(e);}
+  if(typeof renderSpecView==="function"){try{renderSpecView();}catch(e){}}
+}
+
+let saveT=null;
+function doSave(){
+  clearTimeout(saveT);
+  localStorage.setItem(SAVE_KEY,JSON.stringify(S));
+  const el=document.getElementById('save-msg');
+  if(el){el.textContent='저장됨';setTimeout(()=>el.textContent='',2000);}
+}
+function qSave(){clearTimeout(saveT);saveT=setTimeout(doSave,1200);}
+function resetAll(){
+  if(!confirm('모든 입력값 및 시뮬 결과가 초기화됩니다.(컬렉션 포함)'))return;
+  S=mkState();
+  const chk=document.getElementById('chk-stat-only');
+  if(chk)chk.checked=true;
+  try{renderAcc();}catch(e){}
+  try{populateGems();}catch(e){}
+  try{renderPends();}catch(e){}
+  try{renderSpirit();}catch(e){}
+  try{populateColl();}catch(e){}
+  resetSimResult();
+  qSave();
+}
+
+function resetSimResult(){
+  const rs=document.getElementById('res-sec');
+  if(rs)rs.style.display='none';
+  const rb=document.getElementById('res-body-top');
+  if(rb)rb.innerHTML='';
+  const rb2=document.getElementById('res-body-avg');
+  if(rb2)rb2.innerHTML='';
+}
+
+function getAccNum(name){
+  const m=name.match(/(\d+)\s*$/);
+  return m?parseInt(m[1]):0;
+}
+function getAccType(name){
+  for(let i=0;i<ACC_TYPE_ORDER.length;i++){
+    const type=ACC_TYPE_ORDER[i];
+    if(name.startsWith(type)||name.includes(`(${type})`))return i;
+  }
+  return 99;
+}
+function sortAccCards(){
+  S.accCards=S.accCards.map((c,i)=>({...c,_idx:i}));
+  S.accCards.sort((a,b)=>{
+    const numA=getAccNum(a.name||''),numB=getAccNum(b.name||'');
+    if(numB!==numA)return numB-numA;
+    const typeA=getAccType(a.name||''),typeB=getAccType(b.name||'');
+    if(typeA!==typeB)return typeA-typeB;
+    const encA=ENC_ORDER[a.enchant]??3,encB=ENC_ORDER[b.enchant]??3;
+    if(encA!==encB)return encA-encB;
+    return a._idx-b._idx;
+  });
+  S.accCards=S.accCards.map(({_idx,...c})=>c);
+}
+function getPendOrder(type){return type==='태양'?0:type==='달'?1:2;}
+function getPendSum(p){
+  const mo=p.type==='태양'?3:p.type==='달'?2:1;
+  return p.options.slice(0,mo).reduce((s,o)=>s+(o.val||0),0);
+}
+function sortPendants(){
+  S.pendants=S.pendants.map((p,i)=>({...p,_idx:i}));
+  S.pendants.sort((a,b)=>{
+    const oA=getPendOrder(a.type),oB=getPendOrder(b.type);
+    if(oA!==oB)return oA-oB;
+    const sA=getPendSum(a),sB=getPendSum(b);
+    if(sB!==sA)return sB-sA;
+    return a._idx-b._idx;
+  });
+  S.pendants=S.pendants.map(({_idx,...p})=>p);
+}
+
+// ================================================================
+// UI - 장신구 섹션
+// ================================================================
+function fmtAccSt(a){
+  if(!a)return'';
+  const p=[];
+  if(a.hp>0)p.push(`<span style="color:var(--hpc)">체${(a.hp*100).toFixed(0)}%</span>`);
+  if(a.atk>0)p.push(`<span style="color:var(--atc)">공${(a.atk*100).toFixed(0)}%</span>`);
+  if(a.def>0)p.push(`<span style="color:var(--dfc)">방${(a.def*100).toFixed(0)}%</span>`);
+  return p.length?p.join(' '):'<span style="color:var(--dimmer)">크리/회피</span>';
+}
+
+function applyEncColor(sel){
+  const v=sel.value;
+  sel.style.color=v==='hp'?'var(--gold)':v==='atk'?'var(--red)':v==='def'?'var(--blue)':'var(--text)';
+}
+
+function renderAcc(){
+  const list=document.getElementById('acc-list');
+  if(!list)return;
+  if(!S.accCards.length){
+    list.innerHTML='<div style="color:var(--dimmer);font-size:13px">보유 장신구 없음</div>';
+    return;
+  }
+  let html='';
+  S.accCards.forEach((card,ci)=>{
+    const a=ACC_DB.find(x=>x.n===card.name);
+    const stHtml=a?fmtAccSt(a):'<span style="color:var(--dimmer)">-</span>';
+    html+=`<div class="acc-card">
+      <div class="acc-card-row">
+        <div class="acc-search-wrap" id="acc-wrap-${ci}">
+          <input class="acc-search-input" id="acc-inp-${ci}" value="${card.name||''}" placeholder="장신구 검색..."
+            oninput="filterAccDrop(${ci},this.value)"
+            onfocus="openAccDrop(${ci})"
+            onblur="setTimeout(()=>closeAccDrop(${ci},this),150)"
+            onkeydown="accNavKey(event,${ci})">
+          <div class="acc-dropdown" id="acc-drop-${ci}"></div>
+        </div>
+        ${a && a.img ? `<img src="${a.img}" style="width:40px;height:40px;object-fit:contain;flex-shrink:0">` : '<span style="width:40px;flex-shrink:0"></span>'}
+        <span style="font-size:11px;min-width:80px">${stHtml}</span>
+        <span style="font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.3px;font-weight:700;flex-shrink:0">인챈트</span>
+        <select style="font-size:12px" onchange="onAccEnc(${ci},this.value);applyEncColor(this)">
+          <option value="none" ${card.enchant==='none'?'selected':''}>인챈트 상관X</option>
+          <option value="hp"   ${card.enchant==='hp'?'selected':''}>체 +21%</option>
+          <option value="atk"  ${card.enchant==='atk'?'selected':''}>공 +21%</option>
+          <option value="def"  ${card.enchant==='def'?'selected':''}>방 +21%</option>
+        </select>
+        <button class="btn-red" onclick="delAcc(${ci})">삭제</button>
+      </div>
+    </div>`;
+  });
+  list.innerHTML=html;
+  document.querySelectorAll('#acc-list select').forEach(sel=>applyEncColor(sel));
+}
+
+function openAccDrop(ci){
+  filterAccDrop(ci, document.getElementById('acc-inp-'+ci).value);
+  const drop=document.getElementById('acc-drop-'+ci);
+  drop.classList.add('open');
+  const sec=drop.closest('.sec');
+  if(sec)sec.style.overflow='visible';
+}
+
+function closeAccDrop(ci,el){
+  const drop=document.getElementById('acc-drop-'+ci);
+  if(!drop)return;
+  drop.classList.remove('open');
+  const sec=drop.closest('.sec');
+  if(sec)sec.style.overflow='';
+  if(el){
+    const valid=ACC_DB.some(a=>a.n===el.value);
+    if(!valid){
+      S.accCards[ci].name='';
+      S.accCards[ci].enchant='none';
+      el.value='';
+      qSave();
+    }
+  }
+}
+
+function accNavKey(e,ci){
+  const drop=document.getElementById('acc-drop-'+ci);
+  if(!drop||!drop.classList.contains('open'))return;
+  const items=[...drop.querySelectorAll('.acc-drop-item')];
+  if(!items.length)return;
+  const cur=drop.querySelector('.acc-drop-item.focused');
+  let idx=items.indexOf(cur);
+  if(e.key==='ArrowDown'){
+    e.preventDefault();
+    idx=Math.min(idx+1,items.length-1);
+    items.forEach(el=>el.classList.remove('focused'));
+    items[idx].classList.add('focused');
+    items[idx].scrollIntoView({block:'nearest'});
+  }else if(e.key==='ArrowUp'){
+    e.preventDefault();
+    idx=Math.max(idx-1,0);
+    items.forEach(el=>el.classList.remove('focused'));
+    items[idx].classList.add('focused');
+    items[idx].scrollIntoView({block:'nearest'});
+  }else if(e.key==='Enter'){
+    e.preventDefault();
+    if(cur)cur.dispatchEvent(new MouseEvent('mousedown'));
+  }else if(e.key==='Escape'){
+    closeAccDrop(ci);
+  }
+}
+
+function filterAccDrop(ci,q){
+  const drop=document.getElementById('acc-drop-'+ci);
+  if(!drop)return;
+  const kw=q.toLowerCase().trim();
+  const statOnly=document.getElementById('chk-stat-only')?.checked;
+  let filtered=statOnly?ACC_DB.filter(a=>!a.n.startsWith('빛뿔')):ACC_DB;
+  if(kw)filtered=filtered.filter(a=>a.n.toLowerCase().includes(kw));
+  drop.innerHTML=filtered.slice(0,30).map(a=>
+    `<div class="acc-drop-item" onmousedown="selectAcc(${ci},'${a.n.replace(/'/g,"\'")}')">
+      <span class="acc-drop-name">${a.n}</span>
+    </div>`
+  ).join('');
+  drop.classList.add('open');
+}
+
+function selectAcc(ci,name){
+  S.accCards[ci].name=name;
+  const inp=document.getElementById('acc-inp-'+ci);
+  if(inp)inp.value=name;
+  closeAccDrop(ci);
+  renderAcc();qSave();
+}
+
+function addAcc(){
+  S.accCards.unshift({name:'',enchant:'none'});
+  renderAcc();qSave();
+}
+
+//장신구 단계별 일괄 추가
+function addAccBulk(lv){
+  const statOnly=document.getElementById('chk-stat-only')?.checked;
+  const targets=ACC_DB.filter(a=>getAccNum(a.n)===lv&&(!statOnly||!a.n.startsWith('빛뿔')));
+  if(!targets.length){
+    alert(`${lv} 장신구를 찾을 수 없습니다.`);
+    return;
+  }
+  targets.forEach(a=>S.accCards.unshift({name:a.n,enchant:'none'}));
+  sortAccCards();
+  try{renderAcc();}catch(e){}
+  resetSimResult();
+  qSave();
+  alert(`${lv} 장신구 1세트가 추가되었습니다.`);
+}
+
+function delAcc(ci){
+  S.accCards.splice(ci,1);
+  renderAcc();qSave();
+}
+
+function resetAcc(){
+  if(!confirm('입력한 옵션값이 전부 초기화됩니다.'))return;
+  S.accCards=[];
+  try{renderAcc();}catch(e){}
+  qSave();
+}
+
+function onAccEnc(ci,enc){
+  S.accCards[ci].enchant=enc;
+  qSave();
+}
+
+// ================================================================
+// UI - 젬 섹션
+// ================================================================
+function populateGems(){
+  for(const s of SKEYS)for(const lv of [37,38,39,40]){
+    const el=document.getElementById(`gem-${s}-${lv}`);
+    if(el)el.value=S.gems[s]?.[lv]||0;
+  }
+}
+
+function resetGems(){
+  if(!confirm('입력한 옵션값이 전부 초기화됩니다.'))return;
+  S.gems={hp:{37:0,38:0,39:0,40:0},atk:{37:0,38:0,39:0,40:0},def:{37:0,38:0,39:0,40:0}};
+  try{populateGems();}catch(e){}
+  qSave();
+}
+
+function onGem(stat,lv,val,el){
+  const n=Math.max(0,parseInt(val)||0);
+  S.gems[stat][lv]=n;
+  if(el&&el.value==='')el.value=0;
+  qSave();
+}
+
+// ================================================================
+// UI - 펜던트 섹션
+// ================================================================
+function renderPends(){
+  const el=document.getElementById('pend-list');
+  if(!el)return;
+  if(!S.pendants.length){
+    el.innerHTML='<div style="color:var(--dimmer);font-size:13px">보유 펜던트 없음 (시뮬 시 펜던트 효과 미적용)</div>';
+    return;
+  }
+  let html='';
+  S.pendants.forEach((p,pi)=>{
+    const mo=p.type==='태양'?3:p.type==='달'?2:1;
+    let opts='';
+    for(let oi=0;oi<mo;oi++){
+      const o=p.options[oi]||{stat:'hp',val:1};
+      opts+=`<div class="popt-row">
+        <span class="popt-idx">${oi+1}옵</span>
+        <select onchange="onPOpt(${pi},${oi},'stat',this.value)">
+          <option value="hp"  ${o.stat==='hp'?'selected':''}>체력</option>
+          <option value="atk" ${o.stat==='atk'?'selected':''}>공격</option>
+          <option value="def" ${o.stat==='def'?'selected':''}>방어</option>
+        </select>
+        <input type="number" min="1" max="6" value="${o.val||1}" style="width:50px;text-align:center"
+          onchange="validatePOpt(this,${pi},${oi})" onkeydown="if(event.key==='Enter')this.blur()">
+        <span style="color:var(--dim)">%</span>
+      </div>`;
+    }
+    const summ=getPendSummary(p);
+    html+=`<div class="pcard">
+      <div class="pcard-hd">
+        <select onchange="onPType(${pi},this.value)" style="width:100px">
+          <option value="태양" ${p.type==='태양'?'selected':''}>태양 (3옵)</option>
+          <option value="달"   ${p.type==='달'?'selected':''}>달 (2옵)</option>
+          <option value="별"   ${p.type==='별'?'selected':''}>별 (1옵)</option>
+        </select>
+        <img src="${IMG_PEND[p.type]||''}" style="width:36px;height:36px;object-fit:contain;border-radius:4px">
+        <span id="pend-summ-${pi}" style="color:var(--dim);font-size:12px">(${summ})</span>
+        <button class="btn-red" onclick="delPend(${pi})" style="margin-left:auto">삭제</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:2px">${opts}</div>
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+
+function getPendSummary(p){
+  if(!p)return'';
+  const mo=p.type==='태양'?3:p.type==='달'?2:1;
+  return p.options.slice(0,mo).map(o=>`${SK[o.stat]||'?'}${o.val||0}%`).join('/');
+}
+
+function updatePendSummary(pi){
+  const el=document.getElementById(`pend-summ-${pi}`);
+  const p=S.pendants[pi];
+  if(el&&p)el.textContent=`(${getPendSummary(p)})`;
+}
+
+function addPendant(){
+  S.pendants.unshift({type:'달',options:[{stat:'hp',val:1},{stat:'hp',val:1}]});
+  renderPends();qSave();
+}
+
+function delPend(i){S.pendants.splice(i,1);renderPends();qSave();}
+
+function resetPend(){
+  if(!confirm('입력한 옵션값이 전부 초기화됩니다.'))return;
+  S.pendants=[];
+  try{renderPends();}catch(e){}
+  qSave();
+}
+
+function onPType(pi,type){
+  S.pendants[pi].type=type;
+  const max=type==='태양'?3:type==='달'?2:1;
+  while(S.pendants[pi].options.length<max)S.pendants[pi].options.push({stat:'hp',val:1});
+  S.pendants[pi].options=S.pendants[pi].options.slice(0,max);
+  renderPends();qSave();
+}
+
+function validatePOpt(el,pi,oi){
+  const n=parseInt(el.value);
+  if(el.value===''||isNaN(n)||n<1||n>6){
+    alert('1~6 사이의 정수를 입력해주세요.');
+    el.value='';
+    return;
+  }
+  onPOpt(pi,oi,'val',n);
+}
+
+function onPOpt(pi,oi,field,val){
+  if(!S.pendants[pi].options[oi])S.pendants[pi].options[oi]={stat:'hp',val:1};
+  S.pendants[pi].options[oi][field]=val;
+  updatePendSummary(pi);
+  resetSimResult();
+  qSave();
+}
+
+// ================================================================
+// UI - 정령 섹션
+// ================================================================
+function spPresetLabel(type){
+  return type==='%'?'%':type==='+'?'+':'-';
+}
+
+function isSpiritPresetActive(preset){
+  return preset.types.every((type,i)=>{
+    const cur=S.spirit.opts[i]||{};
+    return cur.type===type;
+  });
+}
+
+function applySpiritPreset(id){
+  const preset=SP_PRESETS.find(p=>p.id===id);
+  if(!preset)return;
+  S.spirit.opts=preset.types.map((type,i)=>({
+    stat:S.spirit.opts[i]?.stat||'',
+    type
+  }));
+  try{renderSpirit();}catch(e){}
+  resetSimResult();
+  qSave();
+}
+
+function renderSpirit(){
+  const el=document.getElementById('sp-bd');
+  if(!el)return;
+  const sp=S.spirit;
+
+  const presets=SP_PRESETS.map(p=>{
+    const desc=p.types.map(spPresetLabel).join('');
+    return `<button class="sp-preset-btn ${isSpiritPresetActive(p)?'active':''}" onclick="applySpiritPreset('${p.id}')">
+      <span class="sp-preset-name">${p.name}</span>
+      <span class="sp-preset-desc">${desc}</span>
+    </button>`;
+  }).join('');
+
+  el.innerHTML=`<div class="sp-preset-grid">${presets}</div>${SpiritInput.options(sp,'onSpOpt',[],fmtSpVal)}${SpiritInput.bonus(sp,'onSpBonus',[])}`;
+}
+
+function resetSpirit(){
+  if(!confirm('입력한 옵션값과 시뮬 결과가 초기화됩니다.'))return;
+  S.spirit={level:1,maxLvl:false,opts:[{stat:'',type:''},{stat:'',type:''},{stat:'',type:''},{stat:'',type:''}],bonus:''};
+  try{renderSpirit();}catch(e){}
+  resetSimResult();
+  qSave();
+}
+
+function fmtSpVal(n,stat,type){
+  if(!stat||!type)return'';
+  return type==='+'?`<b>+${SP_PLUS[stat][n]}</b>`:`<b>+${(SP_PCT[n]*100).toFixed(0)}%</b>`;
+}
+
+function onSpOpt(idx,field,val){
+  S.spirit.opts[idx][field]=val;
+  try{renderSpirit();}catch(e){}
+  resetSimResult();
+  qSave();
+}
+
+function onSpBonus(val){
+  S.spirit.bonus=val;
+  try{renderSpirit();}catch(e){}
+  resetSimResult();
+  qSave();
+}
+
+// ================================================================
+// UI - 컬렉션
+// ================================================================
+function populateColl(){
+  document.getElementById('coll-hp').value=S.coll.hp||0;
+  document.getElementById('coll-atk').value=S.coll.atk||0;
+  document.getElementById('coll-def').value=S.coll.def||0;
+}
+
+function onColl(stat,val,el){const n=Math.max(0,parseInt(val)||0);S.coll[stat]=n;if(el&&el.value==='')el.value=0;qSave();}
+
+function setFullCollection(){
+  S.coll={hp:240,atk:60,def:60};
+  try{populateColl();}catch(e){}
+  resetSimResult();
+  qSave();
+}
+
+// ================================================================
+// 탭 / 시뮬 설정 컨트롤
+// ================================================================
+
+// ── 스펙 보기 전용 렌더 ──────────────────────────────────────
+function renderSpecView(){
+  const el=document.getElementById('spec-view-wrap');
+  if(!el)return;
+  const ENC_COL={atk:'#f87171',hp:'#fbbf24',def:'#60a5fa',balance:'#a78bfa'};
+  const ENC_LBL={atk:'공',hp:'체',def:'방',balance:'균'};
+  const PEND_LBL={달:'달의 펜던트',태양:'태양의 펜던트',별:'별의 펜던트'};
+  const PEND_IMG={달:'1336',태양:'1337',별:'1335'};
+  const IB='https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main';
+  // 젬
+  let gemRows='';
+  for(const lv of [40,39,38,37]){
+    const hp=S.gems?.hp?.[lv]||0,atk=S.gems?.atk?.[lv]||0,def=S.gems?.def?.[lv]||0;
+    if(hp||atk||def) gemRows+=`<tr><td style="color:var(--dim);font-weight:700">${GEM_NAME[lv]||lv}젬 <span style="color:var(--dimmer);font-weight:400;font-size:10px">(기존 ${lv})</span></td><td class="sv-gem-hp">${hp||'-'}</td><td class="sv-gem-atk">${atk||'-'}</td><td class="sv-gem-def">${def||'-'}</td></tr>`;
+  }
+  const t={hp:0,atk:0,def:0};
+  for(const s of ['hp','atk','def'])for(const lv of [37,38,39,40])t[s]+=(S.gems?.[s]?.[lv]||0);
+  if(gemRows)gemRows+=`<tr style="border-top:2px solid var(--bd)"><td style="color:var(--dim);font-size:10px">합계</td><td class="sv-gem-hp">${t.hp||'-'}</td><td class="sv-gem-atk">${t.atk||'-'}</td><td class="sv-gem-def">${t.def||'-'}</td></tr>`;
+  const gemH=gemRows?`<table class="sv-gem-table"><thead><tr><th></th><th class="sv-gem-hp">체</th><th class="sv-gem-atk">공</th><th class="sv-gem-def">방</th></tr></thead><tbody>${gemRows}</tbody></table>`:`<div class="sv-empty">젬 없음</div>`;
+  // 장신구
+  const accs=S.accCards||[];
+  const accH=accs.length?accs.map(c=>{
+    const a=(typeof ACC_DB!=='undefined')?ACC_DB.find(x=>x.n===c.name):null;
+    const img=a&&a.img?`<img class="sv-item-img" src="${a.img}" onerror="this.style.display='none'">`:`<div style="width:28px;height:28px;flex-shrink:0"></div>`;
+    const enc=c.enchant&&c.enchant!=='none'?`<span class="sv-enc" style="color:${ENC_COL[c.enchant]||'var(--dim)'};border-color:${ENC_COL[c.enchant]||'var(--bd)'}">${ENC_LBL[c.enchant]||c.enchant}</span>`:'';
+    return `<div class="sv-item">${img}<span class="sv-item-name">${c.name||'<span style="color:var(--dimmer)">미선택</span>'}</span>${enc}</div>`;
+  }).join(''):`<div class="sv-empty">장신구 없음</div>`;
+  // 펜던트
+  const pends=S.pendants||[];
+  const pendH=pends.length?pends.map(p=>{
+    if(!p.type)return'';
+    const imgN=PEND_IMG[p.type]||'1335';
+    const mo=p.type==='태양'?3:p.type==='달'?2:1;
+    const opts=(p.options||[]).slice(0,mo).filter(o=>o&&o.stat).map(o=>`<span style="color:${o.stat==='hp'?'#fbbf24':o.stat==='atk'?'#f87171':'#60a5fa'}">${o.stat==='hp'?'체':o.stat==='atk'?'공':'방'}${o.val||0}%</span>`).join('<span style="color:var(--dim)"> / </span>');
+    return `<div class="sv-item"><img class="sv-item-img" src="${IB}/item/${imgN}.png" onerror="this.style.display='none'"><div><div style="font-size:12px;font-weight:700">${PEND_LBL[p.type]||p.type}</div><div style="font-size:11px;color:var(--dim)">${opts||'옵션 없음'}</div></div></div>`;
+  }).filter(Boolean).join(''):`<div class="sv-empty">펜던트 없음</div>`;
+  // 콜렉션
+  const col=S.coll||{hp:0,atk:0,def:0};
+  const colP=[];
+  if(col.hp)colP.push(`<span class="sv-gem-hp">체 +${col.hp}</span>`);
+  if(col.atk)colP.push(`<span class="sv-gem-atk">공 +${col.atk}</span>`);
+  if(col.def)colP.push(`<span class="sv-gem-def">방 +${col.def}</span>`);
+  const colH=colP.length?colP.join('<span style="color:var(--dim)"> · </span>'):`<span class="sv-empty">0</span>`;
+
+  el.innerHTML=`<div class="sv-header"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:15px;font-weight:800">내 스펙</span><span class="sv-badge">보기 전용</span></div><a href="./my.html" class="sv-edit-btn">my.html에서 수정 →</a></div>
+  <div class="sv-grid">
+    <div>
+      <div class="sv-sec"><div class="sv-sec-hd">젬 보유량</div><div class="sv-sec-bd">${gemH}</div></div>
+      <div class="sv-sec"><div class="sv-sec-hd">콜렉션</div><div class="sv-sec-bd"><div class="sv-coll-row">${colH}</div></div></div>
+    </div>
+    <div>
+      <div class="sv-sec"><div class="sv-sec-hd">장신구 (${accs.length}개)</div><div class="sv-sec-bd" style="max-height:260px;overflow-y:auto">${accH}</div></div>
+      <div class="sv-sec"><div class="sv-sec-hd">펜던트 (${pends.length}개)</div><div class="sv-sec-bd" style="max-height:220px;overflow-y:auto">${pendH}</div></div>
+    </div>
+  </div>`;
+}
+
+// ── 시뮬 탭 스펙 요약 ────────────────────────────────────────
+function renderSpecSummary(targetId){
+  const el=document.getElementById(targetId);
+  if(!el)return;
+  const SKC={hp:'ss-gem-hp',atk:'ss-gem-atk',def:'ss-gem-def'};
+  const SKL={hp:'체',atk:'공',def:'방'};
+  let gemP=[];
+  for(const stat of ['hp','atk','def']){
+    const g=S.gems?.[stat]||{};
+    const lvs=[40,39,38,37].filter(lv=>(g[lv]||0)>0).flatMap(lv=>Array(g[lv]).fill(lv));
+    if(lvs.length)gemP.push(`<span class="${SKC[stat]}">${SKL[stat]}${lvs.length}(${lvs.map(l=>GEM_NAME[l]||l).join(',')})</span>`);
+  }
+  const accs=S.accCards||[];
+  const ENC_LBL={atk:'공',hp:'체',def:'방',balance:'균'};
+  const byAcc={};
+  accs.forEach(c=>{if(!c.name)return;const k=c.name+(c.enchant&&c.enchant!=='none'?'['+ENC_LBL[c.enchant]+']':'');byAcc[k]=(byAcc[k]||0)+1;});
+  const accP=Object.entries(byAcc).map(([k,n])=>n>1?`${k} ×${n}`:k);
+  const pends=S.pendants||[];
+  const PEND_LBL2={달:'달펜',태양:'태양펜',별:'별펜'};
+  const byPend={};
+  pends.forEach(p=>{
+    if(!p.type)return;
+    const mo=p.type==='태양'?3:p.type==='달'?2:1;
+    const opts=(p.options||[]).slice(0,mo).filter(o=>o&&o.stat).map(o=>`${o.stat==='hp'?'체':o.stat==='atk'?'공':'방'}${o.val||0}%`).join('/');
+    const k=(PEND_LBL2[p.type]||p.type)+(opts?` (${opts})`:'');
+    byPend[k]=(byPend[k]||0)+1;
+  });
+  const pendP=Object.entries(byPend).map(([k,n])=>n>1?`${k} ×${n}`:k);
+  const col=S.coll||{hp:0,atk:0,def:0};
+  const colP2=[];
+  if(col.hp)colP2.push(`<span class="ss-gem-hp">체+${col.hp}</span>`);
+  if(col.atk)colP2.push(`<span class="ss-gem-atk">공+${col.atk}</span>`);
+  if(col.def)colP2.push(`<span class="ss-gem-def">방+${col.def}</span>`);
+  el.innerHTML=`<div class="spec-summary"><div class="spec-summary-hd"><span>현재 스펙</span><button class="ss-edit-btn" onclick="switchTab('spec')">스펙 수정</button></div><div class="spec-summary-bd"><div class="ss-row"><span class="ss-lbl">젬</span><span class="ss-val">${gemP.length?gemP.join(' '):'<span class="ss-empty">없음</span>'}</span></div><div class="ss-row"><span class="ss-lbl">장신구</span><span class="ss-val">${accP.length?accP.join('<br>'):'<span class="ss-empty">없음</span>'}</span></div><div class="ss-row"><span class="ss-lbl">펜던트</span><span class="ss-val">${pendP.length?pendP.join('<br>'):'<span class="ss-empty">없음</span>'}</span></div><div class="ss-row"><span class="ss-lbl">콜렉션</span><span class="ss-val">${colP2.length?colP2.join(' · '):'<span class="ss-empty">0</span>'}</span></div></div></div>`;
+}
+
+function switchTab(t){
+  if(t==='spec'){try{renderSpecView();}catch(e){}}
+  ['spec','dragon','sim'].forEach(x=>{
+    const c=document.getElementById('tab-'+x); if(c)c.classList.toggle('active',x===t);
+    const bt=document.getElementById('tab-btn-'+x); if(bt)bt.classList.toggle('active',x===t);
+  });
+  const pane=document.getElementById('setpane');
+  if(pane)pane.style.display=(t==='sim')?'':'none';
+  if(window.UI&&UI.task&&!switchTab._q){switchTab._q=1;UI.task(t);switchTab._q=0;}
+}
+
+function setGrade(g){
+  simGrade=g;
+  document.querySelectorAll('#grd-grp button').forEach(b=>b.classList.toggle('active',b.textContent===g));
+}
+
+function setBuf(b){
+  simBuf=b;
+  document.querySelectorAll('#buf-grp button').forEach(btn=>btn.classList.toggle('active',btn.textContent===b+'버프'));
+}
+
+// ================================================================
+// 시뮬레이션 엔진
+// ================================================================
+
+// 보유 젬을 풀(pool)로 변환. 각 원소: {s:스탯, lv:단계, cnt:보유수, h:체기여, a:공기여, d:방기여}
+function buildPool(){
+  const pool=[];
+  for(const s of SKEYS)for(const lv of [37,38,39,40]){
+    const cnt=S.gems[s]?.[lv]||0;
+    if(cnt>0)pool.push({s,lv,cnt,h:s==='hp'?GEM[lv].hp:0,a:s==='atk'?GEM[lv].atk:0,d:s==='def'?GEM[lv].def:0});
+  }
+  for(const s of SKEYS){
+    const lv=FALLBACK_GEM_LV;
+    pool.push({s,lv,cnt:FALLBACK_GEM_COUNT,h:s==='hp'?GEM[lv].hp:0,a:s==='atk'?GEM[lv].atk:0,d:s==='def'?GEM[lv].def:0});
+  }
+  return pool;
+}
+
+// 5슬롯 젬 배분 경우의 수 열거 (백트래킹). 반환: [[각 풀 원소 사용 개수], ...]
+function genAllocs(pool,slots){
+  const total=pool.reduce((s,g)=>s+g.cnt,0);
+  const maxS=Math.min(slots,total);
+  const res=[];
+  const cur=new Array(pool.length).fill(0);
+  function bt(i,rem){
+    if(i===pool.length){if(rem===0)res.push([...cur]);return;}
+    for(let k=0;k<=Math.min(pool[i].cnt,rem);k++){cur[i]=k;bt(i+1,rem-k);}
+  }
+  if(maxS>0)bt(0,maxS);
+  if(!res.length)res.push(new Array(pool.length).fill(0));
+  return res;
+}
+
+/*
+ * 최종스탯 계산 공식 (게임 수식 그대로 INT = 버림):
+ *   A = base + gem + potion
+ *   B = INT(A * (1 + acc% + enc%))
+ *   C = INT(B * (1 + spirit%) + spiritPlus * (1 + spirit%))   ← 본체와 정령 고정값을 합쳐 한 번만 버림
+ *   D = INT((C + spiritBonus) * (1 + pendant%))               ← 부가옵도 펜던트 %를 받습니다
+ *   buf = bufLevel * INT(base * 0.20)                          ← 단계마다 따로 버림
+ *   finalStat = D + collection + buf
+ */
+const INT=x=>Math.floor(x+1e-9);
+function calcStat(B,G,P,AP,SP,PP,SL,SB,C,BU){
+  const a=INT((B+G+P)*(1+AP));
+  const b=INT(a*(1+SP)+SL*(1+SP));
+  const c=INT((b+SB)*(1+PP));   // 정령 부가옵도 펜던트 %를 받는다 (인게임 검증)
+  return c+C+BU;
+}
+
+// 정령 상태를 스탯별 + / % / 부가옵 기여로 변환
+function procSpirit(){
+  const sp=S.spirit;
+  const lv=5;
+  const plus={hp:0,atk:0,def:0},pct={hp:0,atk:0,def:0},bonus={hp:0,atk:0,def:0};
+  for(let i=0;i<4;i++){
+    if(i+1>lv)continue;
+    const o=sp.opts[i];
+    if(!o||!o.stat||!o.type)continue;
+    if(o.type==='+')plus[o.stat]+=SP_PLUS[o.stat][i+1];
+    else if(o.type==='%')pct[o.stat]+=SP_PCT[i+1];
+  }
+  if(sp.bonus&&SP_BONUS[sp.bonus])bonus[sp.bonus]=SP_BONUS[sp.bonus];
+  return{plus,pct,bonus};
+}
+
+function getBufCombos(bufLv){
+  if(bufLv===0)return[{h:0,a:0,d:0,w:1,label:'버프 없음'}];
+  if(bufLv===1)return[
+    {h:1,a:0,d:0,w:1/3,label:'체'},
+    {h:0,a:1,d:0,w:1/3,label:'공'},
+    {h:0,a:0,d:1,w:1/3,label:'방'},
+  ];
+  return[
+    {h:2,a:0,d:0,w:1/9,label:'체+체'},
+    {h:1,a:1,d:0,w:2/9,label:'체+공'},
+    {h:1,a:0,d:1,w:2/9,label:'체+방'},
+    {h:0,a:2,d:0,w:1/9,label:'공+공'},
+    {h:0,a:1,d:1,w:2/9,label:'공+방'},
+    {h:0,a:0,d:2,w:1/9,label:'방+방'},
+  ];
+}
+
+function getPends(excSun){
+  const raw=S.pendants.length?S.pendants:[null];
+  const filtered=excSun?raw.filter(p=>!p||p.type!=='태양'):raw;
+  const seen=new Set();
+  const deduped=filtered.filter(p=>{
+    if(!p)return true;
+    const mo=p.type==='태양'?3:p.type==='달'?2:1;
+    const opts=p.options
+      .slice(0,mo)
+      .map(o=>`${o.stat}:${o.val||0}`)
+      .sort()
+      .join(',');
+    const k=`${p.type}:${opts}`;
+    if(seen.has(k))return false;
+    seen.add(k);return true;
+  });
+  return deduped.length?deduped:[null];
+}
+
+function calcPendPct(pend){
+  let pH=0,pA=0,pD=0;
+  if(pend){
+    const mo=pend.type==='태양'?3:pend.type==='달'?2:1;
+    pend.options.slice(0,mo).forEach(o=>{
+      if(!o||!o.stat)return;
+      const v=(o.val||0)/100;
+      if(o.stat==='hp')pH+=v;else if(o.stat==='atk')pA+=v;else pD+=v;
+    });
+  }
+  return{pH,pA,pD};
+}
+
+const STAT_COL={체:'#fbbf24',공:'#f87171',방:'#60a5fa'};
+function fmtBufLabel(label){
+  if(label==='버프 없음')return`<span style="color:var(--dim)">버프 없음</span>`;
+  return label.split('+').map((s,i)=>{
+    const trimmed=s.trim();
+    const col=STAT_COL[trimmed]||'#fff';
+    return(i>0?`<span style="color:var(--text)">+</span>`:'')
+      +`<span style="color:${col};font-weight:700">${trimmed}</span>`;
+  }).join('');
+}
+
+function fmtAccName(name){
+  return name.replace(/[체공방]/g,s=>{
+    const col=s==='체'?'#fbbf24':s==='공'?'#f87171':'#60a5fa';
+    return`<span style="color:${col}">${s}</span>`;
+  });
+}
+
+function fmtAccEnc(enc){
+  if(enc==='none')return'<span class="enc-b enc-none">없음</span>';
+  const col=enc==='hp'?'#fbbf24':enc==='atk'?'#f87171':'#60a5fa';
+  const lbl=enc==='hp'?'체':enc==='atk'?'공':'방';
+  return`<span class="enc-b" style="border-color:${col};color:${col}">${lbl} +21%</span>`;
+}
+
+//최고 비밸 결과 출력
+function mkMobCard(rank,dc,dt,accImg,accName,enc,gems,pendMob,buf,fH,fA,fD,bv){
+  const dtBadge=dt?`<span class="dtype-b" style="color:${dc};border-color:${dc};font-size:11px">${dt}</span>`:'';
+  const bufBadge=buf?`<div style="font-size:11px;color:var(--dim);margin-bottom:2px">${buf}</div>`:'';
+  return`<div style="padding:13px 14px;border-bottom:1px solid var(--bd);box-sizing:border-box;width:100%;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;min-width:0">
+      <span style="font-size:20px;width:26px;text-align:center;flex-shrink:0">${rank}</span>
+      <div style="flex-shrink:0">${accImg}</div>
+      <div style="flex:1;min-width:0;overflow:hidden">
+        <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${accName}</div>
+        <div style="display:flex;align-items:center;gap:5px;margin-top:2px;flex-wrap:wrap">${enc}${dtBadge}</div>
+      </div>
+      <span style="font-family:'Courier New',monospace;font-size:17px;font-weight:800;color:var(--gold);flex-shrink:0">${bv}</span>
+    </div>
+    <div style="border-top:1px solid var(--bd);padding-top:7px;margin-bottom:7px">
+      <div class="gem-tags" style="flex-wrap:wrap">${gems}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <div style="flex:1;min-width:0">${pendMob}</div>
+      <div style="text-align:right;flex-shrink:0">
+        ${bufBadge}
+        <div style="font-family:'Courier New',monospace;font-size:11px;white-space:nowrap">
+          <span style="color:var(--hpc)">${fH}</span>/<span style="color:var(--atc)">${fA}</span>/<span style="color:var(--dfc)">${fD}</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function fmtPendMob(pend){
+  if(!pend)return'<span style="color:var(--dimmer);font-size:11px">없음</span>';
+  const mo=pend.type==='태양'?3:pend.type==='달'?2:1;
+  const opts=pend.options.slice(0,mo).filter(o=>o&&o.stat).map(o=>{
+    const col=o.stat==='hp'?'#fbbf24':o.stat==='atk'?'#f87171':'#60a5fa';
+    return`<span style="color:${col}">${SK[o.stat]}</span><span>${o.val||0}%</span>`;
+  }).join('<span style="color:var(--dim)">/</span>');
+  const shortTypeMap={'달':'달펜','태양':'태양펜','별':'별펜'};
+  const pimg=IMG_PEND[pend.type]?`<img src="${IMG_PEND[pend.type]}" style="width:26px;height:26px;object-fit:contain;border-radius:3px">`:'';
+  return`<div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0">${pimg}<span style="font-size:11px;color:var(--dim)">${shortTypeMap[pend.type]||pend.type} <small>(${opts})</small></span></div>`;
+}
+
+function fmtGem(alloc){
+  if(!alloc||!alloc.length)return'<span style="color:var(--dimmer)">없음</span>';
+  const bySt={hp:[],atk:[],def:[]};
+  alloc.forEach(({k,g})=>{for(let i=0;i<k;i++)bySt[g.s].push(g.lv);});
+  const cols={hp:'var(--hpc)',atk:'var(--atc)',def:'var(--dfc)'};
+  const parts=[];
+  for(const s of SKEYS){
+    const lvs=bySt[s].sort((a,b)=>b-a);
+    if(lvs.length)parts.push(`<span class="gem-tag" style="color:${cols[s]}">${SK[s]}${lvs.length}(${lvs.map(l=>GEM_NAME[l]||l).join(',')})</span>`);
+  }
+  return parts.length?parts.join(''):'<span style="color:var(--dimmer)">없음</span>';
+}
+
+// 펜던트 포맷 "태양의 펜던트 (체6%/공4%/방3%)"
+function fmtPend(p){
+  if(!p)return'<span style="color:var(--dimmer)">없음</span>';
+  const mo=p.type==='태양'?3:p.type==='달'?2:1;
+  const opts=p.options.slice(0,mo).filter(o=>o&&o.stat).map(o=>{
+    const col=o.stat==='hp'?'#fbbf24':o.stat==='atk'?'#f87171':'#60a5fa';
+    return`<span style="color:${col}">${SK[o.stat]}</span><span style="color:var(--text)">${o.val||0}%</span>`;
+  }).join('<span style="color:var(--dim)"> / </span>');
+  const img=IMG_PEND[p.type]?`<img src="${IMG_PEND[p.type]}" style="width:28px;height:28px;object-fit:contain;border-radius:4px">`:'';
+  const shortTypeMap={'달':'달펜','태양':'태양펜','별':'별펜'};
+  const shortType=shortTypeMap[p.type]||p.type;
+  return`<div style="display:flex;align-items:center;gap:8px">${img}<div style="color:var(--text)"><span class="pend-name-full">${p.type}의 펜던트</span><span class="pend-name-short">${shortType}</span><br><small style="font-size:10.5px">(${opts})</small></div></div>`;
+}
+
+// ================================================================
+// 초기화
+// ================================================================
+function init(){
+  try{doLoad();}catch(e){console.error('doLoad',e);}
+  try{renderAcc();}catch(e){}
+  try{populateGems();}catch(e){}
+  try{renderPends();}catch(e){}
+  try{renderSpirit();}catch(e){}
+  try{populateColl();}catch(e){}
+}
+document.addEventListener('DOMContentLoaded',function(){init();try{renderSpecView();}catch(e){console.error('renderSpecView',e);}});
+</script>
+<script>
+if (!globalThis.DV1_DRAGON_VIEWS) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
+
+(function(){
+  var link=document.getElementById('theme-css');
+  if(!link)return;
+  var sync=function(){
+    var c=document.getElementById('custom-theme-style');
+    if(c&&c.textContent&&c.textContent.length>0){document.documentElement.removeAttribute('data-theme');return;}
+    var m=String(link.href||'').match(/theme-(dark|light|beige)\.css/);
+    document.documentElement.setAttribute('data-theme',m?m[1]:'dark');
+  };
+  sync();
+  new MutationObserver(sync).observe(link,{attributes:true,attributeFilter:['href']});
+  new MutationObserver(sync).observe(document.head,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+<script src="../sb_config.js?v=20261126c"></script>
+<script>if (globalThis.DV1_DRAGON_VIEWS) document.write('<script src="../spec_sync.js"><\/script>');</script>
+</main>
+</div>
+</div>
+<script src="../tar-db.js"></script>
+<script src="../spirit-input.js"></script>
+<script src="../spirit-simulator.js"></script>
+<script src="../guild-link.js"></script>
+<script src="../spirit-distribute.js?v=20261201a"></script>
+<script src="../ui.js"></script>
+<script>
+if (!globalThis.DV1_DRAGON_VIEWS) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
+
+UI.shell({page:'calculator',title:'정령 계산/배분',sub:'비벨(체력 × 공격 × 방어) 최적화',tasks:{
+  on:'spec', items:[['spec','내 스펙'],['sim','시뮬레이터']],
+  go:function(k){ if(typeof switchTab==='function') switchTab(k); }
+}});
+if(typeof switchTab==='function') switchTab('spec');
+</script>
+<script src="../calculator-scroll.js"></script>
+</body>
+</html>

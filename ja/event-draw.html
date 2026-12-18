@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script src="../ja-messages.js?v=20261218"></script>
+<script src="../ja-locale.js?v=20261218"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이벤트 뽑기 시뮬</title>
+<link id="theme-css" rel="stylesheet" href="../theme-dark.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../spirit-sim.css?v=20261206p">
+<link rel="stylesheet" href="../sim-luck.css?v=20261209a">
+<link rel="stylesheet" href="../event-draw.css?v=20261209e">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<script src="../sb_config.js?v=20261126c"></script>
+</head>
+<body class="u">
+<div class="u-app">
+<main class="u-wrap">
+  <div class="u-page-t"><h1>이벤트 뽑기 시뮬</h1><span class="s">공식 공지 확률표 기준</span></div>
+
+
+  <div id="lb-main" class="lb lb-wide ed" hidden>
+    <div class="ed-pick">
+      <div class="u-seg solid" id="ed-ev"></div>
+      <div class="ed-vers" id="ed-ver"></div>
+      <div class="ed-src" id="ed-src"></div>
+    </div>
+
+    <div class="es-wrap" id="es-wrap"><div class="es" id="es-stage"></div></div>
+
+    <div class="ed-ctl" id="ed-ctl">
+      <label class="ed-last"><input type="checkbox" id="ed-last"><span class="ed-sw"></span><b>최대 단계만 열기</b><small>10단계 · 최고급</small></label>
+      <span class="ed-tierbtn" id="ed-tierbtn"><button class="u-btn" data-open="N" data-n="10" type="button">일반 10개 열기</button>
+      <button class="u-btn" data-open="H" data-n="all" type="button">고급 모두 열기</button>
+      <button class="u-btn" data-open="B" data-n="all" type="button">최고급 모두 열기</button>
+</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label" id="ed-s1l">사용 개수</div><div class="stat-value" id="ed-s1">0개</div></div>
+      <div class="stat-card"><div class="stat-label" id="ed-s2l">-</div><div class="stat-value" id="ed-s2">-</div></div>
+    </div>
+    <div class="history-title">최근 획득 기록</div>
+    <div class="history-list" id="ed-hist"></div>
+    <button class="reset-btn" id="ed-reset" type="button">초기화</button>
+  </div>
+</main>
+</div>
+<script src="../event-draw-data.js?v=20261209c"></script>
+<script src="../event-draw-img.js?v=20261209h"></script>
+<script src="../event-draw.js?v=20261209e"></script>
+<script>
+(function () {
+  document.getElementById('lb-main').hidden = false;
+})();
+</script>
+<script src="../ui.js"></script>
+<script>UI.shell({page:'event-draw',title:'이벤트 뽑기 시뮬',sub:'뽑기 시뮬레이터'});</script>
+</body>
+</html>

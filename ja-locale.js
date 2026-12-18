@@ -21,7 +21,7 @@
    const list=[...names].filter(n=>/[가-힣]/.test(n)&&!exact[n]).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
    nameRe=list.length?new RegExp(list.join('|'),'g'):null;
  }
- const SINGLE={'체':'体','공':'攻','방':'防','땅':'地','물':'水','불':'火','빛':'光','달':'月','별':'星'};
+ const SINGLE={'체':'HP','공':'攻','방':'防','땅':'地','물':'水','불':'火','빛':'光','달':'月','별':'星'};
  function tr(text,seg){
    if(!/[가-힣]/.test(text))return text;
    const trimmed=text.trim();

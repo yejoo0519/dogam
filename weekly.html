@@ -185,7 +185,7 @@ h1{font-size:20px;color:var(--text2);margin-bottom:16px}
  const from = new URLSearchParams(location.search).get('from');
  const allowed = ['community','weekly','guide','info'];
  const backBtn = document.getElementById('back-btn');
- if(from && allowed.includes(from)) {
+ if(backBtn && from && allowed.includes(from)) {
  backBtn.href = `./index.html?tab=${from}`;
  }
 })();

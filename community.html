@@ -128,7 +128,7 @@ body{font-family:'Malgun Gothic',sans-serif;background:var(--bg);color:var(--tex
   const from = new URLSearchParams(location.search).get('from');
   const allowed = ['community','weekly','guide','info'];
   const backBtn = document.getElementById('back-btn');
-  if(from && allowed.includes(from)) {
+  if(backBtn && from && allowed.includes(from)) {
     backBtn.href = `./index.html?tab=${from}`;
   }
 })();

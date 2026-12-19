@@ -443,6 +443,10 @@ tr.dr-row.noble .t{color:#ffd76a;text-shadow:0 0 8px rgba(255,200,70,.35)}
         <div class="spec-line" id="spec-line"></div>
         <div class="spec-warn" id="spec-warn" style="display:none"></div>
         <div style="height:12px"></div>
+        <div class="lbl" id="t-acc"></div>
+        <div class="metric-bar" id="acc-bar"></div>
+        <div class="run-note" id="acc-note" style="margin-top:4px"></div>
+        <div style="height:12px"></div>
         <div class="lbl" id="t-buff"></div>
         <div id="round-bar"></div>
         <div class="row3" id="buff-row"></div>
@@ -459,10 +463,6 @@ tr.dr-row.noble .t{color:#ffd76a;text-shadow:0 0 8px rgba(255,200,70,.35)}
         <div style="height:12px"></div>
         <div class="lbl" id="t-metric"></div>
         <div class="metric-bar" id="metric-bar"></div>
-        <div style="height:12px"></div>
-        <div class="lbl" id="t-acc"></div>
-        <div class="metric-bar" id="acc-bar"></div>
-        <div class="run-note" id="acc-note" style="margin-top:4px"></div>
         <div id="enc-blk">
         <div style="height:12px"></div>
         <div class="lbl" id="t-enc"></div>
@@ -555,7 +555,7 @@ const L=Object.assign({lang:'ko',
  acc:'장신구',gems:'젬',pendant:'펜던트',spirit:'정령',spirit_note:'챔대 50% 적용',opt:n=>n+'옵',bonus:'부가옵',enc:'인첸트',
  bv:'비벨',bv_full:'비벨 최대',total:'전체 합계',
  s_dragon:'등록 드래곤 (1/2/3팀)',s_acc:'장신구',s_gem:'젬',s_pend:'펜던트',
- w_acc:'장신구가 없어요. 내 스펙에서 장신구를 추가하면 계산할 수 있어요.',
+ w_acc:'장신구가 없어요. 내 스펙에서 장신구를 추가하거나 아래 [회깃/크발 사용]을 켜면 계산할 수 있어요.',
  w_dragon:'계산 가능한 드래곤이 부족해요. 드래곤 탭에서 팀당 3마리 이상 등록해주세요.',
  no_result:'조건에 맞는 조합을 찾지 못했어요.',team_fail:'이 팀은 자원(장신구 등)이 부족해서 채우지 못했어요.',
  team_need3:'이 팀은 등록된 드래곤이 3마리 미만이에요. 드래곤 탭에서 추가해주세요.',
@@ -575,7 +575,7 @@ const L=Object.assign({lang:'ko',
  acc:'Accessory',gems:'Gems',pendant:'Pendant',spirit:'Spirit',spirit_note:'50% in Champion',opt:n=>'Opt'+n,bonus:'Bonus',enc:'Enchant',
  bv:'B-Val',bv_full:'Max B-Val',total:'Total',
  s_dragon:'Registered (T1/T2/T3)',s_acc:'Accessories',s_gem:'Gems',s_pend:'Pendants',
- w_acc:'No accessories. Add accessories in My Spec to run the calculation.',
+ w_acc:'No accessories. Add accessories in My Spec, or turn on [Use Arha\'s Feather/Claw] below to run the calculation.',
  w_dragon:'Not enough dragons. Register at least 3 per team in the dragon tab.',
  no_result:'No valid combination found.',team_fail:'Not enough resources (accessories etc.) to fill this team.',
  team_need3:'Fewer than 3 dragons registered for this team. Add more in the dragon tab.',

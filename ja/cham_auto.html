@@ -457,9 +457,15 @@ tr.dr-row.noble .t{color:#ffd76a;text-shadow:0 0 8px rgba(255,200,70,.35)}
         <div class="lbl" id="t-metric"></div>
         <div class="metric-bar" id="metric-bar"></div>
         <div style="height:12px"></div>
+        <div class="lbl" id="t-acc"></div>
+        <div class="metric-bar" id="acc-bar"></div>
+        <div class="run-note" id="acc-note" style="margin-top:4px"></div>
+        <div id="enc-blk">
+        <div style="height:12px"></div>
         <div class="lbl" id="t-enc"></div>
         <div class="metric-bar" id="enc-bar"></div>
         <div class="run-note" id="enc-note" style="margin-top:4px"></div>
+        </div>
         <div class="run-row">
           <button class="btn-run" id="run-btn" onclick="run()"></button>
           <div class="run-note" id="t-note"></div>
@@ -702,7 +708,7 @@ function normGprio(q){const o=mkGprio();if(!q)return o;o.mode=q.mode==='prio'?'p
   const ord=Array.isArray(q.order)?q.order.map(Number):[];if(ord.length===3&&[0,1,2].every(x=>ord.includes(x)))o.order=ord;return o;}
 function setGpMode(m){S.gprio.mode=m==='prio'?'prio':'even';renderSetting();save();}
 function setGpRank(r,ti){const o=S.gprio.order,j=o.indexOf(+ti);if(j<0||j===r)return;o[j]=o[r];o[r]=+ti;renderSetting();save();}
-const mkState=()=>({rsv:[],anti:0,gprio:mkGprio(),minst:mkMin(),page:'dragon',dteam:0,round:0,rounds:mkRounds(),metric:'bv',enc:'inf',teams:[[],[],[]],sim:mkSim(),spx:mkSpx()});
+const mkState=()=>({rsv:[],anti:0,gprio:mkGprio(),minst:mkMin(),page:'dragon',dteam:0,round:0,rounds:mkRounds(),metric:'bv',enc:'inf',acc:'spec',teams:[[],[],[]],sim:mkSim(),spx:mkSpx()});
 let S=mkState();
 (function(){
   const p=rd(SAVE_KEY);if(!p)return;
@@ -718,6 +724,7 @@ let S=mkState();
   S.minst=normMin(p.minst);
   if(S.metric!=='eval')S.metric='bv';
   if(S.enc!=='fix')S.enc='inf';
+  if(S.acc!=='feather')S.acc='spec';
   S.gprio=normGprio(p.gprio);
   if(!['calc','sim','spx'].includes(S.page))S.page='dragon';
   {const q=p.spx||{};
@@ -748,7 +755,7 @@ let S=mkState();
 const PRESET_KEY=PRE+'_spec_presets';
 function user(){try{return (typeof getUser==='function')?getUser():null;}catch(e){return null;}}
 function canCloud(){return !!user()&&typeof supabase==='function';}
-function chamData(){return {rsv:S.rsv,anti:S.anti,gprio:S.gprio,minst:S.minst,teams:S.teams,spx:{mode:S.spx.mode,list:S.spx.list,target:S.spx.target,grade:S.spx.grade,own:S.spx.own},rounds:S.rounds,round:S.round,metric:S.metric,enc:S.enc,sim:S.sim};}
+function chamData(){return {rsv:S.rsv,anti:S.anti,gprio:S.gprio,minst:S.minst,teams:S.teams,spx:{mode:S.spx.mode,list:S.spx.list,target:S.spx.target,grade:S.spx.grade,own:S.spx.own},rounds:S.rounds,round:S.round,metric:S.metric,enc:S.enc,acc:S.acc,sim:S.sim};}
 function applyCham(d){
   if(!d)return false;
   const base=mkState();
@@ -773,6 +780,7 @@ function applyCham(d){
   if(d.anti!==undefined)S.anti=d.anti?1:0;
   if(d.metric==='eval'||d.metric==='bv')S.metric=d.metric;
   if(d.enc==='fix'||d.enc==='inf')S.enc=d.enc;
+  if(d.acc==='feather'||d.acc==='spec')S.acc=d.acc;
   if(d.gprio!==undefined)S.gprio=normGprio(d.gprio);
   if(d.sim)S.sim={...base.sim,...d.sim,sp:base.sim.sp.map((o,k)=>{const r={...o,...((d.sim.sp||[])[k]||{})};if(r.type!=='%'&&r.type!=='+')r.type=SP_DEF_TYPE(k);return r;})};
   return true;
@@ -848,8 +856,12 @@ function save(){
 // ── 스펙(장비) 로드 ──────────────────────────────────────────
 let SPEC=null;
 // 무한 인첸트: 장신구마다 체/공/방 인첸트를 모두 후보로 둠 (자원 id는 동일)
+// 회깃/크발 사용: 내 스펙 장신구와 상관없이 모든 드래곤이 회깃/크발(장신구 옵션 없음 + 인챈트 21%)을 낀 걸로 계산, 개수 제한 없음
+const FEATHER={ko:'회깃/크발',en:"Arha's Feather/Claw"};
+function hasAcc(){return S.acc==='feather'||!!(SPEC&&SPEC.accCards.length);}
 function accVariants(){
   const out=[];
+  if(S.acc==='feather')return STATS.map((st,i)=>({...FEATHER,hp:0,atk:0,def:0,enc:st,_id:-10-i,_inf:true}));
   // 보유 인챈트 고정: 내 스펙에 적힌 인챈트만 (없으면 인챈트 없음)
   if(S.enc==='fix'){SPEC.accCards.forEach(a=>out.push({...a}));return out;}
   SPEC.accCards.forEach(a=>{STATS.forEach(st=>out.push({...a,enc:st}));});
@@ -997,7 +1009,7 @@ function buildOptions(cand,shapes,pends){
 
 // ── 자원 체크 ────────────────────────────────────────────────
 function fits(opt,used){
-  if(used.acc.has(opt.acc._id))return false;
+  if(!opt.acc._inf&&used.acc.has(opt.acc._id))return false;
   if(opt.cand.spId!=null&&used.sp&&used.sp.has(opt.cand.spId))return false;
   if(opt.pend&&used.pend.has(opt.pend._id))return false;
   if(used.gem.hp+opt.sh.h>INV.tot.hp)return false;
@@ -1006,14 +1018,14 @@ function fits(opt,used){
   return true;
 }
 function consume(opt,used){
-  used.acc.add(opt.acc._id);
+  if(!opt.acc._inf)used.acc.add(opt.acc._id);
   if(opt.cand.spId!=null&&used.sp)used.sp.add(opt.cand.spId);
   if(opt.pend)used.pend.add(opt.pend._id);
   used.gem.hp+=opt.sh.h;used.gem.atk+=opt.sh.a;used.gem.def+=opt.sh.d;
   used.slot.add(opt.cand.id);
 }
 function release(opt,used){
-  used.acc.delete(opt.acc._id);
+  if(!opt.acc._inf)used.acc.delete(opt.acc._id);
   if(opt.cand.spId!=null&&used.sp)used.sp.delete(opt.cand.spId);
   if(opt.pend)used.pend.delete(opt.pend._id);
   used.gem.hp-=opt.sh.h;used.gem.atk-=opt.sh.a;used.gem.def-=opt.sh.d;
@@ -1063,7 +1075,7 @@ function bestTeamDeck(sets,used,optCap,mTi){
     .slice(0,14);
   let bestDeck=null,bestScore=-Infinity;
   const compat=(a,b)=>{
-    if(a.acc._id===b.acc._id)return false;
+    if(!a.acc._inf&&a.acc._id===b.acc._id)return false;
     if(a.cand.spId!=null&&a.cand.spId===b.cand.spId)return false;
     if(a.cand.id===b.cand.id)return false;
     if(a.pend&&b.pend&&a.pend._id===b.pend._id)return false;
@@ -1107,7 +1119,7 @@ function bestTeamDeck(sets,used,optCap,mTi){
 function bestFeasibleOption(cand,used,mTi){
   const left={hp:INV.tot.hp-used.gem.hp,atk:INV.tot.atk-used.gem.atk,def:INV.tot.def-used.gem.def};
   const pends=[null,...SPEC.pendants.map(p=>({...p,_pct:calcPendPct(p)}))].filter(p=>!p||!used.pend.has(p._id));
-  const accs=ACCV.filter(a=>!used.acc.has(a._id));
+  const accs=ACCV.filter(a=>a._inf||!used.acc.has(a._id));
   let best=null;
   for(const acc of accs)for(const pend of pends){
     for(let h=0;h<=Math.min(5,left.hp);h++)for(let a=0;a<=Math.min(5-h,left.atk);a++){
@@ -1911,6 +1923,13 @@ function renderSetting(){
      `<div class="run-note" style="margin-top:6px">${esc(pr?L.gp_note_prio:L.gp_note_even)}</div>`;}
   document.getElementById('metric-bar').innerHTML=[['bv',L.bv_full],['eval','EVAL']].map(([m,lb])=>
     `<button class="metric-btn${S.metric===m?' on':''}" onclick="S.metric='${m}';save();renderSetting()">${lb}</button>`).join('');
+  document.getElementById('t-acc').textContent=IS_EN?'Accessory':'장신구';
+  document.getElementById('acc-bar').innerHTML=[['spec',IS_EN?'My Spec accessories':'내 스펙 장신구'],['feather',IS_EN?"Use Arha's Feather/Claw":'회깃/크발 사용']].map(([m,lb])=>
+    `<button class="metric-btn${S.acc===m?' on':''}" onclick="S.acc='${m}';save();renderSetting();renderSpecLine();if(typeof simTouch==='function')simTouch()">${lb}</button>`).join('');
+  document.getElementById('acc-note').textContent=S.acc==='feather'
+    ?(IS_EN?"Every dragon is calculated as wearing Arha's Feather/Claw, regardless of the accessories in My Spec (no accessory stats, only the best 21% HP/ATK/DEF enchant).":'내 스펙 장신구와 상관없이 모든 드래곤이 회깃/크발을 낀 걸로 계산해요. (장신구 옵션 없이 체/공/방 21% 중 가장 좋은 인챈트만 적용)')
+    :(IS_EN?'Assigns the accessories registered in My Spec without overlap.':'내 스펙에 등록한 장신구를 겹치지 않게 배분해요.');
+  document.getElementById('enc-blk').style.display=S.acc==='feather'?'none':'';
   document.getElementById('t-enc').textContent=IS_EN?'Enchant':'인챈트';
   document.getElementById('enc-bar').innerHTML=[['inf',IS_EN?'Any (transferable)':'상관X (승계 가능)'],['fix',IS_EN?'Use owned enchant':'보유 인챈트 고정']].map(([m,lb])=>
     `<button class="metric-btn${S.enc===m?' on':''}" onclick="S.enc='${m}';save();renderSetting();if(typeof simTouch==='function')simTouch()">${lb}</button>`).join('');
@@ -1923,10 +1942,10 @@ function renderSpecLine(){
   const dn=[0,1,2].map(ti=>teamCandidates(ti).length);
   document.getElementById('spec-line').innerHTML=
     `<span>${L.s_dragon} <b>${dn[0]} / ${dn[1]} / ${dn[2]}</b></span>`+
-    `<span>${L.s_acc} <b>${SPEC.accCards.length}</b></span>`+
+    `<span>${L.s_acc} <b>${S.acc==='feather'?esc(nm(FEATHER)):SPEC.accCards.length}</b></span>`+
     `<span>${L.s_gem} <b>${gems}</b></span><span>${L.s_pend} <b>${SPEC.pendants.length}</b></span>`;
   const warns=[];
-  if(!SPEC.accCards.length)warns.push(L.w_acc);
+  if(!hasAcc())warns.push(L.w_acc);
   if(dn.every(n=>n<3))warns.push(L.w_dragon);
   const w=document.getElementById('spec-warn');
   if(warns.length){w.style.display='';w.innerHTML=warns.map(x=>''+x).join('<br>');}
@@ -1935,7 +1954,7 @@ function renderSpecLine(){
 }
 function updateRunState(){
   const dn=[0,1,2].map(ti=>teamCandidates(ti).length);
-  document.getElementById('run-btn').disabled=!SPEC.accCards.length||dn.every(n=>n<3);
+  document.getElementById('run-btn').disabled=!hasAcc()||dn.every(n=>n<3);
 }
 function setPage(p){
   S.page=['calc','sim','spx'].includes(p)?p:'dragon';
@@ -1960,7 +1979,7 @@ const NO_ACC={hp:0,atk:0,def:0,enc:null,_id:-1};
 let SIM_CACHE=null,SIM_CKEY='';
 function simCacheKey(){
   const sp=SPEC||{};
-  return JSON.stringify([S.sim.lv,simGrade(),S.sim.gear,S.metric,S.enc,S.sim.sp,S.sim.bonus,curBuff(),
+  return JSON.stringify([S.sim.lv,simGrade(),S.sim.gear,S.metric,S.enc,S.acc,S.sim.sp,S.sim.bonus,curBuff(),
     (sp.accCards||[]).map(a=>a.name+'|'+a.enc),sp.gems,(sp.pendants||[]).map(p=>p.type+'|'+JSON.stringify(p.options))]);
 }
 function simCached(){return !!SIM_CACHE&&SIM_CKEY===simCacheKey();}
@@ -1996,7 +2015,7 @@ function simRowsCalc(){
   const list=lv==='gang'?simGangList():D.GRADE.filter(g=>g.lv===lv&&/ SSS$/.test(g.ko)).filter(g=>{
     const k=g.ko+'|'+g.elem;if(seen.has(k))return false;seen.add(k);return true;
   });
-  const useGear=S.sim.gear===1&&SPEC&&SPEC.accCards.length;
+  const useGear=S.sim.gear===1&&SPEC&&hasAcc();
   if(!useGear){
     return list.map(g=>({g,r:calcOption({attr:g.elem,base:{hp:g.hp,atk:g.atk,def:g.def},sp},NO_ACC,null,{hp:0,atk:0,def:0}),gear:null}))
       .sort((a,b)=>b.r.m-a.r.m);
@@ -2097,7 +2116,7 @@ function renderSimInput(){
     <div class="lbl">${L.sim_lv}</div>${lvSeg}
     <div style="height:12px"></div>
     <div class="lbl">${L.sim_gear}</div>${gearSeg}
-    ${SPEC&&SPEC.accCards.length?'':`<div class="run-note" style="margin-top:6px">${L.sim_gear_none}</div>`}
+    ${SPEC&&hasAcc()?'':`<div class="run-note" style="margin-top:6px">${L.sim_gear_none}</div>`}
     <div style="height:12px"></div>
     <div class="grp-t" style="margin-bottom:4px">${L.spirit}<span>${L.spirit_note}</span></div>
     ${presets}<div>${rows}${bonus}</div>
@@ -2176,7 +2195,7 @@ function simBuffEachHtml(g,gear){
 function simDetailHtml(g,r,gear){
   const d=(lab,val)=>`<div><div class="dl">${lab}</div><div class="dv">${esc(val)}</div></div>`;
   const acc=gear?gear.acc:null;
-  const accTxt=acc?`${nm(acc)} (${STATS.filter(st=>acc[st]).map(st=>statLbl(st)+' '+Math.round(acc[st]*100)+'%').join(' · ')})`:L.none;
+  const accTxt=acc?acc._inf?nm(acc):`${nm(acc)} (${STATS.filter(st=>acc[st]).map(st=>statLbl(st)+' '+Math.round(acc[st]*100)+'%').join(' · ')})`:L.none;
   const encTxt=acc&&acc.enc?`${statLbl(acc.enc)} 21%`:L.none;
   let gemTxt=L.none;
   if(gear){
@@ -2372,7 +2391,7 @@ async function advise(){
     cands.push({key:'gem-'+st,label:L.adv_gem(statLbl(st),GEM_NAME[top]),apply:()=>{
       const g=JSON.parse(JSON.stringify(SPEC.gems));g[st]=g[st]||{};g[st][top]=(Number(g[st][top])||0)+1;SPEC.gems=g;}});
   });
-  const acc=bestAccNotOwned();
+  const acc=S.acc==='feather'?null:bestAccNotOwned();
   if(acc)cands.push({key:'acc',label:L.adv_acc(nm(acc)),apply:()=>{SPEC.accCards=[...SPEC.accCards,{...acc,_id:1000,enc:'atk'}];}});
   cands.push({key:'pend',label:L.adv_pend,apply:()=>{SPEC.pendants=[...SPEC.pendants,{type:'태양',options:[{stat:'hp',val:9},{stat:'atk',val:9},{stat:'def',val:9}],_id:2000}];}});
   const results=[];
@@ -2422,7 +2441,7 @@ function sendToManual(best){
       const sl=st.teams[ti][si];const c=o.cand;
       sl.attr=c.attr;sl.name=c.name;
       if(TEAMS[ti].kind==='gang'){sl.dtype=c.entry?c.entry.dtype:findType(c.name);sl.grade=c.entry?c.entry.grade:(S.spx.target==='all'?S.spx.grade:'9.0');}
-      sl.acc=o.acc.ko;
+      sl.acc=o.acc._inf?'':o.acc.ko;
       sl.potion='크리•회피';
       if(o.acc.enc){sl.enc={stat:o.acc.enc,val:21};}
       const gems=[];
@@ -2572,7 +2591,7 @@ function renderSpxSetting(){
   const metric=`<div class="seg">${[['bv',L.bv_full],['eval','EVAL']].map(([m,lb])=>`<button type="button" class="chip${S.metric===m?' on':''}" onclick="S.metric='${m}';renderSpxSetting();renderSetting();save()">${lb}</button>`).join('')}</div>`;
   const dn=[0,1,2].map(ti=>teamCandidates(ti).length);
   const warns=[];
-  if(!SPEC.accCards.length)warns.push(L.w_acc);
+  if(!hasAcc())warns.push(L.w_acc);
   if(!S.spx.list.some(spxValid))warns.push(L.spx_w_sp);
   if(sx.target==='mine'&&dn.every(n=>n<3))warns.push(L.w_dragon);
   document.getElementById('spx-setting').innerHTML=`
@@ -2585,7 +2604,7 @@ function renderSpxSetting(){
     <div style="height:12px"></div><div class="lbl">${L.t_metric}</div>${metric}
     ${warns.length?`<div class="spec-warn">${warns.map(w=>''+w).join('<br>')}</div>`:''}
     <div class="run-row">
-      <button class="btn-run" id="spx-run" onclick="spxRun()" ${warns.length&&(!SPEC.accCards.length||!S.spx.list.some(spxValid)||(sx.target==='mine'&&dn.every(n=>n<3)))?'disabled':''}>${L.spx_run}</button>
+      <button class="btn-run" id="spx-run" onclick="spxRun()" ${warns.length&&(!hasAcc()||!S.spx.list.some(spxValid)||(sx.target==='mine'&&dn.every(n=>n<3)))?'disabled':''}>${L.spx_run}</button>
       <div class="run-note">${L.spx_run_note}</div>
     </div>`;
 }

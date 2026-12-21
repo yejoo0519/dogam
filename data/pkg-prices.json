@@ -1,9 +1,141 @@
 {
  "schemaVersion": 1,
- "checkedAt": "2026-11-19",
+ "checkedAt": "2026-12-22",
  "source": "https://www.dragonvillage.net/notice (공지 구성표 이미지 수동 판독)",
  "currency": "KRW",
  "packages": [
+  {
+   "noticeIds": [
+    21487
+   ],
+   "noticeDate": "2026-12-15",
+   "url": "https://www.dragonvillage.net/notice/21487",
+   "name": "이터널 패키지",
+   "price": 22000,
+   "limit": "5",
+   "noticeSalePeriods": [
+    {
+     "dragon": "이터널",
+     "start": "2026-12-17",
+     "end": "2026-12-30"
+    }
+   ],
+   "items": [
+    {
+     "name": "이터널 A",
+     "qty": 7
+    },
+    {
+     "name": "다이아",
+     "qty": 1000
+    },
+    {
+     "name": "황금 다이아",
+     "qty": 600
+    },
+    {
+     "name": "Lv-1",
+     "qty": 100
+    },
+    {
+     "name": "스페셜 Lv+1",
+     "qty": 60
+    },
+    {
+     "name": "프리미엄 Lv+1",
+     "qty": 100
+    },
+    {
+     "name": "꿈의 부화기 +1",
+     "qty": 2
+    }
+   ],
+   "nameUncertain": false,
+   "banner": "pkg_147.jpg",
+   "calc": {
+    "market": {
+     "value": 33658,
+     "gainPct": 53
+    },
+    "ingame": {
+     "value": 105800,
+     "gainPct": 380.9
+    },
+    "unpriced": []
+   }
+  },
+  {
+   "noticeIds": [
+    21477
+   ],
+   "noticeDate": "2026-12-08",
+   "url": "https://www.dragonvillage.net/notice/21477",
+   "name": "라센티 패키지",
+   "price": 49000,
+   "limit": "1",
+   "noticeSalePeriods": [
+    {
+     "dragon": "라센티",
+     "start": "2026-12-09",
+     "end": "2026-12-22"
+    }
+   ],
+   "items": [
+    {
+     "name": "라센티",
+     "qty": 1
+    },
+    {
+     "name": "다이아",
+     "qty": 1500
+    },
+    {
+     "name": "황금 다이아",
+     "qty": 1000
+    },
+    {
+     "name": "Lv-1",
+     "qty": 100
+    },
+    {
+     "name": "스페셜 Lv+1",
+     "qty": 100
+    },
+    {
+     "name": "상급 초월의 정수(옐로우)",
+     "qty": 3
+    },
+    {
+     "name": "상급 초월의 정수(레드)",
+     "qty": 3
+    },
+    {
+     "name": "상급 초월의 정수(블루)",
+     "qty": 3
+    },
+    {
+     "name": "꿈의 부화기 +1",
+     "qty": 1
+    },
+    {
+     "name": "강림 강화곤",
+     "qty": 1
+    }
+   ],
+   "nameUncertain": false,
+   "banner": "pkg_129.jpg",
+   "calc": {
+    "market": {
+     "value": 73277,
+     "gainPct": 49.5
+    },
+    "ingame": {
+     "value": 165147,
+     "gainPct": 237
+    },
+    "unpriced": []
+   }
+  },
   {
    "noticeIds": [
     21463

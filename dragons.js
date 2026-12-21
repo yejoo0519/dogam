@@ -76713,7 +76713,7 @@
       "canLevelUp": true,
       "codeAvailability": "Yes",
       "tier": {
-        "value": 7.0,
+        "value": 4.5,
         "status": "listed",
         "source": null
       },

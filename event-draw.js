@@ -39,7 +39,7 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
     $('ed-ver').innerHTML = ev.versions.map(function (v) {
       return '<button class="u-btn' + (v === ver ? ' on' : '') + '" data-ver="' + v.key + '">' + v.year + '</button>';
     }).join('');
-    $('ed-src').innerHTML = esc(ver.title) + ' · <a href="https://www.dragonvillage.net/notice/' + ver.notice + '" target="_blank" rel="noopener">공지 확률표</a>';
+    $('ed-src').innerHTML = esc(ver.title) + (ver.notice ? ' · <a href="https://www.dragonvillage.net/notice/' + ver.notice + '" target="_blank" rel="noopener">공지 확률표</a>' : '');
   }
   function pickEvent(id) {
     ev = D.events.filter(function (e) { return e.id === id; })[0];
@@ -57,6 +57,7 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
 
   /* ── 화면 ── */
   function mainDragon() {
+    if (ver.main) return ver.main;
     var pool = ev.kind === 'tier' ? ver.B : ver.L[9];
     var c = pool.filter(function (r) { return !/\s(SSS|SS|S|A|B|C)$/.test(r[0]) && !/젬|상자|뽑기|권$|티켓/.test(r[0]); });
     var d = c.filter(function (r) { return (IMG[r[0]] || '').indexOf('dragon/') === 0; });

@@ -111,36 +111,46 @@
     var top = 0, bot = H - 1;
     while (top < H && rowBright[top] / W < 0.2) top++;
     while (bot > top && rowBright[bot] / W < 0.2) bot--;
-    var gh = bot - top + 1, s, oy0;
-    if (gh < H * 0.93 && gh > H * 0.4) { s = gh / 1080; oy0 = top; } else { s = H / 1080; oy0 = 0; }
+    var gh = bot - top + 1;
     var first = 0, last = W - 1;
     while (first < W && colBright[first] / H < 0.2) first++;
     while (last > first && colBright[last] / H < 0.2) last--;
-    var GW = 1800 * s, best = null, name;
-    var cands = [];
-    for (x = Math.floor(first - 80 * s); x < first + 80 * s; x++) cands.push(x);
-    for (x = Math.floor(last - GW - 80 * s); x < last - GW + 80 * s; x++) cands.push(x);
-    for (name in LAYOUTS) {
-      var L_ = LAYOUTS[name], ya = Math.round(oy0 + L_.wy0 * s), yb = Math.round(oy0 + L_.wy1 * s);
-      var colp = new Float32Array(W);
-      for (y = ya; y < yb; y++) for (x = 0; x < W; x++) colp[x] += sat[y * W + x];
-      var pre = new Float64Array(W + 1); for (x = 0; x < W; x++) pre[x + 1] = pre[x] + colp[x];
-      var avg = function (a, b) { return (pre[b] - pre[a]) / Math.max(1, b - a); };
-      for (var ci = 0; ci < cands.length; ci++) {
-        var gx = cands[ci], inc = 0, gap = 0, okc = true;
-        for (var c = 0; c < L_.nc; c++) {
-          var cx = gx + (L_.x0 + c * L_.px) * s;
-          var i0 = Math.floor(cx + 8 * s), i1 = Math.floor(cx + (L_.cell - 8) * s), g0 = Math.floor(cx + (L_.cell + 4) * s), g1 = Math.floor(cx + (L_.px - 4) * s);
-          if (i0 < 0 || g1 >= W) { okc = false; break; }
-          inc += avg(i0, i1); gap += avg(g0, g1);
+    /* 배율 후보: 위아래 검은 띠 기준 · 화면 높이 기준 · 좌우 검은 띠(게임 폭 1800) 기준.
+       아이폰 캡처는 아래 띠에 홈 표시줄(흰 막대)이 있어 높이로는 게임 영역을 못 잡으므로 폭 기준 후보도 같이 비교 */
+    var scales = [];
+    function addScale(sc, oy) { if (sc > 0.2 && !scales.some(function (q) { return Math.abs(q.s - sc) < sc * 0.004 && Math.abs(q.oy0 - oy) < 2; })) scales.push({ s: sc, oy0: oy }); }
+    if (gh < H * 0.93 && gh > H * 0.4) addScale(gh / 1080, top);
+    addScale(H / 1080, 0);
+    var gw = last - first + 1;
+    if (gw < W * 0.97 && gw * 1080 / 1800 <= H + 2) addScale(gw / 1800, top);
+    var best = null, name, s, oy0;
+    scales.forEach(function (sc) {
+      var s = sc.s, oy0 = sc.oy0, GW = 1800 * s, cands = [], x, y;
+      for (x = Math.floor(first - 80 * s); x < first + 80 * s; x++) cands.push(x);
+      for (x = Math.floor(last - GW - 80 * s); x < last - GW + 80 * s; x++) cands.push(x);
+      for (var name in LAYOUTS) {
+        var L_ = LAYOUTS[name], ya = Math.max(0, Math.round(oy0 + L_.wy0 * s)), yb = Math.min(H, Math.round(oy0 + L_.wy1 * s));
+        var colp = new Float32Array(W);
+        for (y = ya; y < yb; y++) for (x = 0; x < W; x++) colp[x] += sat[y * W + x];
+        var pre = new Float64Array(W + 1); for (x = 0; x < W; x++) pre[x + 1] = pre[x] + colp[x];
+        var avg = function (a, b) { return (pre[b] - pre[a]) / Math.max(1, b - a); };
+        for (var ci = 0; ci < cands.length; ci++) {
+          var gx = cands[ci], inc = 0, gap = 0, okc = true;
+          for (var c = 0; c < L_.nc; c++) {
+            var cx = gx + (L_.x0 + c * L_.px) * s;
+            var i0 = Math.floor(cx + 8 * s), i1 = Math.floor(cx + (L_.cell - 8) * s), g0 = Math.floor(cx + (L_.cell + 4) * s), g1 = Math.floor(cx + (L_.px - 4) * s);
+            if (i0 < 0 || g1 >= W) { okc = false; break; }
+            inc += avg(i0, i1); gap += avg(g0, g1);
+          }
+          if (!okc || !inc) continue;
+          var ratio = gap / inc;
+          if (!best || ratio < best.ratio) best = { ratio: ratio, layout: name, gx: gx, s: s, oy0: oy0 };
         }
-        if (!okc || !inc) continue;
-        var ratio = gap / inc;
-        if (!best || ratio < best.ratio) best = { ratio: ratio, layout: name, gx: gx };
       }
-    }
+    });
     if (!best || best.ratio > 0.6) return null;
-    var L = LAYOUTS[best.layout], incol = [];
+    s = best.s; oy0 = best.oy0;
+    var L = LAYOUTS[best.layout], incol = [], c, x, y;
     for (c = 0; c < L.nc; c++) { var bx = best.gx + (L.x0 + c * L.px) * s; for (x = Math.floor(bx + 8 * s); x < bx + (L.cell - 8) * s; x++) incol.push(x); }
     var prof_ = new Float32Array(H);
     for (y = 0; y < H; y++) { var t = 0; for (var q = 0; q < incol.length; q++) t += sat[y * W + incol[q]]; prof_[y] = t / incol.length; }

@@ -76693,6 +76693,403 @@
       ],
       "compatibility": {}
     },
+    // 728 크람푸스 — 도감 카드
+    {
+      "id": 728,
+      "name": {
+        "ko": "크람푸스",
+        "en": "Krampus"
+      },
+      "aliases": {
+        "ko": []
+      },
+      "element": "어둠",
+      "type": "방어",
+      "stages": {
+        "awakening": false,
+        "transcendence": true,
+        "advent": true
+      },
+      "canLevelUp": true,
+      "codeAvailability": "Yes",
+      "tier": {
+        "value": 7.0,
+        "status": "listed",
+        "source": null
+      },
+      "stats": {
+        "regular": {
+          "hp": [
+            226,
+            9
+          ],
+          "atk": [
+            26,
+            3
+          ],
+          "def": [
+            40,
+            3
+          ]
+        },
+        "grades": null
+      },
+      "description": {
+        "ko": ""
+      },
+      "assets": {
+        "gameId": null,
+        "gradeFamilyId": null,
+        "familyMembers": null
+      },
+      "availability": {
+        "guildWarOriginal": true,
+        "guildWarNewbie": true,
+        "championshipExcluded": false
+      },
+      "rankingProfiles": [
+        {
+          "name": "크람푸스",
+          "element": "어둠",
+          "skill": null,
+          "statsRef": "regular",
+          "appearances": [
+            {
+              "page": "cham",
+              "tab": "SSS",
+              "levels": [
+                45,
+                21
+              ]
+            },
+            {
+              "page": "cham",
+              "tab": "SS",
+              "levels": [
+                45,
+                21
+              ]
+            }
+          ]
+        }
+      ],
+      "compatibility": {}
+    },
+
+    // 729 키리쉬 드래곤 — 도감 카드
+    {
+      "id": 729,
+      "name": {
+        "ko": "키리쉬 드래곤"
+      },
+      "aliases": {
+        "ko": [
+          "키리쉬"
+        ]
+      },
+      "element": "땅",
+      "type": "중립",
+      "stages": {
+        "awakening": false,
+        "transcendence": false,
+        "advent": false
+      },
+      "canLevelUp": false,
+      "codeAvailability": "C-S",
+      "tier": {
+        "value": null,
+        "status": "NI",
+        "source": null
+      },
+      "stats": {
+        "regular": null,
+        "grades": {
+          "C": null,
+          "B": null,
+          "A": null,
+          "S": null,
+          "SS": null,
+          "SSS": {
+            "hp": [
+              267,
+              12
+            ],
+            "atk": [
+              43,
+              4
+            ],
+            "def": [
+              29,
+              4
+            ]
+          }
+        }
+      },
+      "description": {
+        "ko": ""
+      },
+      "assets": {
+        "gameId": null,
+        "gradeFamilyId": null,
+        "familyMembers": null
+      },
+      "availability": {
+        "guildWarOriginal": false,
+        "guildWarNewbie": false,
+        "championshipExcluded": false
+      },
+      "rankingProfiles": [
+        {
+          "name": "키리쉬 드래곤 SSS",
+          "element": "땅",
+          "skill": null,
+          "statsRef": "grades.SSS",
+          "appearances": [
+            {
+              "page": "sss",
+              "tab": "SSS",
+              "levels": [
+                45,
+                21
+              ]
+            },
+            {
+              "page": "cham",
+              "tab": "SSS",
+              "levels": [
+                45,
+                21
+              ]
+            }
+          ]
+        }
+      ],
+      "compatibility": {
+        "chamGrade": [
+          {
+            "name": "키리쉬 드래곤 SSS",
+            "level": 45,
+            "order": 100801,
+            "showSkill": false
+          },
+          {
+            "name": "키리쉬 드래곤 SSS",
+            "level": 21,
+            "order": 100802,
+            "showSkill": false
+          }
+        ]
+      }
+    },
+
+    // 730 포너 — 도감 카드
+    {
+      "id": 730,
+      "name": {
+        "ko": "포너"
+      },
+      "aliases": {
+        "ko": []
+      },
+      "element": "빛",
+      "type": "중립",
+      "stages": {
+        "awakening": false,
+        "transcendence": false,
+        "advent": false
+      },
+      "canLevelUp": false,
+      "codeAvailability": "C-S",
+      "tier": {
+        "value": null,
+        "status": "NI",
+        "source": null
+      },
+      "stats": {
+        "regular": null,
+        "grades": {
+          "C": null,
+          "B": null,
+          "A": null,
+          "S": null,
+          "SS": null,
+          "SSS": {
+            "hp": [
+              230,
+              12
+            ],
+            "atk": [
+              38,
+              4
+            ],
+            "def": [
+              38,
+              4
+            ]
+          }
+        }
+      },
+      "description": {
+        "ko": ""
+      },
+      "assets": {
+        "gameId": null,
+        "gradeFamilyId": null,
+        "familyMembers": null
+      },
+      "availability": {
+        "guildWarOriginal": false,
+        "guildWarNewbie": false,
+        "championshipExcluded": false
+      },
+      "rankingProfiles": [
+        {
+          "name": "포너 SSS",
+          "element": "빛",
+          "skill": null,
+          "statsRef": "grades.SSS",
+          "appearances": [
+            {
+              "page": "sss",
+              "tab": "SSS",
+              "levels": [
+                45,
+                21
+              ]
+            },
+            {
+              "page": "cham",
+              "tab": "SSS",
+              "levels": [
+                45,
+                21
+              ]
+            }
+          ]
+        }
+      ],
+      "compatibility": {
+        "chamGrade": [
+          {
+            "name": "포너 SSS",
+            "level": 45,
+            "order": 100803,
+            "showSkill": false
+          },
+          {
+            "name": "포너 SSS",
+            "level": 21,
+            "order": 100804,
+            "showSkill": false
+          }
+        ]
+      }
+    },
+
+    // 731 고귀한 아비스 — 도감 카드
+    {
+      "id": 731,
+      "name": {
+        "ko": "고귀한 아비스",
+        "en": "Noble Abies"
+      },
+      "aliases": {
+        "ko": []
+      },
+      "element": "바람",
+      "type": "중립",
+      "stages": {
+        "awakening": false,
+        "transcendence": false,
+        "advent": false
+      },
+      "canLevelUp": false,
+      "codeAvailability": "No",
+      "tier": {
+        "value": null,
+        "status": "NI",
+        "source": null
+      },
+      "stats": {
+        "regular": null,
+        "grades": {
+          "C": null,
+          "B": null,
+          "A": null,
+          "S": null,
+          "SS": null,
+          "SSS": {
+            "hp": [
+              274,
+              16
+            ],
+            "atk": [
+              30,
+              3
+            ],
+            "def": [
+              35,
+              4
+            ]
+          }
+        }
+      },
+      "description": {
+        "ko": ""
+      },
+      "assets": {
+        "gameId": null,
+        "gradeFamilyId": null,
+        "familyMembers": null
+      },
+      "availability": {
+        "guildWarOriginal": false,
+        "guildWarNewbie": false,
+        "championshipExcluded": false
+      },
+      "rankingProfiles": [
+        {
+          "name": "고귀한 아비스 SSS",
+          "element": "바람",
+          "skill": null,
+          "statsRef": "grades.SSS",
+          "appearances": [
+            {
+              "page": "sss",
+              "tab": "SSS",
+              "levels": [
+                45,
+                21
+              ]
+            },
+            {
+              "page": "cham",
+              "tab": "SSS",
+              "levels": [
+                45,
+                21
+              ]
+            }
+          ]
+        }
+      ],
+      "compatibility": {
+        "chamGrade": [
+          {
+            "name": "고귀한 아비스 SSS",
+            "level": 45,
+            "order": 100805,
+            "showSkill": false
+          },
+          {
+            "name": "고귀한 아비스 SSS",
+            "level": 21,
+            "order": 100806,
+            "showSkill": false
+          }
+        ]
+      }
+    },
   ];
 
   // 아래는 공통 조회·계산 함수입니다. 드래곤을 추가할 때 수정할 필요가 없습니다.

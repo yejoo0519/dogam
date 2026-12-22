@@ -5,7 +5,7 @@
   'use strict';
   const PUBLIC=true;
   const ID='2026-12';
-  const KEY_KEY='dbr_survey_key';   // 비로그인도 자기 답변을 다시 보고 수정할 수 있게 하는 기기별 키
+  const KEY_KEY='dbr_survey_key';   // 로그인 전용으로 바꾸기 전에 비로그인으로 낸 답변을 계정에 이어주는 키
   const base=new URL('.',d.currentScript.src);
   const ETC='기타';
   const QS=[
@@ -62,6 +62,8 @@ textarea.sv-in{min-height:76px;resize:vertical}
 .sv-no b{margin-right:2px;font-size:44px;font-weight:800;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
 .sv-re{width:100%;min-height:44px;margin-top:8px;border:1px solid var(--border3);border-radius:10px;font-size:14px;font-weight:600;color:var(--text2)}
 .sv-re:hover{border-color:var(--accent);color:var(--text)}
+a.sv-go,a.sv-re{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.sv-later{margin-top:8px;padding:10px 16px;font-size:13px;color:var(--text2)}
 .sv-end h2{margin-top:8px;font-size:18px}
 .sv-end p{margin:6px 0 22px;font-size:13px;color:var(--text2)}
 @media(max-width:700px){
@@ -77,16 +79,12 @@ textarea.sv-in{min-height:76px;resize:vertical}
   let ov=null,opener=null,sending=false,no=0;   // no: 내가 몇 번째 참여인지 (0이면 아직 안 함)
 
   let mine=null;   // 내가 낸 답변 (수정할 때 채워 넣는다)
-  function key(make){
-    let k=null;try{k=localStorage.getItem(KEY_KEY);}catch(_){}
-    if(!k&&make){
-      const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
-      k=[...b].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/,'$1-$2-$3-$4-');
-      try{localStorage.setItem(KEY_KEY,k);}catch(_){}
-    }
-    return k;
-  }
+  function key(){try{return localStorage.getItem(KEY_KEY);}catch(_){return null;}}
   function setMine(n,a){no=n;mine=a;opener.querySelector('span').textContent='설문 참여 인증';}
+  const logged=()=>typeof getUser==='function'&&!!getUser()&&!!sbGetSession();
+  function needLogin(){
+    return `<div class="sv-end"><img src="${IMG}" alt=""><h2 id="sv-title">로그인하면 참여할 수 있어요</h2><p>중복 참여를 막으려고 계정당 한 번만 받고 있어요.</p><a class="sv-go" href="${new URL('login.html',base).href}">로그인</a><a class="sv-re" href="${new URL('register.html',base).href}">회원가입</a><button type="button" class="sv-later" data-close>닫기</button></div>`;
+  }
   function cert(){
     return `<div class="sv-end"><img src="${IMG}" alt=""><div class="sv-no"><b>${Number(no).toLocaleString()}</b>번째 참여</div><h2 id="sv-title">답변 고마워요!</h2><p>남겨주신 의견은 업데이트에 참고할게요.</p><button type="button" class="sv-go" data-close>닫기</button><button type="button" class="sv-re">답변 수정</button></div>`;
   }
@@ -148,12 +146,12 @@ textarea.sv-in{min-height:76px;resize:vertical}
     const go=ov.querySelector('.sv-go'),msg=ov.querySelector('.sv-msg');
     sending=true;go.disabled=true;go.textContent='저장 중…';msg.textContent='';
     try{
-      const n=await sbRpc('submit_survey',{p_survey:ID,p_answers:a,p_key:key(true)});
+      const n=await sbRpc('submit_survey',{p_survey:ID,p_answers:a,p_key:key()});
       setMine(Number(n)||1,a);
       ov.querySelector('.sv-box').innerHTML=cert();
       ov.querySelector('[data-close]').focus();
     }catch(e){
-      msg.textContent='저장하지 못했어요. 잠시 후 다시 눌러주세요.'+(PUBLIC?'':' [관리자용] '+(e.message||e));
+      msg.textContent=!logged()?'로그인이 풀렸어요. 다시 로그인한 뒤 제출해주세요.':'저장하지 못했어요. 잠시 후 다시 눌러주세요.'+(PUBLIC?'':' [관리자용] '+(e.message||e));
       go.disabled=false;go.textContent=mine?'수정하기':'제출하기';
     }
     sending=false;
@@ -174,14 +172,16 @@ textarea.sv-in{min-height:76px;resize:vertical}
       ov.addEventListener('keydown',e=>{
         if(e.key==='Escape')return close();
         if(e.key!=='Tab')return;
-        const f=[...ov.querySelectorAll('button,input,textarea')].filter(x=>!x.disabled&&!x.hidden);
+        const f=[...ov.querySelectorAll('a,button,input,textarea')].filter(x=>!x.disabled&&!x.hidden);
         const first=f[0],last=f[f.length-1];
         if(e.shiftKey&&d.activeElement===first){e.preventDefault();last.focus();}
         else if(!e.shiftKey&&d.activeElement===last){e.preventDefault();first.focus();}
       });
       showForm();
     }
-    if(no)ov.querySelector('.sv-box').innerHTML=cert();
+    if(!logged())ov.querySelector('.sv-box').innerHTML=needLogin();
+    else if(no)ov.querySelector('.sv-box').innerHTML=cert();
+    else if(!ov.querySelector('.sv-bd'))showForm();
     ov.classList.add('open');d.body.style.overflow='hidden';
     ov.querySelector('[data-close]').focus();
   }
@@ -195,8 +195,8 @@ textarea.sv-in{min-height:76px;resize:vertical}
     opener.innerHTML=`<img src="${IMG}" alt="" width="132"><span>설문조사 참여</span>`;
     opener.addEventListener('click',open);
     // 이미 참여했으면 누를 때 인증 화면부터 보여준다
-    const k=key(false);
-    if(k||(typeof getUser==='function'&&getUser())){
+    const k=key();
+    if(logged()){
       try{const m=await sbRpc('my_survey',{p_survey:ID,p_key:k});if(m&&m.no)setMine(m.no,m.answers);}catch(_){}
     }
     hero.classList.add('sv-has');hero.appendChild(opener);

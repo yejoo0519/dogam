@@ -1,9 +1,9 @@
 /* 메인 화면 설문조사 — 아이콘을 누르면 설문 창이 열린다.
-   PUBLIC 이 false 면 관리자에게만 보인다. 전체 공개할 때 true 로 바꾸면 된다.
+   PUBLIC 이 true 면 모두에게, false 면 관리자에게만 보인다.
    응답은 Supabase submit_survey 함수로만 저장 (survey_responses 는 관리자만 조회 가능) */
 (function(w,d){
   'use strict';
-  const PUBLIC=false;
+  const PUBLIC=true;
   const ID='2026-12';
   const KEY_KEY='dbr_survey_key';   // 비로그인도 자기 답변을 다시 보고 수정할 수 있게 하는 기기별 키
   const base=new URL('.',d.currentScript.src);

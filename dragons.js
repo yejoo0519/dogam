@@ -76804,11 +76804,76 @@
       "stats": {
         "regular": null,
         "grades": {
-          "C": null,
-          "B": null,
-          "A": null,
-          "S": null,
-          "SS": null,
+          "C": {
+            "hp": [
+              211,
+              9
+            ],
+            "atk": [
+              32,
+              3
+            ],
+            "def": [
+              21,
+              3
+            ]
+          },
+          "B": {
+            "hp": [
+              221,
+              9
+            ],
+            "atk": [
+              33,
+              3
+            ],
+            "def": [
+              23,
+              3
+            ]
+          },
+          "A": {
+            "hp": [
+              235,
+              11
+            ],
+            "atk": [
+              35,
+              3
+            ],
+            "def": [
+              25,
+              4
+            ]
+          },
+          "S": {
+            "hp": [
+              243,
+              11
+            ],
+            "atk": [
+              37,
+              3
+            ],
+            "def": [
+              26,
+              4
+            ]
+          },
+          "SS": {
+            "hp": [
+              257,
+              12
+            ],
+            "atk": [
+              40,
+              3
+            ],
+            "def": [
+              27,
+              4
+            ]
+          },
           "SSS": {
             "hp": [
               267,
@@ -76862,6 +76927,30 @@
               ]
             }
           ]
+        },
+        {
+          "name": "키리쉬 드래곤 SS",
+          "element": "땅",
+          "skill": null,
+          "statsRef": "grades.SS",
+          "appearances": [
+            {
+              "page": "sss",
+              "tab": "SS",
+              "levels": [
+                45,
+                21
+              ]
+            },
+            {
+              "page": "cham",
+              "tab": "SS",
+              "levels": [
+                45,
+                21
+              ]
+            }
+          ]
         }
       ],
       "compatibility": {
@@ -76876,6 +76965,18 @@
             "name": "키리쉬 드래곤 SSS",
             "level": 21,
             "order": 100802,
+            "showSkill": false
+          },
+          {
+            "name": "키리쉬 드래곤 SS",
+            "level": 45,
+            "order": 100809,
+            "showSkill": false
+          },
+          {
+            "name": "키리쉬 드래곤 SS",
+            "level": 21,
+            "order": 100810,
             "showSkill": false
           }
         ]
@@ -76908,11 +77009,76 @@
       "stats": {
         "regular": null,
         "grades": {
-          "C": null,
-          "B": null,
-          "A": null,
-          "S": null,
-          "SS": null,
+          "C": {
+            "hp": [
+              191,
+              9
+            ],
+            "atk": [
+              27,
+              3
+            ],
+            "def": [
+              27,
+              3
+            ]
+          },
+          "B": {
+            "hp": [
+              199,
+              9
+            ],
+            "atk": [
+              29,
+              3
+            ],
+            "def": [
+              29,
+              3
+            ]
+          },
+          "A": {
+            "hp": [
+              207,
+              10
+            ],
+            "atk": [
+              31,
+              3
+            ],
+            "def": [
+              31,
+              3
+            ]
+          },
+          "S": {
+            "hp": [
+              215,
+              10
+            ],
+            "atk": [
+              33,
+              3
+            ],
+            "def": [
+              33,
+              3
+            ]
+          },
+          "SS": {
+            "hp": [
+              223,
+              10
+            ],
+            "atk": [
+              35,
+              4
+            ],
+            "def": [
+              35,
+              4
+            ]
+          },
           "SSS": {
             "hp": [
               230,
@@ -76966,6 +77132,30 @@
               ]
             }
           ]
+        },
+        {
+          "name": "포너 SS",
+          "element": "빛",
+          "skill": null,
+          "statsRef": "grades.SS",
+          "appearances": [
+            {
+              "page": "sss",
+              "tab": "SS",
+              "levels": [
+                45,
+                21
+              ]
+            },
+            {
+              "page": "cham",
+              "tab": "SS",
+              "levels": [
+                45,
+                21
+              ]
+            }
+          ]
         }
       ],
       "compatibility": {
@@ -76980,6 +77170,18 @@
             "name": "포너 SSS",
             "level": 21,
             "order": 100804,
+            "showSkill": false
+          },
+          {
+            "name": "포너 SS",
+            "level": 45,
+            "order": 100811,
+            "showSkill": false
+          },
+          {
+            "name": "포너 SS",
+            "level": 21,
+            "order": 100812,
             "showSkill": false
           }
         ]

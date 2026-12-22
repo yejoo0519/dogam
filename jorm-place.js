@@ -241,7 +241,7 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
   if(!c.units.length){$('status').textContent='배치할 드래곤을 한 마리 이상 넣어 주세요.';return}
   if(['hp','atk','def'].some(k=>!(c.collection[k]>=0))){$('status').textContent='컬렉션 수치를 확인해 주세요.';return}
   dirty=false;$('run').disabled=true;$('cancel').hidden=false;$('status').textContent='자리별 셋팅 계산 중…';
-  try{worker=new Worker('./jorm-place-engine.js');}catch(error){finish();$('status').textContent='계산기를 시작하지 못했습니다. 웹 서버에서 페이지를 열어 주세요.';return}
+  try{worker=new Worker(__DVR+'jorm-place-engine.js');}catch(error){finish();$('status').textContent='계산기를 시작하지 못했습니다. 웹 서버에서 페이지를 열어 주세요.';return}
   worker.onerror=()=>{finish();$('status').textContent='계산 파일을 불러오지 못했습니다.'};
   worker.onmessage=({data})=>{
    if(data.progress){$('status').textContent=`계산 중 ${Math.min(99,Math.floor(data.progress.done/data.progress.total*100))}%`;return}

@@ -27,7 +27,7 @@
  '2버프 · 배분 최적화':'2 buffs · optimize distribution','1버프 · 배분 최적화':'1 buff · optimize distribution',
  '정령 시뮬레이터와 같은 강림 타입별 기본 스탯·계산식을 사용합니다. 풀컬렉션(240/60/60), 물약(24/6/6)을 포함합니다. 개별 드래곤의 전투 스킬은 비교하지 않습니다.':'Uses the Spirit Simulator’s descended-type stats and formulas. Includes full collection (240/60/60) and potions (24/6/6). Individual combat skills are not compared.',
  '이론상 고점의 장비 조건':'Theoretical gear assumptions','44단계 체·공·방 젬, 5슬롯 최적 배분':'Five Lv.44 HP/ATK/DEF gems, optimally distributed',
- '사이트에 등록된 전체 장신구 비교 (최대 20레벨)':'All accessories in the site database (up to Lv.20)',
+ '사이트에 등록된 전체 장신구 비교 (최대 21레벨)':'All accessories in the site database (up to Lv.21)',
  '체·공·방 인첸트 21% 최적화':'Optimize 21% HP/ATK/DEF enchantment','태양 펜던트 3옵 각 6%, 스탯 배분 최적화':'Sun pendant: three 6% options with optimal stat distribution',
  '정령 옵션을 입력한 뒤 계산을 실행해 주세요.':'Enter your spirit options, then select Calculate.',
  '정령과 조건을 입력하면':'Enter a spirit and your settings to see','타입별 고점과 최적 장비 조합을 보여드립니다.':'the peak and best equipment for each type.',

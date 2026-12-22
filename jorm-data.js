@@ -1171,6 +1171,33 @@ globalThis.JormData={
       "crit": 0,
       "eva": 0,
       "img": __DVR+"tem/1437.png"
+    },
+    {
+      "n": "악몽 수호자의 보주+21(체력)",
+      "hp": 0.21,
+      "atk": 0.0,
+      "def": 0.0,
+      "crit": 0,
+      "eva": 0,
+      "img": __DVR+"tem/1492.png"
+    },
+    {
+      "n": "황혼 수호자의 보주+21(공격)",
+      "hp": 0.0,
+      "atk": 0.21,
+      "def": 0.0,
+      "crit": 0,
+      "eva": 0,
+      "img": __DVR+"tem/1493.png"
+    },
+    {
+      "n": "여명 수호자의 보주+21(방어)",
+      "hp": 0.0,
+      "atk": 0.0,
+      "def": 0.21,
+      "crit": 0,
+      "eva": 0,
+      "img": __DVR+"tem/1494.png"
     }
   ],
   "base": {

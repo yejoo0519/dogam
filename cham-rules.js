@@ -463,6 +463,27 @@ window.DV1_CHAM_RULES = {
       atk: 0.1,
       def: 0.1,
     },
+    {
+      ko: "악몽 수호자의 보주 (악보) 21",
+      en: "Nightmare Orb +21 (HP)",
+      hp: 0.21,
+      atk: 0,
+      def: 0,
+    },
+    {
+      ko: "황혼 수호자의 보주 (황보) 21",
+      en: "Dusk Orb +21 (ATK)",
+      hp: 0,
+      atk: 0.21,
+      def: 0,
+    },
+    {
+      ko: "여명 수호자의 보주 (여보) 21",
+      en: "Dawn Orb +21 (DEF)",
+      hp: 0,
+      atk: 0,
+      def: 0.21,
+    },
   ],
   BASE: {
     "7.0": {

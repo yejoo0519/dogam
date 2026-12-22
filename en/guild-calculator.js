@@ -8,6 +8,7 @@ if (!globalThis.DV1_DRAGON_VIEWS) throw new Error("드래곤 데이터 로드 �
 
 const TEM_BASE='https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/tem';
 const ACC_IMG_MAP={
+  '21':{'악보':1492,'황보':1493,'여보':1494},
   '20':{'빛뿔':12,'바뿔':13,'악보':20,'황보':21,'여보':22,'대뿔':1433,'물뿔':1435,'불뿔':1437},
   '19':{'악보':1273,'황보':1274,'여보':1275,'바뿔':1276,'대뿔':1306,'물뿔':1308,'불뿔':1310},
   '18':{'빛뿔':1209,'악보':1205,'황보':1206,'여보':1207,'바뿔':1202,'대뿔':1247,'물뿔':1249,'불뿔':1251},
@@ -208,6 +209,9 @@ const IMG_바람19=accImg(19,'바뿔');
 const IMG_악보20=accImg(20,'악보');
 const IMG_황보20=accImg(20,'황보');
 const IMG_여보20=accImg(20,'여보');
+const IMG_악보21=accImg(21,'악보');
+const IMG_황보21=accImg(21,'황보');
+const IMG_여보21=accImg(21,'여보');
 const IMG_물20=accImg(20,'물뿔');
 const IMG_불20=accImg(20,'불뿔');
 const IMG_땅20=accImg(20,'대뿔');
@@ -294,6 +298,10 @@ const ACC_DB=[
   {n:'바뿔 (체/방) 20',hp:0.1, atk:0,    def:0.1, img:IMG_바뿔20},
   {n:'바뿔 (공/체) 20',hp:0.1, atk:0.1, def:0   , img:IMG_바뿔20},
   {n:'바뿔 (공/방) 20',hp:0,    atk:0.1, def:0.1, img:IMG_바뿔20},
+
+  {n:'악몽 수호자의 보주 (악보) 21',hp:0.21, atk:0,    def:0   , img:IMG_악보21},
+  {n:'황혼 수호자의 보주 (황보) 21',hp:0,    atk:0.21, def:0   , img:IMG_황보21},
+  {n:'여명 수호자의 보주 (여보) 21',hp:0,    atk:0,    def:0.21, img:IMG_여보21},
 ];
 
 // 신규 장신구 입력 시 정렬 판단 기준

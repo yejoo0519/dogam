@@ -327,7 +327,7 @@ button{white-space:nowrap}
  <button class="btn-white" onclick="addAcc()">+ 추가</button>
  </div>
  </div>
- <details class="quick-acc-panel" open><summary>장신구 빠른 추가</summary><p>장신구를 누를 때마다 선택한 인챈트로 1개씩 추가됩니다.</p><div class="quick-acc-controls"><label>레벨<select id="quick-acc-level"><option>20</option><option>19</option><option>18</option><option>17</option><option>16</option><option>14</option><option>13</option></select></label><label>인챈트<select id="quick-acc-enc"><option value="none">없음</option><option value="hp">체력</option><option value="atk">공격</option><option value="def">방어</option></select></label><input id="quick-acc-search" placeholder="장신구 검색" aria-label="빠른 추가 장신구 검색"></div><button type="button" class="btn-white" id="acc-bulk-add" onclick="addAccBulk(Number(document.getElementById('quick-acc-level').value))">선택한 레벨 전체 추가</button><p>검색어와 관계없이 선택한 레벨 전체를 추가합니다. 스탯만 필터와 선택한 인챈트가 적용됩니다.</p><div id="quick-acc-list"></div><div id="quick-acc-status" role="status" aria-live="polite"></div></details>
+ <details class="quick-acc-panel" open><summary>장신구 빠른 추가</summary><p>장신구를 누를 때마다 선택한 인챈트로 1개씩 추가됩니다.</p><div class="quick-acc-controls"><label>레벨<select id="quick-acc-level"><option>21</option><option selected>20</option><option>19</option><option>18</option><option>17</option><option>16</option><option>14</option><option>13</option></select></label><label>인챈트<select id="quick-acc-enc"><option value="none">없음</option><option value="hp">체력</option><option value="atk">공격</option><option value="def">방어</option></select></label><input id="quick-acc-search" placeholder="장신구 검색" aria-label="빠른 추가 장신구 검색"></div><button type="button" class="btn-white" id="acc-bulk-add" onclick="addAccBulk(Number(document.getElementById('quick-acc-level').value))">선택한 레벨 전체 추가</button><p>검색어와 관계없이 선택한 레벨 전체를 추가합니다. 스탯만 필터와 선택한 인챈트가 적용됩니다.</p><div id="quick-acc-list"></div><div id="quick-acc-status" role="status" aria-live="polite"></div></details>
 
  <div class="sec-bd"><div id="acc-list"><div style="color:var(--dimmer);font-size:13px">보유 장신구 없음</div></div></div>
  </div>
@@ -366,6 +366,7 @@ if (!globalThis.DV1_DRAGON_VIEWS) throw new Error("드래곤 데이터 로드 �
 // ================================================================
 const TEM_BASE='https://raw.githubusercontent.com/yejoo0519/dogam/refs/heads/main/tem';
 const ACC_IMG_MAP={
+ '21':{'악보':1492,'황보':1493,'여보':1494},
  '20':{'빛뿔':12,'바뿔':13,'악보':20,'황보':21,'여보':22,'대뿔':1433,'물뿔':1435,'불뿔':1437},
  '19':{'악보':1273,'황보':1274,'여보':1275,'바뿔':1276,'대뿔':1306,'물뿔':1308,'불뿔':1310},
  '18':{'빛뿔':1209,'악보':1205,'황보':1206,'여보':1207,'바뿔':1202,'대뿔':1247,'물뿔':1249,'불뿔':1251},
@@ -383,6 +384,7 @@ const IMG_물18=accImg(18,'물뿔'),IMG_불18=accImg(18,'불뿔'),IMG_땅18=accI
 const IMG_악보19=accImg(19,'악보'),IMG_황보19=accImg(19,'황보'),IMG_여보19=accImg(19,'여보');
 const IMG_물19=accImg(19,'물뿔'),IMG_불19=accImg(19,'불뿔'),IMG_땅19=accImg(19,'대뿔'),IMG_바람19=accImg(19,'바뿔');
 const IMG_악보20=accImg(20,'악보'),IMG_황보20=accImg(20,'황보'),IMG_여보20=accImg(20,'여보');
+const IMG_악보21=accImg(21,'악보'),IMG_황보21=accImg(21,'황보'),IMG_여보21=accImg(21,'여보');
 const IMG_물20=accImg(20,'물뿔'),IMG_불20=accImg(20,'불뿔'),IMG_땅20=accImg(20,'대뿔'),IMG_바뿔20=accImg(20,'바뿔');
 const IMG_PEND={태양:`${TEM_BASE}/1337.png`,달:`${TEM_BASE}/1336.png`,별:`${TEM_BASE}/1335.png`};
 
@@ -455,6 +457,9 @@ const ACC_DB=[
  {n:'바뿔 (체/방) 20',hp:0.1,atk:0,def:0.1,img:IMG_바뿔20},
  {n:'바뿔 (공/체) 20',hp:0.1,atk:0.1,def:0,img:IMG_바뿔20},
  {n:'바뿔 (공/방) 20',hp:0,atk:0.1,def:0.1,img:IMG_바뿔20},
+ {n:'악몽 수호자의 보주 (악보) 21',hp:0.21,atk:0,def:0,img:IMG_악보21},
+ {n:'황혼 수호자의 보주 (황보) 21',hp:0,atk:0.21,def:0,img:IMG_황보21},
+ {n:'여명 수호자의 보주 (여보) 21',hp:0,atk:0,def:0.21,img:IMG_여보21},
 ];
 const ACC_TYPE_ORDER=['악보','황보','여보','물뿔','불뿔','대뿔','바뿔','빛뿔'];
 const ENC_ORDER={hp:0,atk:1,def:2,none:3};

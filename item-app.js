@@ -2,7 +2,7 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
 (function () {
   'use strict';
   var RAW = window.DV1_ITEMS || [];
-  var items = RAW.map(function (r) { return { id: r[0], name: r[1], desc: r[2] || '', icon: r[3], cat: r[4] }; });
+  var items = RAW.map(function (r, n) { return { id: r[0] == null ? -1000 - n : r[0], no: r[0] == null ? '#?' : '#' + r[0], name: r[1], desc: r[2] || '', icon: r[3], cat: r[4] }; });
   var byId = new Map(items.map(function (i) { return [i.id, i]; }));
   var byIcon = {};
   items.forEach(function (i) { if (i.icon) (byIcon[i.icon] = byIcon[i.icon] || []).push(i); });
@@ -46,7 +46,7 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
     results.innerHTML = list.length
       ? list.map(function (i) {
           return '<button type="button" class="it-card" data-id="' + i.id + '">' + img(i) +
-            '<span class="it-no">#' + i.id + '</span><span class="it-name">' + esc(i.name) + '</span></button>';
+            '<span class="it-no">' + i.no + '</span><span class="it-name">' + esc(i.name) + '</span></button>';
         }).join('')
       : '<div class="it-empty">검색 결과가 없습니다.</div>';
   }
@@ -57,14 +57,14 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
     var same = i.cat === 'item' && i.icon ? byIcon[i.icon].filter(function (x) { return x.id !== i.id; }) : [];
     body.innerHTML =
       '<div class="it-detail-head">' + img(i) +
-        '<div><div class="it-no">#' + i.id + '</div><h2 id="detailTitle">' + esc(i.name) + '</h2></div>' +
+        '<div><div class="it-no">' + i.no + '</div><h2 id="detailTitle">' + esc(i.name) + '</h2></div>' +
         '<button type="button" class="it-close" data-close>닫기</button>' +
       '</div>' +
       '<div class="it-detail-content">' +
         '<p class="it-desc' + (i.desc ? '' : ' none') + '">' + (i.desc ? esc(i.desc) : '설명 없음') + '</p>' +
         (same.length
           ? '<p class="it-meta">같은 아이콘을 쓰는 아이템 ' + same.length + '개</p><div class="it-same">' +
-            same.map(function (x) { return '<button type="button" data-id="' + x.id + '">#' + x.id + ' ' + esc(x.name) + '</button>'; }).join('') + '</div>'
+            same.map(function (x) { return '<button type="button" data-id="' + x.id + '">' + x.no + ' ' + esc(x.name) + '</button>'; }).join('') + '</div>'
           : '') +
       '</div>';
     if (!dialog.open) dialog.showModal();

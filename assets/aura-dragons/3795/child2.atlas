@@ -1,0 +1,124 @@
+child2.png
+size: 684, 491
+format: RGBA4444
+filter: Linear, Linear
+repeat: none
+dragon/3795/child2/arm
+  rotate: false
+  xy: 452, 437
+  size: 94, 47
+  orig: 94, 47
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/arm2
+  rotate: false
+  xy: 647, 384
+  size: 29, 41
+  orig: 29, 41
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/body
+  rotate: false
+  xy: 385, 299
+  size: 162, 136
+  orig: 162, 136
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/cookie
+  rotate: false
+  xy: 592, 81
+  size: 41, 66
+  orig: 41, 66
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/cookie2
+  rotate: false
+  xy: 357, 151
+  size: 23, 23
+  orig: 23, 23
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/cookie3
+  rotate: false
+  xy: 1, 474
+  size: 12, 11
+  orig: 12, 11
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/cookie4
+  rotate: false
+  xy: 592, 1
+  size: 82, 78
+  orig: 82, 78
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/cream
+  rotate: false
+  xy: 543, 151
+  size: 132, 140
+  orig: 132, 140
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/cream2
+  rotate: false
+  xy: 385, 151
+  size: 156, 146
+  orig: 156, 146
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/cream3
+  rotate: false
+  xy: 258, 231
+  size: 125, 207
+  orig: 125, 207
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/cream4
+  rotate: false
+  xy: 258, 440
+  size: 25, 21
+  orig: 25, 21
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/cream5
+  rotate: false
+  xy: 357, 1
+  size: 233, 148
+  orig: 233, 148
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/head b
+  rotate: false
+  xy: 1, 1
+  size: 354, 228
+  orig: 354, 228
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/head f
+  rotate: false
+  xy: 549, 293
+  size: 134, 89
+  orig: 134, 89
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/head
+  rotate: false
+  xy: 1, 231
+  size: 255, 241
+  orig: 255, 241
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/leg
+  rotate: false
+  xy: 385, 437
+  size: 65, 53
+  orig: 65, 53
+  offset: 0, 0
+  index: -1
+dragon/3795/child2/tail
+  rotate: false
+  xy: 549, 384
+  size: 96, 69
+  orig: 96, 69
+  offset: 0, 0
+  index: -1

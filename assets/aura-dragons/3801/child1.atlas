@@ -1,0 +1,96 @@
+child1.png
+size: 247, 363
+format: RGBA4444
+filter: Linear, Linear
+repeat: none
+dragon/3801/child1/arm
+  rotate: false
+  xy: 191, 138
+  size: 49, 42
+  orig: 49, 42
+  offset: 0, 0
+  index: -1
+dragon/3801/child1/arm2
+  rotate: false
+  xy: 143, 182
+  size: 92, 63
+  orig: 92, 63
+  offset: 0, 0
+  index: -1
+dragon/3801/child1/body
+  rotate: false
+  xy: 1, 146
+  size: 140, 129
+  orig: 140, 129
+  offset: 0, 0
+  index: -1
+dragon/3801/child1/cherry
+  rotate: false
+  xy: 1, 277
+  size: 81, 85
+  orig: 81, 85
+  offset: 0, 0
+  index: -1
+dragon/3801/child1/cherry2
+  rotate: false
+  xy: 191, 85
+  size: 55, 51
+  orig: 55, 51
+  offset: 0, 0
+  index: -1
+dragon/3801/child1/effect1
+  rotate: false
+  xy: 143, 146
+  size: 38, 29
+  orig: 38, 29
+  offset: 0, 0
+  index: -1
+dragon/3801/child1/effect2
+  rotate: false
+  xy: 145, 275
+  size: 28, 20
+  orig: 28, 20
+  offset: 0, 0
+  index: -1
+dragon/3801/child1/head
+  rotate: false
+  xy: 1, 1
+  size: 188, 143
+  orig: 188, 143
+  offset: 0, 0
+  index: -1
+dragon/3801/child1/leg
+  rotate: false
+  xy: 175, 247
+  size: 70, 60
+  orig: 70, 60
+  offset: 0, 0
+  index: -1
+dragon/3801/child1/leg2
+  rotate: false
+  xy: 84, 277
+  size: 59, 64
+  orig: 59, 64
+  offset: 0, 0
+  index: -1
+dragon/3801/child1/tail
+  rotate: false
+  xy: 191, 1
+  size: 55, 82
+  orig: 55, 82
+  offset: 0, 0
+  index: -1
+dragon/3801/child1/tail2
+  rotate: false
+  xy: 143, 247
+  size: 30, 26
+  orig: 30, 26
+  offset: 0, 0
+  index: -1
+dragon/3801/child1/wing
+  rotate: false
+  xy: 145, 309
+  size: 65, 45
+  orig: 65, 45
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,166 @@
+child2.png
+size: 457, 1020
+format: RGBA4444
+filter: Linear, Linear
+repeat: none
+dragon/3794/child2/arm1
+  rotate: false
+  xy: 358, 672
+  size: 77, 107
+  orig: 77, 107
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/arm2
+  rotate: false
+  xy: 346, 938
+  size: 46, 77
+  orig: 46, 77
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/back
+  rotate: false
+  xy: 1, 1
+  size: 350, 377
+  orig: 350, 377
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/bag
+  rotate: false
+  xy: 165, 782
+  size: 139, 137
+  orig: 139, 137
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/bell
+  rotate: false
+  xy: 394, 936
+  size: 42, 44
+  orig: 42, 44
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/body
+  rotate: false
+  xy: 165, 921
+  size: 128, 98
+  orig: 128, 98
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/bubble
+  rotate: false
+  xy: 1, 380
+  size: 217, 216
+  orig: 217, 216
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/coal
+  rotate: false
+  xy: 216, 691
+  size: 68, 65
+  orig: 68, 65
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/ear
+  rotate: false
+  xy: 353, 144
+  size: 95, 133
+  orig: 95, 133
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/effect
+  rotate: false
+  xy: 295, 938
+  size: 49, 80
+  orig: 49, 80
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/fur
+  rotate: false
+  xy: 380, 890
+  size: 55, 44
+  orig: 55, 44
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/hat1
+  rotate: false
+  xy: 306, 781
+  size: 123, 107
+  orig: 123, 107
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/hat2
+  rotate: false
+  xy: 286, 691
+  size: 70, 61
+  orig: 70, 61
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/hat3
+  rotate: false
+  xy: 353, 1
+  size: 90, 141
+  orig: 90, 141
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/hat4
+  rotate: false
+  xy: 1, 782
+  size: 162, 209
+  orig: 162, 209
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/hat5
+  rotate: false
+  xy: 1, 598
+  size: 213, 182
+  orig: 213, 182
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/head
+  rotate: false
+  xy: 355, 452
+  size: 93, 112
+  orig: 93, 112
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/leg_l
+  rotate: false
+  xy: 346, 566
+  size: 110, 104
+  orig: 110, 104
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/leg_r
+  rotate: false
+  xy: 355, 324
+  size: 90, 126
+  orig: 90, 126
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/socks
+  rotate: false
+  xy: 220, 380
+  size: 133, 181
+  orig: 133, 181
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/tag
+  rotate: false
+  xy: 353, 279
+  size: 98, 43
+  orig: 98, 43
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/tail
+  rotate: false
+  xy: 220, 563
+  size: 124, 126
+  orig: 124, 126
+  offset: 0, 0
+  index: -1
+dragon/3794/child2/wing
+  rotate: false
+  xy: 306, 890
+  size: 72, 46
+  orig: 72, 46
+  offset: 0, 0
+  index: -1

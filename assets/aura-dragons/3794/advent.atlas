@@ -1,0 +1,264 @@
+advent.png
+size: 2035, 1055
+format: RGBA4444
+filter: Linear, Linear
+repeat: none
+dragon/3794/advent/arm1
+  rotate: false
+  xy: 1869, 777
+  size: 96, 70
+  orig: 96, 70
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/arm2
+  rotate: false
+  xy: 1944, 436
+  size: 87, 88
+  orig: 87, 88
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/arm3
+  rotate: false
+  xy: 426, 985
+  size: 64, 66
+  orig: 64, 66
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/arm4
+  rotate: false
+  xy: 273, 985
+  size: 84, 64
+  orig: 84, 64
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/arm5
+  rotate: false
+  xy: 359, 985
+  size: 65, 67
+  orig: 65, 67
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/arm6
+  rotate: false
+  xy: 1658, 504
+  size: 51, 83
+  orig: 51, 83
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/att1
+  rotate: false
+  xy: 1761, 245
+  size: 213, 189
+  orig: 213, 189
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/att2
+  rotate: false
+  xy: 1924, 849
+  size: 104, 115
+  orig: 104, 115
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/back
+  rotate: false
+  xy: 1, 1
+  size: 715, 690
+  orig: 715, 690
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/bell
+  rotate: false
+  xy: 492, 985
+  size: 52, 63
+  orig: 52, 63
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/body
+  rotate: false
+  xy: 1869, 627
+  size: 137, 148
+  orig: 137, 148
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/cloth
+  rotate: false
+  xy: 715, 896
+  size: 288, 130
+  orig: 288, 130
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/effect1
+  rotate: false
+  xy: 1327, 618
+  size: 179, 436
+  orig: 179, 436
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/effect2
+  rotate: false
+  xy: 1215, 1
+  size: 544, 297
+  orig: 544, 297
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/effect3
+  rotate: false
+  xy: 718, 431
+  size: 577, 194
+  orig: 577, 194
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/ground
+  rotate: false
+  xy: 1297, 504
+  size: 359, 112
+  orig: 359, 112
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/hat1
+  rotate: false
+  xy: 1508, 879
+  size: 187, 168
+  orig: 187, 168
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/hat2
+  rotate: false
+  xy: 1944, 526
+  size: 90, 71
+  orig: 90, 71
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/hat3
+  rotate: false
+  xy: 1215, 300
+  size: 80, 97
+  orig: 80, 97
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/hat4
+  rotate: false
+  xy: 1697, 888
+  size: 116, 106
+  orig: 116, 106
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/hat5
+  rotate: false
+  xy: 1005, 914
+  size: 164, 127
+  orig: 164, 127
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/hat6
+  rotate: false
+  xy: 1297, 300
+  size: 430, 202
+  orig: 430, 202
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/head
+  rotate: false
+  xy: 1729, 436
+  size: 213, 189
+  orig: 213, 189
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/horn1
+  rotate: false
+  xy: 1508, 618
+  size: 190, 259
+  orig: 190, 259
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/horn2
+  rotate: false
+  xy: 644, 693
+  size: 69, 243
+  orig: 69, 243
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/leg1
+  rotate: false
+  xy: 177, 985
+  size: 94, 54
+  orig: 94, 54
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/leg2
+  rotate: false
+  xy: 1924, 966
+  size: 94, 82
+  orig: 94, 82
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/leg3
+  rotate: false
+  xy: 1700, 797
+  size: 141, 89
+  orig: 141, 89
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/leg4
+  rotate: false
+  xy: 1171, 914
+  size: 135, 132
+  orig: 135, 132
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/leg5
+  rotate: false
+  xy: 1815, 888
+  size: 107, 114
+  orig: 107, 114
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/snow1
+  rotate: false
+  xy: 1, 693
+  size: 641, 290
+  orig: 641, 290
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/snow2
+  rotate: false
+  xy: 718, 1
+  size: 495, 428
+  orig: 495, 428
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/tail1
+  rotate: false
+  xy: 1761, 1
+  size: 267, 242
+  orig: 267, 242
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/tail2
+  rotate: false
+  xy: 718, 627
+  size: 304, 267
+  orig: 304, 267
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/wing1
+  rotate: false
+  xy: 1024, 627
+  size: 301, 285
+  orig: 301, 285
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/wing2
+  rotate: false
+  xy: 1, 985
+  size: 174, 65
+  orig: 174, 65
+  offset: 0, 0
+  index: -1
+dragon/3794/advent/wing3
+  rotate: false
+  xy: 1700, 627
+  size: 167, 168
+  orig: 167, 168
+  offset: 0, 0
+  index: -1

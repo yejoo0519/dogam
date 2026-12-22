@@ -1,0 +1,194 @@
+adult.png
+size: 1532, 508
+format: RGBA4444
+filter: Linear, Linear
+repeat: none
+dragon/3795/adult/arm
+  rotate: false
+  xy: 1, 419
+  size: 127, 77
+  orig: 127, 77
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/bag ribbon
+  rotate: false
+  xy: 331, 419
+  size: 47, 49
+  orig: 47, 49
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/bag ribbon2
+  rotate: false
+  xy: 1360, 397
+  size: 100, 94
+  orig: 100, 94
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/bag ribbon3
+  rotate: false
+  xy: 1242, 397
+  size: 116, 97
+  orig: 116, 97
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/bag ribbon4
+  rotate: false
+  xy: 1455, 1
+  size: 76, 96
+  orig: 76, 96
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/bag ribbon5
+  rotate: false
+  xy: 812, 350
+  size: 110, 115
+  orig: 110, 115
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/bag ribbon6
+  rotate: false
+  xy: 960, 246
+  size: 60, 99
+  orig: 60, 99
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/bag
+  rotate: false
+  xy: 1, 1
+  size: 366, 416
+  orig: 366, 416
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/bag2
+  rotate: false
+  xy: 671, 359
+  size: 139, 120
+  orig: 139, 120
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/body
+  rotate: false
+  xy: 380, 359
+  size: 176, 146
+  orig: 176, 146
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/cookie
+  rotate: false
+  xy: 924, 348
+  size: 156, 159
+  orig: 156, 159
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/cookie2
+  rotate: false
+  xy: 1082, 451
+  size: 57, 45
+  orig: 57, 45
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/cookie3
+  rotate: false
+  xy: 199, 490
+  size: 17, 14
+  orig: 17, 14
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/cookie4
+  rotate: false
+  xy: 1141, 451
+  size: 16, 44
+  orig: 16, 44
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/cookie5
+  rotate: false
+  xy: 1205, 1
+  size: 248, 198
+  orig: 248, 198
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/head ribbon
+  rotate: false
+  xy: 1082, 346
+  size: 32, 43
+  orig: 32, 43
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/head ribbon2
+  rotate: false
+  xy: 558, 359
+  size: 111, 136
+  orig: 111, 136
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/head ribbon3
+  rotate: false
+  xy: 748, 246
+  size: 75, 102
+  orig: 75, 102
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/head ribbon4
+  rotate: false
+  xy: 268, 419
+  size: 61, 67
+  orig: 61, 67
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/head ribbon5
+  rotate: false
+  xy: 199, 419
+  size: 67, 69
+  orig: 67, 69
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/head
+  rotate: false
+  xy: 1242, 201
+  size: 232, 194
+  orig: 232, 194
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/head2
+  rotate: false
+  xy: 369, 1
+  size: 377, 356
+  orig: 377, 356
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/head3
+  rotate: false
+  xy: 748, 1
+  size: 455, 243
+  orig: 455, 243
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/leg
+  rotate: false
+  xy: 1022, 246
+  size: 92, 98
+  orig: 92, 98
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/leg2
+  rotate: false
+  xy: 130, 419
+  size: 67, 76
+  orig: 67, 76
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/neck
+  rotate: false
+  xy: 825, 246
+  size: 133, 100
+  orig: 133, 100
+  offset: 0, 0
+  index: -1
+dragon/3795/adult/tail
+  rotate: false
+  xy: 1116, 246
+  size: 124, 203
+  orig: 124, 203
+  offset: 0, 0
+  index: -1

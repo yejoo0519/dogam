@@ -5,7 +5,7 @@
   'use strict';
   const PUBLIC=false;
   const ID='2026-12';
-  const DONE_KEY='dbr_survey_done';
+  const KEY_KEY='dbr_survey_key';   // 비로그인도 자기 답변을 다시 보고 수정할 수 있게 하는 기기별 키
   const base=new URL('.',d.currentScript.src);
   const ETC='기타';
   const QS=[
@@ -35,7 +35,7 @@
 .sv-hd p{margin-top:2px;font-size:12px;color:var(--text2)}
 .sv-x{margin-left:auto;width:36px;height:36px;border-radius:8px;font-size:18px;color:var(--text2);flex-shrink:0}
 .sv-x:hover{background:var(--bg3);color:var(--text)}
-.sv-bd{flex:1;min-height:0;overflow-y:auto;padding:4px 20px 20px;overscroll-behavior:contain}
+.sv-bd{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border3) transparent;padding:4px 20px 20px;overscroll-behavior:contain}
 .sv-q{padding-top:22px}
 .sv-q .t{display:block;font-size:14px;font-weight:700;line-height:1.5;word-break:keep-all}
 .sv-q .t small{margin-left:6px;font-size:11px;font-weight:500;color:var(--text3);white-space:nowrap}
@@ -58,7 +58,11 @@ textarea.sv-in{min-height:76px;resize:vertical}
 .sv-go:disabled{opacity:.6;cursor:default}
 .sv-end{padding:36px 20px;text-align:center}
 .sv-end img{width:120px}
-.sv-end h2{margin-top:16px;font-size:18px}
+.sv-no{margin-top:14px;font-size:18px;font-weight:700}
+.sv-no b{margin-right:2px;font-size:44px;font-weight:800;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+.sv-re{width:100%;min-height:44px;margin-top:8px;border:1px solid var(--border3);border-radius:10px;font-size:14px;font-weight:600;color:var(--text2)}
+.sv-re:hover{border-color:var(--accent);color:var(--text)}
+.sv-end h2{margin-top:8px;font-size:18px}
 .sv-end p{margin:6px 0 22px;font-size:13px;color:var(--text2)}
 @media(max-width:700px){
   .sv-open{right:0;top:auto;bottom:-25px;transform:none;gap:3px}
@@ -70,7 +74,22 @@ textarea.sv-in{min-height:76px;resize:vertical}
 }
 @media(prefers-reduced-motion:reduce){.sv-open img{transition:none}}`;
   const IMG=new URL('icon/survey.webp',base).href;
-  let ov=null,opener=null,done=false,sending=false;
+  let ov=null,opener=null,sending=false,no=0;   // no: 내가 몇 번째 참여인지 (0이면 아직 안 함)
+
+  let mine=null;   // 내가 낸 답변 (수정할 때 채워 넣는다)
+  function key(make){
+    let k=null;try{k=localStorage.getItem(KEY_KEY);}catch(_){}
+    if(!k&&make){
+      const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+      k=[...b].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/,'$1-$2-$3-$4-');
+      try{localStorage.setItem(KEY_KEY,k);}catch(_){}
+    }
+    return k;
+  }
+  function setMine(n,a){no=n;mine=a;opener.querySelector('span').textContent='설문 참여 인증';}
+  function cert(){
+    return `<div class="sv-end"><img src="${IMG}" alt=""><div class="sv-no"><b>${Number(no).toLocaleString()}</b>번째 참여</div><h2 id="sv-title">답변 고마워요!</h2><p>남겨주신 의견은 업데이트에 참고할게요.</p><button type="button" class="sv-go" data-close>닫기</button><button type="button" class="sv-re">답변 수정</button></div>`;
+  }
 
   function form(){
     return `<div class="sv-hd"><img src="${IMG}" alt=""><div><h2 id="sv-title">디비룡 설문조사</h2><p>질문 5개 · 1분이면 끝나요</p></div><button type="button" class="sv-x" data-close aria-label="닫기">✕</button></div>
@@ -81,6 +100,20 @@ textarea.sv-in{min-height:76px;resize:vertical}
       :`<div class="sv-q" data-q="${q.id}"><label class="t" for="sv-${q.id}">${i+1}. ${q.t}<small>선택</small></label>
         <textarea class="sv-in" id="sv-${q.id}" maxlength="1000" placeholder="${q.ph}"></textarea></div>`).join('')}</div>
     <div class="sv-ft"><div class="sv-msg" role="alert"></div><button type="button" class="sv-go">제출하기</button></div>`;
+  }
+  // 설문 창 그리기 — 이미 낸 답변이 있으면 채워서 보여준다
+  function showForm(){
+    ov.querySelector('.sv-box').innerHTML=form();
+    if(!mine)return;
+    ov.querySelector('.sv-hd p').textContent='답변을 고친 뒤 [수정하기]를 눌러주세요';
+    ov.querySelector('.sv-go').textContent='수정하기';
+    QS.forEach(q=>{
+      const box=ov.querySelector(`[data-q="${q.id}"]`),inp=box.querySelector('.sv-in'),v=mine[q.id];
+      if(!q.multi){inp.value=typeof v==='string'?v:'';return;}
+      const sel=v&&Array.isArray(v.pick)?v.pick:[];
+      box.querySelectorAll('.sv-o').forEach(b=>b.setAttribute('aria-pressed',sel.includes(b.dataset.o)));
+      inp.hidden=!sel.includes(ETC);inp.value=v&&v.etc||'';
+    });
   }
   function pick(btn){
     const box=btn.closest('.sv-q'),q=QS.find(x=>x.id===box.dataset.q);
@@ -113,16 +146,15 @@ textarea.sv-in{min-height:76px;resize:vertical}
     if(sending)return;
     const a=collect();if(!a)return;
     const go=ov.querySelector('.sv-go'),msg=ov.querySelector('.sv-msg');
-    sending=true;go.disabled=true;go.textContent='제출 중…';msg.textContent='';
+    sending=true;go.disabled=true;go.textContent='저장 중…';msg.textContent='';
     try{
-      await sbRpc('submit_survey',{p_survey:ID,p_answers:a});
-      done=true;
-      if(PUBLIC){try{localStorage.setItem(DONE_KEY,ID);}catch(_){}opener.hidden=true;opener.style.display='none';}
-      ov.querySelector('.sv-box').innerHTML=`<div class="sv-end"><img src="${IMG}" alt=""><h2 id="sv-title">답변 고마워요!</h2><p>남겨주신 의견은 업데이트에 참고할게요.</p><button type="button" class="sv-go" data-close>닫기</button></div>`;
+      const n=await sbRpc('submit_survey',{p_survey:ID,p_answers:a,p_key:key(true)});
+      setMine(Number(n)||1,a);
+      ov.querySelector('.sv-box').innerHTML=cert();
       ov.querySelector('[data-close]').focus();
     }catch(e){
       msg.textContent='저장하지 못했어요. 잠시 후 다시 눌러주세요.'+(PUBLIC?'':' [관리자용] '+(e.message||e));
-      go.disabled=false;go.textContent='제출하기';
+      go.disabled=false;go.textContent=mine?'수정하기':'제출하기';
     }
     sending=false;
   }
@@ -136,6 +168,7 @@ textarea.sv-in{min-height:76px;resize:vertical}
       ov.addEventListener('click',e=>{
         if((e.target===ov&&downOnBg)||e.target.closest('[data-close]'))return close();
         const o=e.target.closest('.sv-o');if(o)return pick(o);
+        if(e.target.closest('.sv-re')){showForm();return ov.querySelector('[data-close]').focus();}
         if(e.target.closest('.sv-go'))submit();
       });
       ov.addEventListener('keydown',e=>{
@@ -146,8 +179,9 @@ textarea.sv-in{min-height:76px;resize:vertical}
         if(e.shiftKey&&d.activeElement===first){e.preventDefault();last.focus();}
         else if(!e.shiftKey&&d.activeElement===last){e.preventDefault();first.focus();}
       });
-      ov.querySelector('.sv-box').innerHTML=form();
-    }else if(done){done=false;ov.querySelector('.sv-box').innerHTML=form();}
+      showForm();
+    }
+    if(no)ov.querySelector('.sv-box').innerHTML=cert();
     ov.classList.add('open');d.body.style.overflow='hidden';
     ov.querySelector('[data-close]').focus();
   }
@@ -155,12 +189,16 @@ textarea.sv-in{min-height:76px;resize:vertical}
 
   async function start(){
     const hero=d.querySelector('.hero');if(!hero||typeof sbRpc!=='function')return;
-    if(PUBLIC){try{if(localStorage.getItem(DONE_KEY)===ID)return;}catch(_){}}
-    else if(!w.ChamAccess||!await ChamAccess.isAdmin())return;
+    if(!PUBLIC&&(!w.ChamAccess||!await ChamAccess.isAdmin()))return;
     const st=d.createElement('style');st.textContent=CSS;d.head.appendChild(st);
     opener=d.createElement('button');opener.type='button';opener.className='sv-open';
     opener.innerHTML=`<img src="${IMG}" alt="" width="132"><span>설문조사 참여</span>`;
     opener.addEventListener('click',open);
+    // 이미 참여했으면 누를 때 인증 화면부터 보여준다
+    const k=key(false);
+    if(k||(typeof getUser==='function'&&getUser())){
+      try{const m=await sbRpc('my_survey',{p_survey:ID,p_key:k});if(m&&m.no)setMine(m.no,m.answers);}catch(_){}
+    }
     hero.classList.add('sv-has');hero.appendChild(opener);
   }
   if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',start,{once:true});else start();

@@ -77074,7 +77074,7 @@
       "canLevelUp": true,
       "codeAvailability": "Yes",
       "tier": {
-        "value": 4.5,
+        "value": 6.4,
         "status": "listed",
         "source": null
       },

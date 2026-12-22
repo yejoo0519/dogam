@@ -5577,7 +5577,7 @@
       canLevelUp: false,
       codeAvailability: "Yes",
       tier: {
-        value: 1.6,
+        value: 1.7,
         status: "listed",
         source: "tier.html:data",
       },
@@ -8241,7 +8241,7 @@
       canLevelUp: false,
       codeAvailability: "No",
       tier: {
-        value: 1.6,
+        value: 1.7,
         status: "listed",
         source: "tier.html:data",
       },
@@ -56628,7 +56628,7 @@
       canLevelUp: true,
       codeAvailability: "Yes",
       tier: {
-        value: 6.4,
+        value: 6.3,
         status: "listed",
         source: "tier.html:data",
       },
@@ -71068,7 +71068,7 @@
       canLevelUp: true,
       codeAvailability: "Yes",
       tier: {
-        value: 6.5,
+        value: 6.4,
         status: "listed",
         source: "tier.html:data",
       },
@@ -74369,7 +74369,7 @@
       canLevelUp: true,
       codeAvailability: "Yes",
       tier: {
-        value: 6.4,
+        value: 6.45,
         status: "listed",
         source: "tier.html:data",
       },
@@ -74473,7 +74473,7 @@
       canLevelUp: true,
       codeAvailability: "Yes",
       tier: {
-        value: 6.4,
+        value: 6.45,
         status: "listed",
         source: "tier.html:data",
       },

@@ -317,7 +317,7 @@
     return { teams: lists.map(l => l.slice(0, k)), exact: false };
   }
 
-  const api = { solve: raidSolve, detectGrid, badgeOf, buildRefs, scan, T, ATLAS_COLS };
+  const api = { solve: raidSolve, solveExact: raidSolveExact, detectGrid, badgeOf, buildRefs, scan, T, ATLAS_COLS };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DV1_RAID = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

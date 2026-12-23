@@ -3742,5 +3742,12 @@ Object.assign(window.EN_MESSAGES,{
 "내 스펙에서 장신구를 1개 이상 추가하세요.": "Add at least one accessory in My Spec.",
 "고른 속성에 계산 가능한 용이 없습니다. 길드전 계산기 내 용 정보에서 용을 추가하세요.": "No dragons to calculate in the selected elements. Add dragons in the Guild War Calculator's My Dragons.",
 "태그는 고른 속성에 계산 가능한 용이 세 마리 이상 있어야 합니다.": "Tag needs at least three dragons in the selected elements.",
-"계산 가능한 세팅을 찾지 못했습니다.": "No setup could be calculated."
+"계산 가능한 세팅을 찾지 못했습니다.": "No setup could be calculated.",
+"길드 뽑기 시뮬": "Guild Draw Sim",
+"메달 상점": "Medal Shop",
+"사용 메달": "Medals used",
+"(6) 공격력 버프": "(6) ATK buff",
+"아군의 공격력 상승": "Allies' ATK up",
+"단계통일 12마리 (강림)": "12 dragons of the same stage (Advent)",
+"강림 가능": "Advent-capable"
 });

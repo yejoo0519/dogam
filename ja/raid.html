@@ -2,12 +2,12 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<script src="../ja-messages.js?v=20261218b"></script>
+<script src="../ja-messages.js?v=20261224"></script>
 <script src="../ja-locale.js?v=20261218b"></script>
 <script src="../dragons.js?v=20261224"></script>
 <script src="../cham-rules.js"></script>
 <script src="../dragon-views.js"></script>
-<script src="../raid-tools.js?v=20261125"></script>
+<script src="../raid-tools.js?v=20261224"></script>
 <script>
 if (!globalThis.DV1_DRAGON_VIEWS) {
   document.addEventListener('DOMContentLoaded', function () {
@@ -216,6 +216,13 @@ h1{font-size:20px;color:var(--text2);margin-bottom:16px}
  <div class="pattern-name">(5) 체력 회복</div>
  <div class="pattern-desc">체력 소진 시 전부 회복 후 재전투</div>
  <div class="pattern-cond">어둠속성 2마리 · 공격타입 2마리</div>
+ </div>
+ </div>
+ <div class="pattern-item boss-dimension">
+ <div>
+ <div class="pattern-name">(6) 공격력 버프</div>
+ <div class="pattern-desc">아군의 공격력 상승</div>
+ <div class="pattern-cond">단계통일 12마리 (강림)</div>
  </div>
  </div>
  
@@ -834,7 +841,13 @@ function calculate() {
  btn.textContent = '계산 중…';
  setTimeout(() => {
  try {
- const sol = DV1_RAID.solve(dims, lists, k);
+ // 디멘션: 강림 가능한 드래곤만으로 다 맞춰지면 그 조합을 먼저 쓴다 (단계통일 공격력 버프)
+ let sol = null;
+ if(currentBoss === 'dimension') {
+ const teams = DV1_RAID.solveExact(dims, lists.map(l => l.filter(d => d.ad)), k);
+ if(teams) sol = {teams, exact:true};
+ }
+ if(!sol) sol = DV1_RAID.solve(dims, lists, k);
  showResult(sol.teams);
  } finally {
  btn.disabled = false;
@@ -873,6 +886,16 @@ function showResult(result) {
  <span>${p.name} — ${p.type}타입 ${tc}/${p.typeCnt}마리</span>
  </div>`);
  }
+ }
+
+ // 단계통일은 파훼 조건이 아니라 공격력 버프라 배지(전체 파훼 여부)에는 넣지 않는다
+ if(currentBoss === 'dimension') {
+ const adv = all12.filter(d => d.ad).length;
+ checkHtml.push(`
+ <div class="check-item">
+ <span class="${adv===12?'check-ok':'check-fail'}">${adv===12?'✓':'✗'}</span>
+ <span>(6) 공격력 버프 — 강림 가능 ${adv}/12마리</span>
+ </div>`);
  }
 
  document.getElementById('result').style.display = 'block';

@@ -12,17 +12,13 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="./theme.js"></script>
 <script src="./sb_config.js?v=20261126c"></script>
-<script src="./cham-access.js"></script>
 </head>
 <body class="u">
 <div class="u-app">
 <main class="u-wrap">
   <div class="u-page-t"><h1>길드 뽑기 시뮬</h1><span class="s">메달 상점</span></div>
 
-  <div class="sp-noaccess" id="sp-noaccess" hidden>관리자만 볼 수 있는 페이지입니다.</div>
-
   <div id="lb-main" class="lb lb-wide" hidden>
-    <p class="lb-draft" id="gd-draft" hidden>초안 · 관리자에게만 보임 · 확률표는 12/16 업데이트 전 기준 (스킬 강화석·변환석 없음)</p>
     <div class="lk-wrap" id="gd-wrap"><div class="lk-stage gd-stage" id="gd-stage">
       <img class="lk-abs" src="./assets/guild-draw/bg.webp" style="left:0px;top:0px;width:800px;height:480px" alt="">
       <img class="lk-abs" src="./assets/guild-draw/panel.webp" style="left:14.5px;top:56px;width:771px;height:413px" alt="">
@@ -54,16 +50,10 @@
   </div>
 </main>
 </div>
-<script src="./guild-draw-data.js?v=20261224a"></script>
+<script src="./guild-draw-data.js?v=20261224b"></script>
 <script src="./guild-draw.js?v=20261224b"></script>
 <script>
-(async function () {
-  var ok = GUILD_DRAW.ready;
-  if (!ok) {
-    try { ok = !!(typeof getUser === 'function' && getUser()) && await ChamAccess.isAdmin(); } catch (_) {}
-    if (!ok) { document.getElementById('sp-noaccess').hidden = false; return; }
-    var dr = document.getElementById('gd-draft'); if (dr) dr.hidden = false;
-  }
+(function () {
   document.getElementById('lb-main').hidden = false;
   window.dispatchEvent(new Event('resize'));
 })();

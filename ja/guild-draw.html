@@ -14,14 +14,11 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="./theme.js"></script>
 <script src="../sb_config.js?v=20261126c"></script>
-<script src="../cham-access.js"></script>
 </head>
 <body class="u">
 <div class="u-app">
 <main class="u-wrap">
   <div class="u-page-t"><h1>길드 뽑기 시뮬</h1><span class="s">메달 상점</span></div>
-
-  <div class="sp-noaccess" id="sp-noaccess" hidden>관리자만 볼 수 있는 페이지입니다.</div>
 
   <div id="lb-main" class="lb lb-wide" hidden>
     <div class="lk-wrap" id="gd-wrap"><div class="lk-stage gd-stage" id="gd-stage">
@@ -55,16 +52,10 @@
   </div>
 </main>
 </div>
-<script src="../guild-draw-data.js?v=20261224a"></script>
+<script src="../guild-draw-data.js?v=20261224b"></script>
 <script src="../guild-draw.js?v=20261224b"></script>
 <script>
-(async function () {
-  var ok = GUILD_DRAW.ready;
-  if (!ok) {
-    try { ok = !!(typeof getUser === 'function' && getUser()) && await ChamAccess.isAdmin(); } catch (_) {}
-    if (!ok) { document.getElementById('sp-noaccess').hidden = false; return; }
-    var dr = document.getElementById('gd-draft'); if (dr) dr.hidden = false;
-  }
+(function () {
   document.getElementById('lb-main').hidden = false;
   window.dispatchEvent(new Event('resize'));
 })();

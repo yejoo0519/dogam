@@ -524,6 +524,7 @@ function resetAll(){
 
 // ── 자동 계산기로 보내기 ───────────────────────────────────
 const AUTO_KEY=SAVE_KEY.replace('_cham_manual','_cham_auto');
+const TEAM_INBOX_KEY=SAVE_KEY.replace('_cham_manual','_cham_team_inbox');
 function sendToAuto(){
   const rows=[];
   S.teams.forEach((team,ti)=>team.forEach(slot=>{
@@ -537,24 +538,24 @@ function sendToAuto(){
   try{A=JSON.parse(localStorage.getItem(AUTO_KEY)||'null');}catch(e){}
   if(!A||typeof A!=='object')A={};
   if(!Array.isArray(A.teams)||A.teams.length!==3)A.teams=[[],[],[]];
-  let added=0;
+  const send=[];
   rows.forEach(({ti,slot})=>{
     const list=A.teams[ti]=Array.isArray(A.teams[ti])?A.teams[ti]:[];
     if(list.some(en=>en&&en.attr===slot.attr&&en.name===slot.name))return;
-    list.push({uid:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    const en={uid:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
       attr:slot.attr,name:slot.name,
       dtype:TEAMS[ti].kind==='gang'?slot.dtype:'',grade:slot.grade||'9.0',
       sp:(slot.sp||[]).slice(0,4).map((o,k)=>({stat:o&&o.stat||'',type:(o&&(o.type==='+'||o.type==='%'))?o.type:(k===3?'+':'%')})),
-      bonus:slot.bonus||''});
-    added++;
+      bonus:slot.bonus||''};
+    list.push(en);send.push({ti,en});
   });
-  if(!added){alert(L.send_dup);return;}
+  if(!send.length){alert(L.send_dup);return;}
+  // 받은함에 넣어 두면 자동 계산기가 클라우드 편성을 불러온 뒤에 합친다 (편성에 바로 쓰면 로그인했을 때 클라우드 편성에 덮여 사라진다)
   // 버프도 함께 넘김 (자동 계산기의 현재 라운드에 반영)
-  if(Array.isArray(A.rounds)&&A.rounds[A.round>=0?A.round:0]){
-    A.rounds[A.round>=0?A.round:0].buff={...S.buff};
-  }
-  try{localStorage.setItem(AUTO_KEY,JSON.stringify(A));}catch(e){alert(L.send_fail+e.message);return;}
-  if(confirm(L.send_done(added)))location.href='./cham_auto.html';
+  let box=null;
+  try{box=JSON.parse(localStorage.getItem(TEAM_INBOX_KEY)||'null');}catch(e){}   // 보내고 아직 안 연 게 있으면 이어서
+  try{localStorage.setItem(TEAM_INBOX_KEY,JSON.stringify({rows:(box&&Array.isArray(box.rows)?box.rows:[]).concat(send),buff:{...S.buff}}));}catch(e){alert(L.send_fail+e.message);return;}
+  if(confirm(L.send_done(send.length)))location.href='./cham_auto.html';
 }
 
 // ── 시작 ─────────────────────────────────────────────────────

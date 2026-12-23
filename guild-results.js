@@ -64,7 +64,8 @@
     if(!done.length)return 0;
     renderDragonInfo();if(typeof renderReserveSpirits==='function')renderReserveSpirits();
     doSave();
-    try{const k=LS_PRE+'_spec',sp=JSON.parse(localStorage.getItem(k)||'{}');sp.dragonCards=S.dragonCards;localStorage.setItem(k,JSON.stringify(sp));localStorage.setItem(LS_PRE+'_dragon_pending','1');}catch(e){}
+    // 다른 탭에서 프리셋이 바뀐 뒤라면 doSave가 원래 프리셋에만 저장했으니 내 스펙(지금 프리셋)은 건드리지 않는다
+    if(!(typeof presetMoved==='function'&&presetMoved()))try{const k=LS_PRE+'_spec',sp=JSON.parse(localStorage.getItem(k)||'{}');sp.dragonCards=S.dragonCards;localStorage.setItem(k,JSON.stringify(sp));localStorage.setItem(LS_PRE+'_dragon_pending',rsvOwnerKey(LS_PRE).split(':')[0]);}catch(e){}
     const msg=`${done.join(', ')}에 예비 정령을 적용했어요.`+(moved?` 원래 정령 ${moved}개는 예비 정령으로 옮겼어요.`:'');
     const t=document.createElement('div');
     t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);max-width:90vw;background:var(--gold);color:#0a0c18;padding:10px 20px;border-radius:8px;font-weight:800;font-size:13px;z-index:9999;transition:opacity .3s;text-align:center';

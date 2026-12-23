@@ -67,7 +67,7 @@
       var a = P.presets.find(function (p) { return p.id === P.activeId; }) || P.presets[0];
       if (a) { a.data = a.data || {}; a.data.dragonCards = dc; wr(K.presets, P); }
     }
-    try { localStorage.setItem(K.pending, '1'); } catch (e) {}
+    try { localStorage.setItem(K.pending, rsvOwnerKey(PRE).split(':')[0]); } catch (e) {}   /* 누가 고친 것인지 같이 적어 둔다 */
     /* 이 페이지가 드래곤 셋팅을 메모리에 들고 있으면(내 스펙) 같이 바꿔서 오래된 값으로 덮어쓰지 않게 한다 */
     try { if (typeof S !== 'undefined' && S && S.dragonCards) S.dragonCards = JSON.parse(JSON.stringify(dc)); } catch (e) {}
   }
@@ -85,14 +85,22 @@
     if(!Array.isArray(o.reserveSpirits))o.reserveSpirits=[];
     if(o.reserveOwner===own)return false;
     if(o.reserveOwner===undefined){o.reserveOwner=own;return true;}   // 처음: 지금 목록을 현재 계정 것으로
-    var SK=pre+'_rsv_stash',st={};
-    try{st=JSON.parse(localStorage.getItem(SK)||'{}')||{};}catch(e){}
-    st[storeKey+'|'+o.reserveOwner]=o.reserveSpirits;
-    o.reserveSpirits=Array.isArray(st[storeKey+'|'+own])?st[storeKey+'|'+own]:[];
-    delete st[storeKey+'|'+own];
+    rsvStashPut(pre,storeKey,o.reserveOwner,o.reserveSpirits);
+    var got=rsvStashGet(pre,storeKey,own);
+    if(!got)try{localStorage.removeItem(storeKey+'_rsvsync|'+own);}catch(e){}   // 이 기기에 이 프리셋 목록이 없으면 클라우드 것을 다시 받게
+    o.reserveSpirits=got||[];
     o.reserveOwner=own;
-    try{localStorage.setItem(SK,JSON.stringify(st));}catch(e){}
     return true;
+  }
+  /* 보관함은 저장키·프리셋마다 따로 둔다. 한 덩어리로 두면 탭 여러 개가 동시에 프리셋을 따라갈 때 서로의 목록을 지운다.
+     꺼내도 지우지 않는다 (콜로세움처럼 읽기만 하는 화면이 꺼내 가면 목록이 사라지므로) */
+  function rsvStashPut(pre,storeKey,owner,list){try{localStorage.setItem(pre+'_rsv_stash|'+storeKey+'|'+owner,JSON.stringify(list||[]));}catch(e){}}
+  function rsvStashGet(pre,storeKey,owner){
+    try{
+      var r=localStorage.getItem(pre+'_rsv_stash|'+storeKey+'|'+owner);
+      r=r!==null?JSON.parse(r):(JSON.parse(localStorage.getItem(pre+'_rsv_stash')||'{}')||{})[storeKey+'|'+owner];   // 뒤쪽은 예전 보관함
+      return Array.isArray(r)?r:null;
+    }catch(e){return null;}
   }
     function addReserves(list) {
     if (!list.length) return 0;

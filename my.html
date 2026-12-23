@@ -352,7 +352,8 @@ button{white-space:nowrap}
 
 <div class="toast" id="toast"></div>
 
-<script src="./sb_config.js?v=20261126c"></script>
+<script src="./sb_config.js?v=20261224s"></script>
+<script src="./my-preset-sync.js?v=20261224s"></script>
 <script>
 if (!globalThis.DV1_DRAGON_VIEWS) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
 // ================================================================
@@ -495,7 +496,7 @@ function wrapSpec(raw){
 function activePreset(){return P.presets.find(x=>x.id===P.activeId)||P.presets[0];}
 function specData(){return {accCards:S.accCards,gems:S.gems,pendants:S.pendants,coll:S.coll,dragonCards:S.dragonCards,ownedDragons:S.ownedDragons||[]};}
 function syncActive(){if(P)activePreset().data=specData();}
-function savePresetsLocal(){if(!P)return;syncActive();try{localStorage.setItem(PRESET_KEY,JSON.stringify(P));}catch(e){}}
+function savePresetsLocal(){if(!P)return;syncActive();try{localStorage.setItem(PRESET_KEY,JSON.stringify(P));}catch(e){}PresetSync.mark();}
 function cloudBody(){syncActive();return JSON.stringify(P);}
 function loadPresetsLocal(){
  try{const r=localStorage.getItem(PRESET_KEY);P=wrapSpec(r?JSON.parse(r):null);}catch(e){P=wrapSpec(null);}
@@ -513,19 +514,19 @@ function renderPresetBar(){
  if(!el||!P)return;
  el.innerHTML=P.presets.map(x=>`<button class="preset-chip${x.id===P.activeId?' on':''}" onclick="switchPreset('${x.id}')" title="${escHtml(x.name)}">${escHtml(x.name)}</button>`).join('');
 }
-function pushPresetsCloud(){
- const u=getUser();
- if(!u)return;
- supabase('PATCH','users',{spec_data:cloudBody()},`?id=eq.${u.id}`)
- .catch(e=>console.warn('cloud save failed:',e));
-}
+// 클라우드 저장은 전부 이걸로 (my-preset-sync.js: 다른 탭·기기에서 바뀐 것은 그대로 두고 여기서 고친 프리셋만 올림)
+function pushPresetsCloud(){PresetSync.push();}
 // 현재 프리셋 확정 저장 후 id로 전환
 function switchPreset(id,force){
+ if(!force)PresetSync.follow();   // 다른 탭에서 바뀐 게 있으면 먼저 맞춘다
  if(!P||(!force&&id===P.activeId))return;
  const target=P.presets.find(x=>x.id===id);
  if(!target)return;
- clearTimeout(saveT);
- if(!force){pullSpecDragons();syncActive();}
+ if(!force){
+ PresetSync.keep();
+ pullSpecDragons();syncActive();
+ }
+ clearTimeout(saveT);saveT=null;
  P.activeId=id;
  applySpec(target.data||mkSpec());
  localStorage.removeItem('dv1sim_dragon_pending');
@@ -540,9 +541,11 @@ function addPreset(){
  const name=prompt("프리셋 이름","프리셋 "+(P.presets.length+1));
  if(name===null)return;
  const nm=name.trim().slice(0,20)||("프리셋 "+(P.presets.length+1));
- pullSpecDragons();syncActive();
+ PresetSync.follow();
+ if(P.presets.length>=PRESET_MAX)return;
+ PresetSync.keep();pullSpecDragons();syncActive();
  const id=newPresetId();
- P.presets.push({id,name:nm,data:mkSpec()});
+ P.presets.push({id,name:nm,data:mkSpec()});PresetSync.touch(id);
  switchPreset(id,true);
 }
 function renamePreset(){
@@ -551,8 +554,8 @@ function renamePreset(){
  const name=prompt("프리셋 이름",cur.name);
  if(name===null)return;
  const nm=name.trim().slice(0,20);
- if(!nm)return;
- cur.name=nm;
+ if(!nm||PresetSync.follow())return;   // 이름을 적는 사이 다른 탭에서 프리셋이 바뀌었으면 그만둔다
+ activePreset().name=nm;PresetSync.touch(P.activeId);
  savePresetsLocal();
  pushPresetsCloud();
  renderPresetBar();
@@ -562,7 +565,8 @@ function deletePreset(){
  if(P.presets.length<=1){alert("마지막 프리셋은 삭제할 수 없어요.");return;}
  const cur=activePreset();
  if(!confirm(`[${cur.name}] `+"프리셋을 삭제할까요?\n저장된 장신구 · 젬 · 펜던트 · 컬렉션 · 드래곤 정보가 모두 사라집니다."))return;
- P.presets=P.presets.filter(x=>x.id!==cur.id);
+ if(PresetSync.follow()||P.presets.length<=1)return;
+ P.presets=P.presets.filter(x=>x.id!==cur.id);PresetSync.drop(cur.id);
  switchPreset(P.presets[0].id,true);
 }
 
@@ -596,16 +600,18 @@ function doLoad(){
  }catch(e){console.error(e);}
 }
 async function doLoadCloud(){
- clearTimeout(saveT);
+ clearTimeout(saveT);saveT=null;
  const u=getUser();
  if(!u)return;
  try{
- const rows=await supabase('GET','users',null,`?id=eq.${u.id}&select=spec_data`);
+ const rows=await cloudLock(()=>supabase('GET','users',null,`?id=eq.${u.id}&select=spec_data`));   // 다른 탭이 올리는 중이면 끝난 뒤에
  if(rows&&rows[0]&&rows[0].spec_data){
  const raw=typeof rows[0].spec_data==='string'?JSON.parse(rows[0].spec_data):rows[0].spec_data;
+ PresetSync.follow();PresetSync.loaded(rows[0].spec_data);
  const localActive=P?P.activeId:null;
  const hadLocal=!!localStorage.getItem(PRESET_KEY);
  const isV2=!!(raw&&raw.v===2&&Array.isArray(raw.presets)&&raw.presets.length);
+ const unsent=isV2?restoreUnsentPresets('dv1sim',raw):null;   // 지난번에 올리다 만 프리셋이 있으면 이 기기 것을 쓴다
  let canMerge=false,pushLocal=false;
  if(hadLocal&&!isV2&&P){
  // 로그아웃 상태에서 만든 프리셋 → 로컬 유지 후 클라우드로 올림
@@ -619,7 +625,9 @@ async function doLoadCloud(){
 
  const hasCloudDragons=p.dragonCards&&Object.values(p.dragonCards).some(arr=>Array.isArray(arr)&&arr.some(d=>d&&d.name));
  const hasLocalDragons=S.dragonCards&&Object.values(S.dragonCards).some(arr=>Array.isArray(arr)&&arr.some(d=>d&&d.name));
- const dragonPending=localStorage.getItem('dv1sim_dragon_pending');
+ const dragonFlag=localStorage.getItem('dv1sim_dragon_pending');
+ // 로그인하지 않고 따로 넣어 본 드래곤은 계정에 저장된 드래곤을 덮어쓰지 않는다
+ const dragonPending=dragonFlag&&pendingDragonsMine(dragonFlag,(JSON.parse(localStorage.getItem('dv1sim_spec')||'{}')||{}).dragonCards,p.dragonCards);
  if(dragonPending&&canMerge){
  // 저장 버튼 눌렀음 → dv1sim_spec에서 최신 dragonCards 읽기 (my.html 메모리가 구버전일 수 있음)
  try{
@@ -627,20 +635,21 @@ async function doLoadCloud(){
  const spec=specRaw?JSON.parse(specRaw):{};
  p.dragonCards=spec.dragonCards||{};
  }catch(e){p.dragonCards=S.dragonCards;}
- localStorage.removeItem('dv1sim_dragon_pending');
  } else if(canMerge&&!hasCloudDragons&&hasLocalDragons){
  p.dragonCards=S.dragonCards;
  }
- if(dragonPending&&!canMerge)localStorage.removeItem('dv1sim_dragon_pending');
+ if(dragonFlag&&!(dragonPending&&canMerge))localStorage.removeItem('dv1sim_dragon_pending');
 
- applySpec(p);
+ // 불러오는 사이에 이 화면에서 고친 장비는 그대로 둔다
+ const typed=saveT?{accCards:S.accCards,gems:S.gems,pendants:S.pendants,coll:S.coll}:null;
+ applySpec({...p,...typed});
  localSave();
 
  // flag 있을 때만 Supabase 업데이트 (일반 로드 시 재저장 안 함 - 구버전 덮어쓰기 방지)
  // 구버전(단일 스펙)이면 바로 프리셋 구조로 올려둠
- if(pushLocal||!isV2||(canMerge&&(dragonPending||(!hasCloudDragons&&hasLocalDragons)))){
- supabase('PATCH','users',{spec_data:cloudBody()},`?id=eq.${u.id}`)
- .catch(e=>console.warn('클라우드 저장 실패:',e));
+ if(unsent||pushLocal||!isV2||(canMerge&&(dragonPending||(!hasCloudDragons&&hasLocalDragons)))){
+ P.presets.forEach(x=>{if(pushLocal||x.id===P.activeId||(unsent&&unsent.includes(x.id)))PresetSync.touch(x.id);});
+ pushPresetsCloud();
  }
 
  renderAll();
@@ -669,7 +678,8 @@ function localSave(){
 
 // doSave: localStorage + pvp/noob 저장. saveCloud=true면 Supabase도 저장
 function doSave(saveCloud=true){
- clearTimeout(saveT);
+ if(PresetSync.follow())return;   // 다른 탭에서 프리셋이 바뀌었음: 고치던 것은 원래 프리셋에 저장했고 화면도 새로 맞췄다
+ clearTimeout(saveT);saveT=null;
  // Supabase 저장 전 dv1sim_spec의 최신 dragonCards 반영 (pvp/noob 변경분 포함)
  try{
  const specRaw=localStorage.getItem('dv1sim_spec');
@@ -679,12 +689,7 @@ function doSave(saveCloud=true){
  const el=document.getElementById('save-msg');
  if(el&&saveCloud){el.textContent=' 저장됨';setTimeout(()=>el.textContent='',2000);}
  if(saveCloud){
- const u=getUser();
- if(u){
- supabase('PATCH','users',{spec_data:cloudBody()},`?id=eq.${u.id}`)
- .catch(e=>console.warn('클라우드 저장 실패:',e));
- localStorage.removeItem('dv1sim_dragon_pending');
- }
+ PresetSync.touch(P.activeId);pushPresetsCloud();
  }
 }
 
@@ -693,6 +698,8 @@ function qSave(saveCloud=true){clearTimeout(saveT);saveT=setTimeout(()=>doSave(s
 
 function resetAll(){
  if(!confirm(`[${activePreset().name}] 프리셋의 장신구 / 젬 / 펜던트 / 컬렉션 / 드래곤 정보가 모두 초기화됩니다.\n계속하시겠습니까?`))return;
+ if(PresetSync.follow())return;
+ localStorage.setItem('dv1sim_dragon_pending',String((getUser()||{}).id||'guest'));   // 비운 드래곤도 클라우드에 반영
  S=mkSpec();
  renderAll();
  // pvp / noob의 dragonCards도 초기화
@@ -707,13 +714,9 @@ function resetAll(){
  }catch(e){}
  });
  // localStorage + Supabase 모두 초기화
- clearTimeout(saveT);
+ clearTimeout(saveT);saveT=null;
  localSave();
- const u=getUser();
- if(u){
- supabase('PATCH','users',{spec_data:cloudBody()},`?id=eq.${u.id}`)
- .catch(e=>console.warn('클라우드 초기화 실패:',e));
- }
+ PresetSync.touch(P.activeId);pushPresetsCloud();
 }
 
 function renderAll(){
@@ -864,6 +867,7 @@ async function doImport(){
  const res=sd?[{spec_data:sd}]:[];
  if(!res||!res.length){alert('코드를 찾을 수 없습니다. 코드를 다시 확인해주세요.');return;}
  const data=dbClean(typeof res[0].spec_data==='string'?JSON.parse(res[0].spec_data):res[0].spec_data);
+ if(PresetSync.follow())return;   // 불러오는 사이 다른 탭에서 프리셋이 바뀌었으면 엉뚱한 프리셋에 넣지 않는다
  S.accCards=data.accCards||[];
  S.gems={...mkSpec().gems,...(data.gems||{})};
  S.pendants=data.pendants||[];
@@ -876,6 +880,8 @@ async function doImport(){
  const spec=specRaw?JSON.parse(specRaw):{};
  spec.dragonCards=S.dragonCards;
  localStorage.setItem('dv1sim_spec',JSON.stringify(spec));
+ localStorage.setItem('dv1sim_dragon_pending',String((getUser()||{}).id||'guest'));
+ PresetSync.mark();
  }catch(e){}
  // pvp/noob에 dragonCards 동기화
  ['dv1sim_pvp','dv1sim_noob'].forEach(key=>{
@@ -1136,6 +1142,7 @@ function onPOpt(pi,oi,field,val){
 function init(){
  doLoad();
  loadPresetsLocal();
+ PresetSync.mark();
  renderAll();
  // 유저 헤더 UI
  const u=getUser();
@@ -1182,7 +1189,7 @@ UI.shell({page:'my',title:'내 스펙 관리',sub:'장신구 · 젬 · 펜던트
 <script src="./my-quick-add.js"></script>
 <script src="./my-shot-data.js"></script>
 <script src="./my-shot-engine.js?v=20261125c"></script>
-<script src="./guild-link.js"></script>
+<script src="./guild-link.js?v=20261224s"></script>
 <script src="./my-shot.js?v=20261125b"></script>
 <script src="./my-drg-shot.js?v=20261222"></script>
 <script src="./my-layout.js?v=20261216"></script></body>

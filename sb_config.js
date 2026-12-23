@@ -65,7 +65,9 @@ async function sbRpc(fn, args) {
 async function supabase(method, table, data = null, params = '') {
   const url = `${SUPABASE_URL}/rest/v1/${table}${params}`;
   // 회원가입(users)·스펙 공유(spec_shares) POST는 결과 행을 읽을 권한이 없음 → minimal
-  const minimal = method === 'POST' && (table === 'users' || table === 'spec_shares');
+  // 내 스펙·계산기 설정 저장은 결과를 안 쓰니 방금 올린 덩어리를 통째로 돌려받지 않는다
+  const minimal = (method === 'POST' && (table === 'users' || table === 'spec_shares'))
+    || (method === 'PATCH' && table === 'users' && !!data && ('spec_data' in data || 'calc_settings' in data));
   const headers = await sbHeaders({
     'Content-Type': 'application/json',
     'Prefer': (method === 'POST' || method === 'PATCH') ? (minimal ? 'return=minimal' : 'return=representation') : ''
@@ -180,6 +182,50 @@ function dbHtml(html) {
     });
   })(root);
   return root.innerHTML;
+}
+// 같은 기기의 여러 탭이 동시에 '받아서 고친 뒤 올리기'를 하면 서로 덮어쓴다 → 한 번에 한 탭씩 한다.
+// 지원하지 않는 브라우저이거나 앞 탭이 4초 넘게 붙잡고 있으면 그냥 진행한다.
+async function cloudLock(fn) {
+  if (!navigator.locks || typeof AbortController !== 'function') return fn();
+  let started = false;
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 4000);
+  try {
+    return await navigator.locks.request('dv1-spec-cloud', { signal: c.signal }, () => { started = true; clearTimeout(t); return fn(); });
+  } catch (e) {
+    if (started) throw e;
+    return fn();
+  } finally { clearTimeout(t); }
+}
+// 이 기기에 남아 있는 '아직 계정에 못 올린 드래곤'이 지금 로그인한 계정 것인지.
+// 로그인하지 않고 따로 넣어 본 셋팅이 계정에 저장된 셋팅을 덮어쓰지 않게 할 때 쓴다. flag = <저장키>_dragon_pending 값
+function pendingDragonsMine(flag, localDragons, accountDragons) {
+  if (!flag) return false;
+  const cards = dc => Object.values(dc || {}).flat().filter(c => c && c.name);
+  const saved = cards(accountDragons);
+  if (!saved.length) return true;                                  // 계정에 용이 없으면 덮어쓸 것도 없다
+  const u = getUser();
+  if (u && flag === String(u.id)) return true;                     // 이 계정으로 로그인한 상태에서 고친 것
+  const ids = new Set(saved.map(c => c.uid).filter(Boolean));
+  return cards(localDragons).some(c => c.uid && ids.has(c.uid));   // 로그아웃된 사이에 이어서 고친 것
+}
+// 내 스펙에서 저장하자마자 다른 화면으로 넘어가면 업로드가 도중에 끊길 수 있다. my-preset-sync.js는 올리기 전에 <저장키>_preset_unsent를 남기고 다 올라가면 지운다.
+// 그게 남아 있으면(3분 안) 클라우드에서 받은 프리셋 묶음 C에 이 기기의 프리셋을 다시 얹는다. 얹은 프리셋 id 목록을 돌려주면 부른 쪽에서 올린다.
+function restoreUnsentPresets(pre, C) {
+  const rd = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const key = pre + '_preset_unsent', m = rd(key), L = rd(pre + '_spec_presets'), u = getUser();
+  if (!m) return null;
+  if (!u || m.uid !== String(u.id) || Date.now() - m.t > 180000 || !C || C.v !== 2 || !L || !Array.isArray(L.presets)) { localStorage.removeItem(key); return null; }
+  const pend = !!localStorage.getItem(pre + '_dragon_pending');
+  C.presets = C.presets.filter(x => !m.rm.includes(x.id));
+  m.ids.forEach(id => {
+    const x = L.presets.find(q => q.id === id), i = C.presets.findIndex(q => q.id === id);
+    if (!x) return;
+    if (i < 0) { C.presets.push(x); return; }
+    const theirs = (C.presets[i].data || {}).dragonCards;            // 못 올린 드래곤이 없으면 드래곤은 클라우드 쪽을 쓴다
+    C.presets[i] = id === L.activeId && !pend && theirs ? { ...x, data: { ...x.data, dragonCards: theirs } } : x;
+  });
+  if (C.presets.some(x => x.id === L.activeId)) C.activeId = L.activeId;
+  return m.ids;
 }
 // dbClean: 공유 코드·클라우드에서 불러온 스펙 데이터의 문자열 값에서 HTML 특수문자 제거
 function dbClean(v) {

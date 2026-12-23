@@ -1,5 +1,5 @@
 /* =================================================================
- * spec_sync.js — 계산기 공통: 드래곤 자동저장 / 드래곤 셋팅 충돌 선택 / 스펙 새로고침
+ * spec_sync.js — 계산기 공통: 드래곤 자동저장 / 드래곤 셋팅 충돌 선택 / 스펙 새로고침 / 다른 탭·기기 따라가기
  * 사용 페이지: pvp.html, noob.html, calculator.html (+ en/)
  * 페이지 전역(S, doSave, init, renderDragonInfo 등)에 의존. 페이지 스크립트 뒤에 로드.
  * ================================================================= */
@@ -14,10 +14,13 @@
   var K={
     spec:PRE+'_spec', presets:PRE+'_spec_presets', pending:PRE+'_dragon_pending',
     pvp:PRE+'_pvp', noob:PRE+'_noob', calc:PRE+'_calculator',
-    synced:PRE+'_dragon_sync_v1', backup:PRE+'_bak_dragons_v1'
+    synced:PRE+'_dragon_sync_v1', backup:PRE+'_bak_dragons_v1', guest:PRE+'_bak_guest'
   };
+  var SAVE=K[PAGE==='calculator'?'calc':PAGE];             // 이 화면의 저장값
+  var MIRROR=['accCards','gems','pendants','coll','dragonCards']; // 활성 프리셋에서 복사해 온 값
   var CATS=['땅','물','불','바람','빛','어둠','황혼','여명','악몽'];
   var PRESET_MAX=10;
+  var CLOUD_FRESH=60000;                                   // 이 시간 안에 클라우드를 확인했으면 다시 묻지 않는다
 
   var TX=IS_EN?{
     auto_on:'Auto-save on', saving:'Saving…', saved:'✓ Auto-saved', fail:'⚠ Cloud save failed (saved on this device)',
@@ -33,7 +36,8 @@
     use_confirm:function(src){return 'Replace the dragon settings of all calculators with ['+src+']?';},
     used:'Dragon settings unified!', empty:'No dragons', grade:'Grade', growth:'Awakening', type:'Type', bonus:'Bonus',
     opt:function(i){return 'Opt '+i;}, bonus_lbl:{hp:'HP (+40)',atk:'ATK (+10)',def:'DEF (+10)'},
-    fail_save:'Save failed: ', login_note:'Not logged in — saved on this device only.'
+    fail_save:'Save failed: ', login_note:'Not logged in — saved on this device only.',
+    followed:function(n){return 'Preset changed in another tab · '+n;}, cloud_new:'Loaded changes made on another device'
   }:{
     auto_on:'자동 저장 켜짐', saving:'저장 중…', saved:'✓ 자동 저장됨', fail:'⚠ 클라우드 저장 실패 (이 기기에는 저장됨)',
     paused:'자동 저장 대기 중', refresh:'🔄 스펙 새로고침', refreshed:'클라우드에서 스펙을 새로 불러왔어요!',
@@ -48,7 +52,8 @@
     use_confirm:function(src){return '모든 계산기의 드래곤 셋팅을 ['+src+'] 기준으로 바꿀까요?';},
     used:'드래곤 셋팅을 통일했어요!', empty:'드래곤 없음', grade:'등급', growth:'강림 단계', type:'타입', bonus:'부가옵',
     opt:function(i){return i+'옵';}, bonus_lbl:{hp:'체력 (+40)',atk:'공격 (+10)',def:'방어 (+10)'},
-    fail_save:'저장 실패: ', login_note:'로그인하지 않아 이 기기에만 저장돼요.'
+    fail_save:'저장 실패: ', login_note:'로그인하지 않아 이 기기에만 저장돼요.',
+    followed:function(n){return '다른 탭에서 바꾼 프리셋으로 맞췄어요 · '+n;}, cloud_new:'다른 기기에서 바꾼 내용을 불러왔어요'
   };
 
   // ---------------------------------------------------------------- utils
@@ -111,13 +116,32 @@
     for(var i=0;i<P.presets.length;i++)if(P.presets[i].id===P.activeId)return P.presets[i];
     return P.presets[0];
   }
+  function byId(P,id){
+    for(var i=0;i<P.presets.length;i++)if(P.presets[i].id===id)return P.presets[i];
+    return null;
+  }
+  // 지금 저장돼 있는 활성 프리셋과 로그인 계정
+  function where(){
+    var P=rd(K.presets),u=user();
+    return {id:P?wrap(P).activeId:'p1',uid:u?String(u.id||u.username||u.nickname||'user'):''};
+  }
+  // 이 화면이 불러온 프리셋. 다른 탭에서 프리셋을 바꾸면 where()와 달라진다 (로그아웃만 된 경우는 같은 데이터를 이어서 쓴다)
+  var loaded=where();
+  function sameUser(w){return !w.uid||w.uid===loaded.uid;}
+  function moved(){var w=where();return w.id!==loaded.id||!sameUser(w);}
+  var cloudAt=0;
   async function fetchCloud(){
     var u=user();
+    cloudAt=Date.now();
     var rows=await supabase('GET','users',null,'?id=eq.'+u.id+'&select=spec_data');
     if(!rows||!rows[0]||!rows[0].spec_data)return null;
     var raw=rows[0].spec_data;
     return dbClean(typeof raw==='string'?JSON.parse(raw):raw);
   }
+  // 여러 탭이 동시에 받아서 고쳐 올리다 서로 덮어쓰지 않게 한 번에 한 탭씩 (sb_config.js)
+  function lock(fn){return typeof cloudLock==='function'?cloudLock(fn):fn();}
+  // 내 스펙에서 고친 프리셋이 아직 올라가는 중인가 (그동안은 클라우드가 더 옛날 것)
+  function sending(){var m=rd(PRE+'_preset_unsent');return !!m&&Date.now()-m.t<180000;}
   async function pushCloud(P){
     var u=user();
     await supabase('PATCH','users',{spec_data:JSON.stringify(P)},'?id=eq.'+u.id);
@@ -137,9 +161,18 @@
     var Pr=rd(K.presets);
     if(Pr){var P=wrap(Pr);var a=activeOf(P);a.data=a.data||mkSpecData();a.data.dragonCards=dc;wr(K.presets,P);}
   }
+  // 활성이 아닌 프리셋(다른 탭에서 바꾸기 전 프리셋)의 드래곤만 저장
+  function writePresetDragons(id,dc){
+    var Pr=rd(K.presets);if(!Pr)return false;
+    var P=wrap(Pr),a=byId(P,id);if(!a)return false;
+    a.data=a.data||mkSpecData();a.data.dragonCards=fullDragons(clone(dc));wr(K.presets,P);
+    return true;
+  }
+  function setPending(){try{localStorage.setItem(K.pending,where().uid||'guest');}catch(e){}}   // 누가 고친 것인지 같이 적어 둔다
   function writeLocalSpec(data){
     data=data||{};
     var spec={accCards:data.accCards||[],gems:data.gems||{},pendants:data.pendants||[],coll:data.coll||{},dragonCards:fullDragons(data.dragonCards)};
+    if(Array.isArray(data.ownedDragons))spec.ownedDragons=data.ownedDragons;
     wr(K.spec,spec);
     var fields={accCards:spec.accCards,gems:spec.gems,pendants:spec.pendants,coll:spec.coll};
     [K.pvp,K.noob,K.calc].forEach(function(k){var o=rd(k)||{};for(var f in fields)o[f]=fields[f];wr(k,o);});
@@ -150,6 +183,7 @@
     try{if(typeof init==='function')init();}catch(e){console.warn(e);}
     try{if(typeof renderSpecView==='function')renderSpecView();}catch(e){}
     try{var g=document.getElementById('dragon-gallery');if(g&&g.classList.contains('active')&&typeof renderDragonGallery==='function')renderDragonGallery();}catch(e){}
+    loaded=where();seen=storeSig();
   }
   function pageDragons(){try{return S&&S.dragonCards;}catch(e){return null;}}
 
@@ -173,45 +207,55 @@
     var dc=pageDragons();if(!dc)return;
     var sig=canon(dc);
     if(sig===lastSig){clearIntent=false;return;}
+    if(moved()){
+      // 다른 탭에서 프리셋이 바뀐 뒤에 저장됨 → 이 수정은 고치고 있던 프리셋에만 저장하고, 지금 활성 프리셋은 건드리지 않는다
+      lastSig=sig;
+      if((hasDr(dc)||clearIntent)&&sameUser(where())&&writePresetDragons(loaded.id,dc)&&canCloud())scheduleCloud(loaded.id,dc);
+      clearIntent=false;
+      return;
+    }
     var last=rd(K.spec);
     if(!hasDr(dc)&&!clearIntent&&last&&hasDr(last.dragonCards))return; // 빈 상태 덮어쓰기 차단
     clearIntent=false;
     lastSig=sig;
     writeLocalDragons(dc);
-    try{localStorage.setItem(K.pending,'1');}catch(e){}
-    if(canCloud()){setStatus(TX.saving);scheduleCloud();}
+    setPending();
+    if(canCloud()){setStatus(TX.saving);scheduleCloud(loaded.id,dc);}
     else setStatus(TX.saved,'var(--green)');
   }
-  function scheduleCloud(){
+  var cloudQ={};          // 올릴 드래곤 (프리셋 id → 드래곤). 프리셋을 옮겨 다녀도 각자 자리에 올라간다
+  var cloudUid='';        // 위 목록이 누구 것인지
+  function queued(){return Object.keys(cloudQ).length>0;}
+  function scheduleCloud(id,dc){
+    var uid=where().uid;
+    if(cloudUid!==uid){cloudQ={};cloudUid=uid;}
+    if(id)cloudQ[id]=fullDragons(clone(dc));
     clearTimeout(cloudT);
     cloudT=setTimeout(flushCloud,3000);
   }
   async function flushCloud(){
-    cloudT=null;
+    clearTimeout(cloudT);cloudT=null;
     if(cloudBusy){cloudAgain=true;return;}
-    cloudBusy=true;
-    try{
-      var spec=rd(K.spec)||{};
-      var dc=fullDragons(spec.dragonCards);
-      var raw=await fetchCloud();
-      var P=wrap(raw);
-      var localP=rd(K.presets);
-      // 이 기기의 활성 프리셋과 클라우드 활성 프리셋이 다르면 다른 계정 데이터에 섞일 수 있어 올리지 않음
-      if(localP&&wrap(localP).activeId!==P.activeId){
-        console.warn('[spec_sync] active preset mismatch — skip upload');
-        setStatus(TX.fail,'var(--red)');
-      }else{
-        var a=activeOf(P);
-        if(!raw){a.data=mkSpecData();['accCards','gems','pendants','coll'].forEach(function(f){if(spec[f])a.data[f]=spec[f];});}
-        a.data=a.data||mkSpecData();
-        a.data.dragonCards=dc;
-        await pushCloud(P);
-        wr(K.presets,P);
-        try{localStorage.removeItem(K.pending);}catch(e){}
-        setStatus(TX.saved,'var(--green)');
-      }
-    }catch(e){
+    if(!queued())return;
+    if(!canCloud()||where().uid!==cloudUid){cloudQ={};return;}      // 그 사이 로그아웃했거나 다른 계정이 됨
+    var q=cloudQ;cloudQ={};cloudBusy=true;
+    try{await lock(async function(){
+      var raw,t0,n=0;
+      // 받아오다가 한참 멈춰 있었으면(폰 화면 꺼짐 등) 다시 받는다 — 그 사이 바뀐 내용을 옛날 걸로 되돌리지 않게
+      do{t0=Date.now();raw=await fetchCloud();}while(Date.now()-t0>10000&&++n<3);
+      var P=raw?wrap(raw):localWrapper(),up=0;                       // 계정에 스펙이 아직 없으면 이 기기 것으로 시작
+      Object.keys(q).forEach(function(id){
+        var a=byId(P,id);if(!a)return;                               // 클라우드에 없는 프리셋 (다른 곳에서 지웠거나, 내 스펙이 아직 못 올림 → 그때 같이 올라간다)
+        a.data=a.data||mkSpecData();a.data.dragonCards=q[id];up++;
+      });
+      if(!up){setStatus(TX.fail,'var(--red)');return;}
+      await pushCloud(P);
+      if(!rd(K.presets))wr(K.presets,P);
+      if(q[where().id]&&!cloudQ[where().id])try{localStorage.removeItem(K.pending);}catch(e){}
+      if(!queued())setStatus(TX.saved,'var(--green)');
+    });}catch(e){
       console.warn('[spec_sync] cloud save failed',e);
+      Object.keys(q).forEach(function(id){if(!cloudQ[id])cloudQ[id]=q[id];});   // 다음에 다시 올린다
       setStatus(TX.fail,'var(--red)');
     }
     cloudBusy=false;
@@ -221,7 +265,19 @@
   function hookPage(){
     if(typeof doSave==='function'){
       var orig=doSave;
-      window.doSave=function(){var r=orig.apply(this,arguments);try{onPageSaved();}catch(e){console.warn(e);}return r;};
+      window.doSave=function(){
+        var ext=storeSig()!==seen;                          // 저장하기 전에 다른 탭에서 바뀐 게 있었나
+        if(ext&&HAS_DRAGONS&&ready&&!moved()&&canon(pageDragons())===lastSig){
+          // 이 탭에서 용을 안 고쳤으면 다른 탭에서 고친 용을 그대로 쓴다 (켜둔 화면의 옛날 용으로 되돌리지 않게)
+          var sp=rd(K.spec);
+          if(sp&&sp.dragonCards){S.dragonCards=fullDragons(sp.dragonCards);lastSig=canon(S.dragonCards);}
+        }
+        var r=orig.apply(this,arguments);
+        try{saveT=null;}catch(e){}
+        try{onPageSaved();}catch(e){console.warn(e);}
+        if(ext)followSoon();else seen=storeSig();
+        return r;
+      };
     }
     ['delDragonCard','clearDragonCat','resetAllDragonInfo','resetDragonCard'].forEach(function(fn){
       if(typeof window[fn]!=='function')return;
@@ -230,20 +286,109 @@
     });
   }
 
+  // ---------------------------------------------------------------- 다른 탭·기기에서 바뀐 것 따라가기
+  // 탭을 켜 둔 채 다른 탭에서 프리셋을 바꾸거나 고치면 이 화면은 옛날 값을 들고 있게 된다. 그대로 저장하면 새 값을 덮어쓰므로
+  // 바뀐 걸 알아채는 즉시(또는 이 화면으로 돌아왔을 때) 다시 불러온다.
+  var seen='';                    // 이 화면이 마지막으로 읽거나 쓴 저장값 요약
+  var started=false,followT=null,note='';
+  function dirty(){try{return !!saveT;}catch(e){return false;}}       // 아직 저장 안 한 수정이 있나
+  function flushEdit(){if(dirty()&&typeof window.doSave==='function')window.doSave();}
+  function storeSig(){
+    var a=rd(SAVE)||{},s=rd(K.spec)||{},w=where(),rest={};
+    Object.keys(a).forEach(function(k){if(MIRROR.indexOf(k)<0)rest[k]=a[k];});
+    return [sameUser(w)?'':w.uid,w.id,HAS_DRAGONS?canon(s.dragonCards):'',gearSig(s),JSON.stringify(rest)].join('|');
+  }
+  function gearSig(o){return JSON.stringify([o.accCards||[],o.gems||{},o.pendants||[],o.coll||{}]);}
+  function busy(){                                                    // 계산 중이면 끝날 때까지 기다린다
+    var C=window.CalcProgress,b=document.getElementById('sim-btn');
+    return !!(C&&C.controls&&C.controls.length)||!!(b&&b.disabled);
+  }
+  function editUid(){try{var c=G_EDIT&&(S.dragonCards[G_EDIT.cat]||[])[G_EDIT.ci];return c?c.uid||'-':'';}catch(e){return '';}}
+  function tell(msg){if(document.visibilityState==='hidden')note=msg;else toast(msg);}
+  function followSoon(){clearTimeout(followT);followT=setTimeout(follow,80);}
+  function follow(){
+    clearTimeout(followT);followT=null;
+    if(!started||M||storeSig()===seen)return;
+    if(busy()){followT=setTimeout(follow,400);return;}
+    flushEdit();                                                      // 고치던 것 먼저 저장 (프리셋이 바뀌었으면 원래 프리셋에)
+    var mv=moved(),ed=editUid();
+    if(HAS_DRAGONS){
+      var sp=rd(K.spec),pg=rd(SAVE);
+      if(sp&&sp.dragonCards&&pg&&canon(pg.dragonCards)!==canon(sp.dragonCards)){pg.dragonCards=fullDragons(sp.dragonCards);wr(SAVE,pg);}
+    }
+    reloadPage();
+    if(HAS_DRAGONS&&ready)lastSig=canon(pageDragons());
+    if(ed&&editUid()!==ed)try{gCloseEdit();}catch(e){}                 // 편집창이 다른 용을 가리키게 되면 닫는다
+    if(!mv)return;
+    try{resetSimResult();var em=document.getElementById('res-sec-empty');if(em)em.style.display='';}catch(e){}
+    try{if(typeof rsvCloudPull==='function')rsvCloudPull();}catch(e){}
+    tell(TX.followed(activeOf(wrap(rd(K.presets))).name));
+  }
+  // 다른 기기에서 같은 프리셋을 고쳤으면 받아온다 (이 화면으로 돌아왔고, 마지막으로 확인한 지 오래됐을 때만)
+  async function checkCloud(){
+    function no(){var p=null;try{p=localStorage.getItem(K.pending);}catch(e){}return !!(p||M||dirty()||busy()||cloudT||cloudBusy||queued()||moved()||sending());}
+    if(!ready||!canCloud()||Date.now()-cloudAt<CLOUD_FRESH||no())return;
+    var raw=await lock(function(){return no()?null:fetchCloud();});
+    if(!raw||no())return;
+    var C=wrap(raw),a=byId(C,loaded.id),s=rd(K.spec)||{};
+    if(!a||!a.data||(canon(a.data.dragonCards)===canon(s.dragonCards)&&gearSig(a.data)===gearSig(s)))return;
+    var L=rd(K.presets),la=L&&byId(wrap(L),loaded.id);
+    if(la){la.data=a.data;wr(K.presets,L);}else{C.activeId=loaded.id;wr(K.presets,C);}
+    writeLocalSpec(a.data);
+    follow();
+    tell(TX.cloud_new);
+  }
+  function leave(){flushEdit();if(cloudT)flushCloud();}               // 다른 탭·앱으로 넘어가기 전에 바로 저장
+  function back(){
+    follow();
+    if(note){toast(note);note='';}
+    if(queued()&&!cloudT&&!cloudBusy)scheduleCloud();
+    checkCloud().catch(function(e){console.warn('[spec_sync]',e);});
+  }
+  function watch(){
+    window.addEventListener('storage',function(e){
+      if(e.key===null||e.key===K.presets||e.key===K.spec||e.key===SAVE||e.key==='community_user')followSoon();
+    });
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')leave();else back();});
+    window.addEventListener('pagehide',leave);
+    window.addEventListener('pageshow',function(e){if(e.persisted)back();});
+    window.addEventListener('online',back);
+  }
+
   // ---------------------------------------------------------------- 충돌 확인
   async function startDragons(){
     setStatus(TX.paused);
     var cloudP=null,cloudOk=false;
     if(canCloud()){
-      try{var raw=await fetchCloud();if(raw){cloudP=wrap(raw);}cloudOk=true;}catch(e){console.warn('[spec_sync] cloud load failed',e);}
+      try{
+        cloudP=await lock(async function(){
+          var raw=await fetchCloud(),P=raw?wrap(raw):null;
+          // 내 스펙에서 고치고 바로 넘어와서 업로드가 끊겼으면 이 기기 프리셋을 마저 올린다
+          if(P&&typeof restoreUnsentPresets==='function'&&restoreUnsentPresets(PRE,P)){
+            try{await pushCloud(P);localStorage.removeItem(PRE+'_preset_unsent');}catch(e){console.warn('[spec_sync]',e);}
+          }
+          return P;
+        });
+        cloudOk=true;
+      }catch(e){console.warn('[spec_sync] cloud load failed',e);}
     }
+    follow();                                                         // 불러오는 사이 다른 탭에서 바뀐 것부터 맞춤
     var localP=rd(K.presets);
-    // 클라우드 활성 프리셋과 이 기기 활성 프리셋이 다르면 클라우드 기준으로 먼저 맞춤
-    if(cloudP&&localP&&wrap(localP).activeId!==cloudP.activeId){
-      wr(K.presets,cloudP);
-      writeLocalSpec(activeOf(cloudP).data);
-      try{localStorage.removeItem(K.pending);}catch(e){}
-      reloadPage();
+    if(cloudP){
+      var lid=localP?wrap(localP).activeId:cloudP.activeId,own=byId(cloudP,lid);
+      var flag=null;try{flag=localStorage.getItem(K.pending);}catch(e){}
+      var ld=(rd(K.spec)||{}).dragonCards;
+      var mine=!!flag&&(typeof pendingDragonsMine!=='function'||pendingDragonsMine(flag,ld,own&&own.data&&own.data.dragonCards));
+      // 클라우드 기준으로 먼저 맞추는 경우: 이 기기에 계정 스펙이 아직 없음 / 다른 기기에서 프리셋을 바꿈 / 로그인 전에 따로 넣어 본 셋팅이 남아 있음
+      if(!localP||lid!==cloudP.activeId||(flag&&!mine)){
+        if(mine&&own){own.data=own.data||mkSpecData();own.data.dragonCards=fullDragons(ld);}   // 아직 못 올린 수정은 원래 프리셋에
+        else if(flag&&hasDr(ld))wr(K.guest,{at:Date.now(),dragonCards:ld});                    // 버리는 셋팅은 한 벌 남겨 둔다
+        wr(K.presets,cloudP);
+        writeLocalSpec(activeOf(cloudP).data);
+        try{localStorage.removeItem(K.pending);}catch(e){}
+        reloadPage();
+        if(mine&&own){if(own.id===cloudP.activeId)setPending();scheduleCloud(own.id,ld);}
+      }
     }
     var pending=!!localStorage.getItem(K.pending);
     var specLocal=rd(K.spec)||{};
@@ -259,7 +404,7 @@
       var tsig=canon(truth);
       if(canon(cur)!==tsig){writeLocalDragons(truth);reloadPage();}
       else if(canon(specLocal.dragonCards)!==tsig||canon((rd(K[PAGE==='pvp'?'noob':'pvp'])||{}).dragonCards)!==tsig){writeLocalDragons(truth);}
-      if(pending&&canCloud())scheduleCloud();
+      if(pending&&canCloud())scheduleCloud(loaded.id,pageDragons());
     }else{
     var srcs=[
       {id:'spec',label:TX.src_spec,dc:specDr},
@@ -288,8 +433,8 @@
       }
       // 클라우드가 비어 있으면 올림
       if(cloudOk&&(!cloudP||canon((activeOf(cloudP).data||{}).dragonCards)!==groups[0].sig)){
-        try{localStorage.setItem(K.pending,'1');}catch(e){}
-        scheduleCloud();
+        setPending();
+        scheduleCloud(loaded.id,dc);
       }
     }
     }
@@ -436,11 +581,11 @@
         wr(K.presets,P);
         try{localStorage.removeItem(K.pending);}catch(e){}
       }else{
-        try{localStorage.setItem(K.pending,'1');}catch(e){}
+        setPending();
       }
     }catch(e){
       console.warn('[spec_sync] cloud save failed',e);
-      try{localStorage.setItem(K.pending,'1');}catch(_){}
+      setPending();
       setStatus(TX.fail,'var(--red)');
     }
     closeModal();
@@ -461,7 +606,7 @@
       var raw=await fetchCloud();
       if(!raw){toast(TX.no_cloud);}
       else{
-        clearTimeout(cloudT);cloudT=null;
+        clearTimeout(cloudT);cloudT=null;cloudQ={};
         var P=wrap(raw);
         wr(K.presets,P);
         writeLocalSpec(activeOf(P).data);
@@ -489,10 +634,14 @@
   // ---------------------------------------------------------------- 시작
   function start(){
     addRefreshButton();
-    if(!HAS_DRAGONS)return;
+    loaded=where();seen=storeSig();started=true;
     hookPage();
+    watch();
+    if(!HAS_DRAGONS)return;
     startDragons().catch(function(e){console.warn('[spec_sync]',e);ready=true;lastSig=canon(pageDragons());});
   }
+  // 이 화면이 doSave 말고 직접 저장값을 고칠 때 쓴다 (다른 탭이 바꾼 걸로 착각해 화면을 다시 불러오지 않게)
+  window.specSyncWrite=function(fn){var same=storeSig()===seen;fn();if(same)seen=storeSig();else followSoon();};
   window.specSyncRefresh=function(){return refreshSpec(document.getElementById('spec-refresh-btn'));};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(start,0);});
   else setTimeout(start,0);

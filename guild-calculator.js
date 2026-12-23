@@ -392,14 +392,45 @@ function rsvOwnerSync(pre,storeKey,o){
   if(!Array.isArray(o.reserveSpirits))o.reserveSpirits=[];
   if(o.reserveOwner===own)return false;
   if(o.reserveOwner===undefined){o.reserveOwner=own;return true;}   // 처음: 지금 목록을 현재 계정 것으로
-  var SK=pre+'_rsv_stash',st={};
-  try{st=JSON.parse(localStorage.getItem(SK)||'{}')||{};}catch(e){}
-  st[storeKey+'|'+o.reserveOwner]=o.reserveSpirits;
-  o.reserveSpirits=Array.isArray(st[storeKey+'|'+own])?st[storeKey+'|'+own]:[];
-  delete st[storeKey+'|'+own];
+  rsvStashPut(pre,storeKey,o.reserveOwner,o.reserveSpirits);
+  var got=rsvStashGet(pre,storeKey,own);
+  if(!got)try{localStorage.removeItem(storeKey+'_rsvsync|'+own);}catch(e){}   // 이 기기에 이 프리셋 목록이 없으면 클라우드 것을 다시 받게
+  o.reserveSpirits=got||[];
   o.reserveOwner=own;
-  try{localStorage.setItem(SK,JSON.stringify(st));}catch(e){}
   return true;
+}
+/* 보관함은 저장키·프리셋마다 따로 둔다. 한 덩어리로 두면 탭 여러 개가 동시에 프리셋을 따라갈 때 서로의 목록을 지운다.
+   꺼내도 지우지 않는다 (콜로세움처럼 읽기만 하는 화면이 꺼내 가면 목록이 사라지므로) */
+function rsvStashPut(pre,storeKey,owner,list){try{localStorage.setItem(pre+'_rsv_stash|'+storeKey+'|'+owner,JSON.stringify(list||[]));}catch(e){}}
+function rsvStashGet(pre,storeKey,owner){
+  try{
+    var r=localStorage.getItem(pre+'_rsv_stash|'+storeKey+'|'+owner);
+    r=r!==null?JSON.parse(r):(JSON.parse(localStorage.getItem(pre+'_rsv_stash')||'{}')||{})[storeKey+'|'+owner];   // 뒤쪽은 예전 보관함
+    return Array.isArray(r)?r:null;
+  }catch(e){return null;}
+}
+/* 이 화면이 불러온 '계정:프리셋'. 다른 탭에서 프리셋을 바꾸면 지금 저장된 것과 달라진다.
+   그 뒤에 이 화면을 저장하면 새 프리셋을 옛날 값으로 덮어쓰게 되므로, 저장할 때마다 확인한다. */
+let LOADED_OWNER=null;
+function presetMoved(){
+  if(LOADED_OWNER===null)return false;
+  const a=LOADED_OWNER.split(':'),b=rsvOwnerKey(LS_PRE).split(':');
+  return a[1]!==b[1]||(b[0]!=='guest'&&a[0]!==b[0]);   // 로그아웃만 된 경우는 같은 데이터를 이어서 쓴다
+}
+/* 저장할 내용. 다른 탭에서 프리셋이 바뀐 뒤라면 저장돼 있는 장비·드래곤은 새 프리셋 것이니 그대로 두고 이 화면 설정만 저장한다.
+   (이 탭에서 고친 드래곤은 spec_sync.js가 원래 프리셋에 저장한다) */
+function stateForSave(){
+  if(!presetMoved())return S;
+  let cur={};
+  try{cur=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')||{};}catch(_e){}
+  const o={...S};
+  ['accCards','gems','pendants','coll','dragonCards'].forEach(k=>{if(cur[k]!==undefined)o[k]=cur[k];else delete o[k];});
+  if(cur.reserveOwner!==undefined&&cur.reserveOwner!==S.reserveOwner){
+    // 새 프리셋의 예비 정령이 이미 나와 있으면 그대로 두고, 이 화면 목록은 원래 프리셋 보관함에 넣는다
+    rsvStashPut(LS_PRE,SAVE_KEY,S.reserveOwner,S.reserveSpirits);
+    o.reserveSpirits=cur.reserveSpirits;o.reserveOwner=cur.reserveOwner;
+  }
+  return o;
 }
 
 
@@ -483,6 +514,8 @@ function rsvOwnerSync(pre,storeKey,o){
 
 
 function doLoad(){
+  LOADED_OWNER=rsvOwnerKey(LS_PRE);
+  S.reserveOwner=LOADED_OWNER;
   try{
     const r=localStorage.getItem(SAVE_KEY);
     // ── 내 스펙 자동 적용 ──
@@ -541,9 +574,9 @@ function saveDragonToSpec(){
 
 let saveT=null;
 function doSave(){
-  clearTimeout(saveT);
+  clearTimeout(saveT);saveT=null;
   if(COLO)return; // 콜로세움은 길드전 데이터를 읽기만 한다
-  localStorage.setItem(SAVE_KEY,JSON.stringify(S));
+  localStorage.setItem(SAVE_KEY,JSON.stringify(stateForSave()));
   try{rsvCloudPush();}catch(_e){}
   const el=document.getElementById('save-msg');
   if(el){el.textContent='저장됨';setTimeout(()=>el.textContent='',2000);}
@@ -551,7 +584,7 @@ function doSave(){
 function qSave(){clearTimeout(saveT);saveT=setTimeout(doSave,1200);}
 function resetAll(){
   if(!confirm('모든 입력값 및 시뮬 결과가 초기화됩니다.(컬렉션 포함)'))return;
-  S=mkState();
+  S=mkState();S.reserveOwner=LOADED_OWNER;
   const chk=document.getElementById('chk-stat-only');
   if(chk)chk.checked=true;
   renderAcc();
@@ -3203,26 +3236,52 @@ function init(){
 document.addEventListener('DOMContentLoaded',function(){init();try{renderSpecView();}catch(e){}});
 
 /* 예비 정령 클라우드 동기화 — 로그인하면 같은 계정(+내 스펙 계정 프리셋)끼리 기기·브라우저가 달라도 같은 목록.
-   users.calc_settings['rsv:<저장키>:<프리셋>'] = {data:[...], t} (다른 계산기 값은 건드리지 않음) */
-function rsvCloudReady(){try{const u=getUser();return !!(u&&u.id&&typeof supabase==='function');}catch(e){return false;}}
-function rsvCloudKey(){const own=rsvOwnerKey(LS_PRE);return 'rsv:'+SAVE_KEY+':'+own.slice(own.indexOf(':')+1);}
-function rsvMetaKey(){return SAVE_KEY+'_rsvsync|'+rsvOwnerKey(LS_PRE);}
+   users.calc_settings['rsv:<저장키>:<프리셋>'] = {data:[...], t} (다른 계산기 값은 건드리지 않음)
+   프리셋은 '지금 활성'이 아니라 이 화면이 불러온 것(LOADED_OWNER) 기준 — 다른 탭에서 바꿔도 목록이 섞이지 않는다 */
+const rsvOwnerUser=o=>o.slice(0,o.indexOf(':'));
+function rsvOwner(){return LOADED_OWNER||rsvOwnerKey(LS_PRE);}
+function rsvCloudReady(){try{const u=getUser();return !!(u&&u.id&&typeof supabase==='function')&&rsvOwnerUser(rsvOwner())===rsvOwnerUser(rsvOwnerKey(LS_PRE));}catch(e){return false;}}
+function rsvCloudKey(){const own=rsvOwner();return 'rsv:'+SAVE_KEY+':'+own.slice(own.indexOf(':')+1);}
+function rsvMetaKey(){return SAVE_KEY+'_rsvsync|'+rsvOwner();}
 function rsvMeta(){try{return JSON.parse(localStorage.getItem(rsvMetaKey())||'null')||{t:0,h:''};}catch(e){return {t:0,h:''};}}
-function rsvHash(){return JSON.stringify((S.reserveSpirits||[]).map(r=>[r.uid,r.name||'',r.bonus||'',r.opts]));}
+function rsvHash(list=S.reserveSpirits){return JSON.stringify((list||[]).map(r=>[r.uid,r.name||'',r.bonus||'',r.opts]));}
 async function rsvCloudAll(){const u=getUser();const rows=await supabase('GET','users',null,'?id=eq.'+u.id+'&select=calc_settings');let v=rows&&rows[0]?rows[0].calc_settings:null;if(typeof v==='string'){try{v=JSON.parse(v||'{}');}catch(e){v={};}}return v&&typeof v==='object'?v:{};}
-let rsvPushT=null;
+let rsvPushT=null,rsvPushQ={},rsvPushU='';   // 올릴 목록과 그 주인(계정)
 function rsvCloudPush(){
   if(!rsvCloudReady())return;
   const h=rsvHash(),m=rsvMeta();if(h===m.h)return;      // 예비 정령이 안 바뀌었으면 업로드 안 함
-  const t=Date.now(),key=rsvCloudKey(),mk=rsvMetaKey(),data=JSON.parse(JSON.stringify(S.reserveSpirits||[]));
-  try{localStorage.setItem(mk,JSON.stringify({t,h}));}catch(e){}
+  const t=Date.now();
+  try{localStorage.setItem(rsvMetaKey(),JSON.stringify({t,h}));}catch(e){}
+  const me=rsvOwnerUser(rsvOwner());if(rsvPushU!==me){rsvPushQ={};rsvPushU=me;}
+  rsvPushQ[rsvCloudKey()]={data:JSON.parse(JSON.stringify(S.reserveSpirits||[])),t};   // 프리셋을 옮겨 다녀도 각자 자리에 올라가게 모아 둔다
   clearTimeout(rsvPushT);
-  rsvPushT=setTimeout(async()=>{try{const all=await rsvCloudAll();all[key]={data,t};await supabase('PATCH','users',{calc_settings:all},'?id=eq.'+getUser().id);}catch(e){console.warn('[rsv-cloud] save failed',e);}},1500);
+  rsvPushT=setTimeout(async()=>{
+    const q=rsvPushQ,u=getUser();rsvPushQ={};
+    if(!u||String(u.id)!==rsvPushU)return;              // 그 사이 로그아웃했거나 다른 계정이 됨
+    const up=async()=>{const all=await rsvCloudAll();Object.assign(all,q);await supabase('PATCH','users',{calc_settings:all},'?id=eq.'+u.id);};
+    try{await (typeof cloudLock==='function'?cloudLock(up):up());}
+    catch(e){rsvPushQ={...q,...rsvPushQ};console.warn('[rsv-cloud] save failed',e);}
+  },1500);
+}
+// 저장돼 있는 값에 예비 정령만 바꿔 넣는다 (이 화면이 들고 있는 드래곤이 옛날 것이어도 되돌리지 않게)
+function rsvStoreLocal(){
+  let cur=null;
+  try{cur=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(_e){}
+  localStorage.setItem(SAVE_KEY,JSON.stringify(cur?{...cur,reserveSpirits:S.reserveSpirits,reserveOwner:rsvOwner()}:S));
 }
 async function rsvCloudPull(){
-  if(!rsvCloudReady())return;
+  if(!rsvCloudReady()||presetMoved())return;            // 다른 탭에서 프리셋이 바뀌었으면 화면이 따라간 뒤에 맞춘다
+  const own=rsvOwner();
   try{
-    const e=(await rsvCloudAll())[rsvCloudKey()],m=rsvMeta();
+    const all=await rsvCloudAll();
+    if(own!==rsvOwner()||!rsvCloudReady()||presetMoved())return;
+    // 다른 탭에서 고친 목록이 저장돼 있으면 그걸 기준으로 (켜둔 화면의 옛날 목록을 클라우드에 올리지 않게)
+    let cur=null;try{cur=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(_e){}
+    if(!saveT&&cur&&cur.reserveOwner===own&&Array.isArray(cur.reserveSpirits)&&rsvHash(cur.reserveSpirits)!==rsvHash()){
+      S.reserveSpirits=cur.reserveSpirits;
+      try{renderReserveSpirits();}catch(_e){}
+    }
+    const e=all[rsvCloudKey()],m=rsvMeta();
     const localNew=rsvHash()!==m.h;                        // 이 기기에서 바뀜 (정령 배분 등 다른 페이지 포함)
     if(e&&Array.isArray(e.data)&&e.t>m.t){
       if(localNew){                                        // 양쪽 다 바뀜 → 합치기
@@ -3230,7 +3289,7 @@ async function rsvCloudPull(){
         S.reserveSpirits=e.data.concat((S.reserveSpirits||[]).filter(r=>r&&!have.has(r.uid)));
       }else S.reserveSpirits=e.data;
       const merged=localNew&&S.reserveSpirits.length>e.data.length;
-      try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));localStorage.setItem(rsvMetaKey(),JSON.stringify({t:e.t,h:merged?'':rsvHash()}));}catch(_e){}
+      try{(window.specSyncWrite||(f=>f()))(rsvStoreLocal);localStorage.setItem(rsvMetaKey(),JSON.stringify({t:e.t,h:merged?'':rsvHash()}));}catch(_e){}
       try{renderReserveSpirits();}catch(_e){}
       if(merged)rsvCloudPush();
     }else if(localNew){

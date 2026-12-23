@@ -13,7 +13,11 @@
   async function pull() {
     var u = typeof getUser === 'function' ? getUser() : null;
     if (!u || typeof supabase !== 'function') return false;
-    var rows = await supabase('GET', 'users', null, '?id=eq.' + u.id + '&select=spec_data');
+    var get = function () { return supabase('GET', 'users', null, '?id=eq.' + u.id + '&select=spec_data'); };
+    var rows = await (typeof cloudLock === 'function' ? cloudLock(get) : get());
+    /* 내 스펙에서 방금 고친 게 아직 올라가는 중이면 이 기기 것이 더 최신이다 */
+    var sending = rd(PRE + '_preset_unsent');
+    if (sending && Date.now() - sending.t < 180000) return false;
     var raw = rows && rows[0] && rows[0].spec_data;
     if (!raw) return false;
     if (typeof raw === 'string') raw = JSON.parse(raw);

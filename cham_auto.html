@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <link rel="stylesheet" href="./cham-access.css">
-<script src="./sb_config.js?v=20261126c"></script>
+<script src="./sb_config.js?v=20261224s"></script>
 <script src="./cham-access.js"></script>
 <script src="./dragons.js"></script>
 <script src="./cham-rules.js"></script>
@@ -757,7 +757,7 @@ let S=mkState();
 const PRESET_KEY=PRE+'_spec_presets';
 function user(){try{return (typeof getUser==='function')?getUser():null;}catch(e){return null;}}
 function canCloud(){return !!user()&&typeof supabase==='function';}
-function chamData(){return {rsv:S.rsv,anti:S.anti,gprio:S.gprio,minst:S.minst,teams:S.teams,spx:{mode:S.spx.mode,list:S.spx.list,target:S.spx.target,grade:S.spx.grade,own:S.spx.own},rounds:S.rounds,round:S.round,metric:S.metric,enc:S.enc,acc:S.acc,sim:S.sim};}
+function chamData(o=S){return {rsv:o.rsv,anti:o.anti,gprio:o.gprio,minst:o.minst,teams:o.teams,spx:{mode:o.spx.mode,list:o.spx.list,target:o.spx.target,grade:o.spx.grade,own:o.spx.own},rounds:o.rounds,round:o.round,metric:o.metric,enc:o.enc,acc:o.acc,sim:o.sim};}
 function applyCham(d){
   if(!d)return false;
   const base=mkState();
@@ -799,6 +799,19 @@ function setCloudStatus(t,c){
   if(t===L.saved||t===L.cloud_saved){clearTimeout(el._t);el._t=setTimeout(()=>el.textContent='',1800);}
 }
 let cloudT=null,cloudBusy=false,cloudAgain=false,BOOTING=true;
+// 이 화면이 불러온 프리셋과 계정. 다른 탭에서 프리셋을 바꿔도 여기서 고친 편성은 이 프리셋에 저장한다 (지금 활성 프리셋을 덮어쓰지 않게)
+let CHAM_ID=null,CHAM_UID='',CLOUD_AT=0,CHAM_SIG=null,CHAM_FAIL=false;   // CHAM_SIG = 클라우드에 있는 것과 같은 편성
+let CHAM_RAW=null;   // 이 탭이 마지막으로 읽거나 쓴 저장값 (다르면 다른 챔대 탭이 저장한 것)
+let CHAM_UP=false;   // 불러오고 보니 아직 못 올린 편성이라 다시 올려야 함
+let CHAM_OK=false;   // 화면에 있는 편성이 정말 이 프리셋 것인지 (클라우드를 못 불러오면 직전에 쓰던 다른 프리셋 편성일 수 있다)
+// 저장값에 누구의 어느 프리셋 편성인지(_own), 아직 클라우드에 못 올렸는지(_up)를 같이 적는다.
+// 고치고 바로 나가서 업로드가 끊겨도, 다음에 열 때 클라우드의 옛날 편성으로 되돌리지 않고 마저 올린다
+function chamOwn(id=CHAM_ID){return CHAM_UID+':'+id;}
+function chamStore(up){try{const r=JSON.stringify({...S,_own:CHAM_OK?chamOwn():S._own||'',_up:!!up&&CHAM_OK});localStorage.setItem(SAVE_KEY,r);CHAM_RAW=r;}catch(e){}}
+function chamUnsent(){return canCloud()&&!BOOTING&&JSON.stringify(chamData())!==CHAM_SIG;}
+function chamUid(){return String((user()||{}).id||'');}
+// 장비를 읽어 오는 프리셋(이 기기의 활성 프리셋)과 같은 편성을 쓴다. 이 기기에 프리셋 묶음이 없으면 클라우드 쪽 활성 프리셋
+function chamPreset(P){return rdLS(PRESET_KEY)?activePresetId():(P&&P.activeId)||'p1';}
 function cloudQueue(){
   if(!canCloud()||BOOTING)return;
   clearTimeout(cloudT);
@@ -807,41 +820,70 @@ function cloudQueue(){
 }
 async function cloudPush(){
   if (!await ChamAccess.requireAccess()) return;
-  cloudT=null;
-  if(!canCloud())return;
+  clearTimeout(cloudT);cloudT=null;
+  if(!canCloud()||CHAM_UID!==chamUid())return;   // 이 편성을 불러온 계정이 아니면 올리지 않는다
   if(cloudBusy){cloudAgain=true;return;}
+  const sig=JSON.stringify(chamData());
+  if(sig===CHAM_SIG){setCloudStatus(L.cloud_saved);return;}   // 고친 게 없으면 올리지 않는다
   cloudBusy=true;
-  try{
-    const u=user();
-    const rows=await supabase('GET','users',null,`?id=eq.${u.id}&select=spec_data`);
+  let reload=false;
+  try{await cloudLock(async()=>{   // 다른 탭이 받아서 올리는 중이면 끝난 뒤에 (서로 덮어쓰지 않게)
+    const u=user(),id=CHAM_ID,mine=JSON.parse(sig);
+    let rows,t0,n=0;
+    // 받아오다가 한참 멈춰 있었으면(폰 화면 꺼짐 등) 다시 받는다 — 그 사이 바뀐 내용을 옛날 걸로 되돌리지 않게
+    do{t0=Date.now();rows=await supabase('GET','users',null,`?id=eq.${u.id}&select=spec_data`);}while(Date.now()-t0>10000&&++n<3);
     let raw=rows&&rows[0]&&rows[0].spec_data;
     if(typeof raw==='string')raw=JSON.parse(raw);
     const P=(raw&&raw.v===2&&Array.isArray(raw.presets)&&raw.presets.length)?raw:{v:2,activeId:'p1',presets:[{id:'p1',name:IS_EN?'Default':'기본',data:raw||{}}]};
     P.cham=P.cham||{};
-    P.cham[P.activeId||activePresetId()]=chamData();
-    await supabase('PATCH','users',{spec_data:JSON.stringify(P)},`?id=eq.${u.id}`);
-    try{localStorage.setItem(PRESET_KEY,JSON.stringify(P));}catch(e){}
-    setCloudStatus(L.cloud_saved);
-  }catch(e){
+    if(!CHAM_OK&&P.cham[id||chamPreset(P)])reload=true;   // 처음에 못 불러온 상태 → 저장돼 있는 편성을 덮어쓰지 않고 먼저 불러온다
+    else{
+      P.cham[id||chamPreset(P)]=mine;
+      await supabase('PATCH','users',{spec_data:JSON.stringify(P)},`?id=eq.${u.id}`);
+      CLOUD_AT=Date.now();CHAM_SIG=sig;CHAM_FAIL=false;
+      if(!saveT&&JSON.stringify(chamData())===sig)chamStore(false);
+      // 이 기기의 프리셋 묶음은 건드리지 않는다 (통째로 바꾸면 이 기기에서 고른 프리셋이 뒤바뀐다). 내 스펙은 저장할 때 편성을 클라우드에서 받아 쓴다
+      setCloudStatus(L.cloud_saved);
+    }
+  });}catch(e){
     console.warn('[cham] cloud save failed',e);
+    CHAM_FAIL=true;
     setCloudStatus(L.cloud_fail,'var(--red)');
   }
   cloudBusy=false;
+  if(reload){cloudAgain=false;await chamReload();setCloudStatus(L.cloud_loaded);return;}
   if(cloudAgain){cloudAgain=false;cloudPush();}
 }
 async function cloudPull(){
   if (!await ChamAccess.requireAccess()) return;
   if(!canCloud())return false;
+  if(!CHAM_ID)CHAM_ID=chamPreset();
   try{
-    const u=user();
-    const rows=await supabase('GET','users',null,`?id=eq.${u.id}&select=spec_data`);
-    let raw=rows&&rows[0]&&rows[0].spec_data;
-    if(typeof raw==='string')raw=JSON.parse(raw);
-    if(!raw||!raw.cham)return false;
-    const id=raw.activeId||activePresetId();
-    if(!raw.cham[id])return false;
+    const u=user(),me=String(u.id),before=rdLS(SAVE_KEY);
+    const raw=await cloudLock(async()=>{
+      const rows=await supabase('GET','users',null,`?id=eq.${u.id}&select=spec_data`);
+      let r=rows&&rows[0]&&rows[0].spec_data;
+      if(typeof r==='string')r=JSON.parse(r);
+      // 다른 프리셋 편성을 고치고 바로 나가서 못 올린 게 있으면 그 프리셋 자리에 마저 올린다
+      const own=before&&before._up&&before.spx?String(before._own):'',was=own.slice(me.length+1);
+      if(r&&r.v===2&&own===me+':'+was&&was!==chamPreset(r)&&r.presets.some(x=>x.id===was)){
+        r.cham={...r.cham,[was]:chamData(before)};
+        await supabase('PATCH','users',{spec_data:JSON.stringify(r)},`?id=eq.${u.id}`);
+      }
+      return r;
+    });
+    CLOUD_AT=Date.now();CHAM_FAIL=false;CHAM_SIG=null;
+    const id=CHAM_ID=chamPreset(raw);CHAM_UID=me;CHAM_OK=true;
+    // 이 프리셋 편성을 이 기기에서 고치고 아직 못 올렸으면(또는 다른 탭이 막 올리는 중이면) 이 기기 것이 더 최신이다
+    const now=rdLS(SAVE_KEY),mine=x=>!!x&&x._up&&x._own===chamOwn();
+    if(now&&now._own===chamOwn()&&(mine(before)||mine(now))){
+      applyCham(now);CHAM_RAW=localStorage.getItem(SAVE_KEY);CHAM_UP=mine(now);
+      return true;
+    }
+    if(!raw||!raw.cham||!raw.cham[id])return false;
     applyCham(raw.cham[id]);
-    try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}
+    CHAM_SIG=JSON.stringify(chamData());
+    chamStore(false);
     return true;
   }catch(e){console.warn('[cham] cloud load failed',e);return false;}
 }
@@ -850,7 +892,9 @@ let saveT=null;
 function save(){
   clearTimeout(saveT);
   saveT=setTimeout(()=>{
-    try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));if(!BOOTING)setCloudStatus(canCloud()?L.cloud_saving:L.saved,canCloud()?'var(--dim)':'var(--green)');}catch(e){}
+    saveT=null;
+    chamStore(chamUnsent());
+    if(!BOOTING)setCloudStatus(canCloud()?L.cloud_saving:L.saved,canCloud()?'var(--dim)':'var(--green)');
     cloudQueue();
   },500);
 }
@@ -869,7 +913,9 @@ function accVariants(){
   SPEC.accCards.forEach(a=>{STATS.forEach(st=>out.push({...a,enc:st}));});
   return out;
 }
+let SPEC_SEEN=null;
 function loadSpec(){
+  SPEC_SEEN=localStorage.getItem(SPEC_KEY);
   const p=rd(SPEC_KEY)||{};
   SPEC={
     accCards:(p.accCards||[]).map((c,i)=>{
@@ -2985,8 +3031,28 @@ function spxInboxApply(){
   if(m){m.textContent=L.spx_inbox(n);m.style.display='';}
 }
 window.addEventListener('storage',e=>{if(e.key===SPX_INBOX_KEY&&!BOOTING)spxInboxApply();});
+// ── 수동 계산기에서 보낸 드래곤 받기 (클라우드 편성을 불러온 뒤에 합친다) ──
+const TEAM_INBOX_KEY=PRE+'_cham_team_inbox';
+function teamInboxApply(){
+  const a=rdLS(TEAM_INBOX_KEY);
+  if(!a||!Array.isArray(a.rows))return;
+  try{localStorage.removeItem(TEAM_INBOX_KEY);}catch(e){}
+  a.rows.forEach(({ti,en})=>{
+    const list=S.teams[ti];
+    if(!list||!en||!ATTRS.includes(en.attr)||list.some(q=>q.attr===en.attr&&q.name===en.name))return;
+    const base=mkEntry();
+    list.push({...base,...en,uid:en.uid||base.uid,sp:base.sp.map((o,i)=>({...o,...((en.sp||[])[i]||{})}))});
+    OPEN_ATTR[ti].add(en.attr);
+  });
+  if(a.buff)Object.assign(curBuff(),a.buff);
+  renderDragonTeams();renderSetting();renderSpecLine();save();
+}
+window.addEventListener('storage',e=>{if(e.key===TEAM_INBOX_KEY&&!BOOTING)teamInboxApply();});
 async function boot(){
-  if(!canCloud()){BOOTING=false;spxInboxApply();rsvInboxApply();return;}
+  CHAM_ID=chamPreset();CHAM_UID=chamUid();CHAM_RAW=localStorage.getItem(SAVE_KEY);
+  CHAM_OK=!canCloud()||S._own===chamOwn();
+  if(CHAM_OK&&!S._up)CHAM_SIG=JSON.stringify(chamData());
+  if(!canCloud()){BOOTING=false;spxInboxApply();rsvInboxApply();teamInboxApply();return;}
   {
     setCloudStatus(L.cloud_loading,'var(--dim)');
     const ok=await cloudPull();
@@ -2998,7 +3064,8 @@ async function boot(){
     if(S.page==='spx')renderSpx();
   }
   BOOTING=false;
-  spxInboxApply();rsvInboxApply();
+  if(CHAM_UP){CHAM_UP=false;cloudQueue();}
+  spxInboxApply();rsvInboxApply();teamInboxApply();
   const rb=document.getElementById('cloud-refresh');
   if(rb&&canCloud()){rb.textContent=L.cloud_refresh;rb.style.display='';}
 }
@@ -3007,17 +3074,90 @@ async function cloudRefresh(btn){
   if(cloudT||cloudBusy){if(!confirm(L.cloud_refresh_confirm))return;}
   btn.disabled=true;
   clearTimeout(cloudT);cloudT=null;
+  const ok=await chamReload();
+  setCloudStatus(ok?L.cloud_loaded:L.cloud_none,ok?'var(--green)':'var(--dim)');
+  btn.disabled=false;
+}
+// 클라우드에서 이 프리셋 편성을 받아 화면을 다시 그린다
+async function chamReload(quiet){   // quiet: 달라진 게 있을 때만 다시 그린다
   BOOTING=true;
-  setCloudStatus(L.cloud_loading,'var(--dim)');
-  const ok=await cloudPull();
-  OPEN_CARD.clear();
+  if(!quiet)setCloudStatus(L.cloud_loading,'var(--dim)');
+  try{
+    const before=JSON.stringify(chamData()),ok=await cloudPull();
+    if(quiet&&JSON.stringify(chamData())===before)return ok;
+    OPEN_CARD.clear();
+    chamRender();
+    return ok;
+  }finally{BOOTING=false;if(CHAM_UP){CHAM_UP=false;cloudQueue();}}
+}
+function chamRender(){
   [0,1,2].forEach(ti=>S.teams[ti].forEach(en=>OPEN_ATTR[ti].add(en.attr)));
-  loadSpec();renderDragonTeams();renderSetting();renderSpecLine();
+  loadSpec();renderDragonTeams();renderSetting();chamDraw();
+}
+function chamDraw(){
+  loadSpec();renderSpecLine();
   if(S.page==='sim')renderSim();
   if(S.page==='spx')renderSpx();
-  setCloudStatus(ok?L.cloud_loaded:L.cloud_none,ok?'var(--green)':'var(--dim)');
-  BOOTING=false;btn.disabled=false;
 }
+// ── 다른 탭·기기에서 바뀐 것 따라가기 ────────────────────────
+// 다른 탭에서 프리셋을 바꾸면 이 화면도 그 프리셋의 편성·장비로 맞춘다. 여기서 고치던 것은 원래 프리셋에 먼저 저장한다.
+let FOLLOW_T=null,CALC_N=0,CHAM_NOTE='';
+['run','spxRun','advise'].forEach(k=>{   // 계산 중에는 편성을 바꾸지 않게 표시해 둔다
+  const f=window[k];
+  if(typeof f==='function')window[k]=async function(){CALC_N++;try{return await f.apply(this,arguments);}finally{CALC_N--;}};
+});
+function chamToast(msg){
+  const t=document.createElement('div');t.textContent=msg;
+  t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);max-width:90vw;background:var(--gold);color:#0a0c18;padding:10px 20px;border-radius:8px;font-weight:800;font-size:13px;z-index:9999;text-align:center;pointer-events:none';
+  document.body.appendChild(t);setTimeout(()=>t.remove(),3000);
+}
+function chamTell(msg){if(document.visibilityState==='hidden')CHAM_NOTE=msg;else chamToast(msg);}
+async function chamFollow(back){
+  clearTimeout(FOLLOW_T);FOLLOW_T=null;
+  const uid=chamUid(),moved=()=>(!!rdLS(PRESET_KEY)&&activePresetId()!==CHAM_ID)||(!!chamUid()&&chamUid()!==CHAM_UID);
+  const old=!!back&&canCloud()&&!saveT&&!cloudT&&!CHAM_FAIL&&Date.now()-CLOUD_AT>60000;   // 한참 만에 돌아옴 → 다른 기기에서 바뀌었는지 본다
+  const gear=localStorage.getItem(SPEC_KEY)!==SPEC_SEEN,other=!saveT&&localStorage.getItem(SAVE_KEY)!==CHAM_RAW;   // 장비 / 같은 편성을 다른 챔대 탭에서 고침
+  if(!moved()&&!old&&!gear&&!other)return;
+  if(BOOTING||CALC_N||cloudBusy){FOLLOW_T=setTimeout(()=>chamFollow(back),400);return;}
+  const mv=moved();
+  if(!mv&&other){
+    const before=JSON.stringify(chamData());
+    const d=rdLS(SAVE_KEY);
+    CHAM_RAW=localStorage.getItem(SAVE_KEY);
+    if(d&&(!d._own||d._own===chamOwn()))applyCham(d);
+    const now=JSON.stringify(chamData());
+    if(now!==before){chamRender();if(!cloudT)CHAM_SIG=now;}   // 올리는 건 고친 탭이 한다
+  }
+  if(mv||old){
+    const before=JSON.stringify(chamData());
+    if(canCloud()){
+      if(mv&&(saveT||cloudT||CHAM_FAIL)){clearTimeout(saveT);saveT=null;await cloudPush();}   // CHAM_ID(원래 프리셋)에 올라간다
+      await chamReload(!mv);
+      if(mv)setCloudStatus('');
+      if(moved()){FOLLOW_T=setTimeout(()=>chamFollow(back),5000);return;}   // 못 불러왔으면 원래 프리셋인 채로 두고 다시 시도
+    }else{CHAM_ID=chamPreset();CHAM_UID=uid;chamDraw();}
+    const changed=JSON.stringify(chamData())!==before;
+    if(mv||changed){
+      // 이전 편성으로 계산한 결과는 지운다 (적용·되돌리기를 누르면 다른 프리셋에 들어가므로)
+      LAST_BEST=SPX_LAST=SPX_UNDO=RSV_LAST=null;
+      ['result','advice','rsv-result','spx-result'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='';});
+    }
+    if(mv){
+      const P=rdLS(PRESET_KEY),x=P&&(P.presets||[]).find(q=>q.id===CHAM_ID);
+      chamTell((IS_EN?'Preset changed in another tab':'다른 탭에서 바꾼 프리셋으로 맞췄어요')+(x?' · '+x.name:''));
+    }else if(changed)chamTell(IS_EN?'Loaded changes made on another device':'다른 기기에서 바꾼 내용을 불러왔어요');
+  }else if(gear)chamDraw();
+}
+function chamLeave(){   // 다른 탭·앱으로 넘어가기 전에 바로 저장
+  if(BOOTING||!(saveT||cloudT||CHAM_FAIL))return;
+  if(saveT){clearTimeout(saveT);saveT=null;chamStore(chamUnsent());}
+  if(canCloud())cloudPush();
+}
+function chamBack(){chamFollow(true);if(CHAM_NOTE){chamToast(CHAM_NOTE);CHAM_NOTE='';}}
+window.addEventListener('storage',e=>{if(e.key===null||[PRESET_KEY,SPEC_KEY,SAVE_KEY,'community_user'].includes(e.key)){clearTimeout(FOLLOW_T);FOLLOW_T=setTimeout(chamFollow,100);}});
+document.addEventListener('visibilitychange',()=>{document.visibilityState==='hidden'?chamLeave():chamBack();});
+window.addEventListener('pagehide',chamLeave);
+window.addEventListener('pageshow',e=>{if(e.persisted)chamBack();});
 document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('t-spx-add').textContent='＋ '+L.spx_add;
   document.getElementById('t-spx-note').textContent=L.spx_note;
@@ -3061,7 +3201,7 @@ if (!globalThis.DV1_DRAGON_VIEWS) throw new Error("드래곤 데이터 로드 �
 <script src="./my-shot-data.js"></script>
 <script src="./my-shot-engine.js"></script>
 <script src="./cham-spx-shot.js"></script>
-<script src="./cham-spec-sync.js"></script>
+<script src="./cham-spec-sync.js?v=20261224s"></script>
 <script>
 if (!globalThis.DV1_DRAGON_VIEWS) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
 

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>설문 결과 - 어드민</title>
+<link id="theme-css" rel="stylesheet" href="./theme-dark.css">
+<link rel="stylesheet" href="./ui.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<script src="./sb_config.js?v=20261126c"></script>
+<script src="./cham-access.js"></script>
+<style>
+.sr{max-width:800px;margin:0 auto}
+.sr-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.sr-top b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.sr-top span{font-size:13px;color:var(--text2)}
+.sr-top button{margin-left:auto;min-height:36px;padding:0 14px;border:1px solid var(--border3);border-radius:8px;background:var(--bg2);color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.sr-top button:hover{border-color:var(--accent)}
+.sr-q{margin-bottom:14px;padding:18px 20px;border:1px solid var(--border);border-radius:10px;background:var(--bg2)}
+.sr-q h2{margin-bottom:14px;font-size:15px;font-weight:700;line-height:1.5;word-break:keep-all}
+.sr-q h2 small{margin-left:6px;font-size:12px;font-weight:500;color:var(--text3)}
+.sr-r{display:grid;grid-template-columns:190px 1fr 92px;align-items:center;gap:12px;padding:5px 0;font-size:13px}
+.sr-r .bar{height:14px;border-radius:4px;background:var(--bg3);overflow:hidden}
+.sr-r .bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.sr-r .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sr-r .n small{margin-left:4px;font-size:12px;color:var(--text3)}
+.sr-r.zero{color:var(--text3)}
+.sr-h{margin:14px 0 2px;font-size:12px;font-weight:600;color:var(--text2)}
+.sr-l{list-style:none;margin:0;padding:0}
+.sr-l li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--border2);font-size:14px;line-height:1.6}
+.sr-l li:first-child{border-top:0}
+.sr-l .no{flex:0 0 44px;font-size:12px;line-height:1.9;color:var(--text3);font-variant-numeric:tabular-nums}
+.sr-l .tx{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sr-none{padding:6px 0;font-size:13px;color:var(--text3)}
+.sr-msg{padding:48px 0;text-align:center;font-size:14px;color:var(--text2)}
+@media(max-width:600px){
+  .sr-q{padding:16px}
+  .sr-r{grid-template-columns:1fr auto;gap:4px 12px;padding:7px 0}
+  .sr-r .bar{grid-column:1/-1;grid-row:2;height:10px}
+}
+</style>
+</head>
+<body class="u">
+<div class="u-app">
+<main class="u-wrap">
+<div class="sr" id="sr"><div class="sr-msg">불러오는 중...</div></div>
+<script src="./survey.js?v=20261223e"></script>
+<script>'use strict';
+const box=document.getElementById('sr');
+const {ID,ETC,QS}=DBSurvey;
+async function fetchAll(){
+  const all=[],N=1000;
+  for(let off=0;;off+=N){
+    const r=await supabase('GET','survey_responses',null,`?survey=eq.${ID}&is_test=is.false&select=id,no,answers&order=id.asc&limit=${N}&offset=${off}`);
+    all.push(...(r||[]));
+    if(!r||r.length<N)return all;
+  }
+}
+function list(items){
+  return `<ul class="sr-l">${items.map(i=>`<li><span class="no">${dbEsc(i.no)}번째</span><span class="tx">${dbEsc(i.t)}</span></li>`).join('')}</ul>`;
+}
+const texts=(rows,get)=>rows.map(r=>({no:r.no,t:String(get(r.answers||{})||'').trim()})).filter(i=>i.t).reverse();
+function choice(q,rows){
+  const cnt=new Map(q.o.map(o=>[o,0]));
+  rows.forEach(r=>{const p=((r.answers||{})[q.id]||{}).pick;
+    if(Array.isArray(p))new Set(p).forEach(o=>cnt.set(o,(cnt.get(o)||0)+1));});
+  const arr=[...cnt].sort((a,b)=>(a[0]===ETC)-(b[0]===ETC)||b[1]-a[1]);
+  const etc=texts(rows,a=>(a[q.id]||{}).etc);
+  return arr.map(([o,n])=>{const p=rows.length?n/rows.length*100:0;
+    return `<div class="sr-r${n?'':' zero'}"><span>${dbEsc(o)}</span><div class="bar"><i style="width:${p}%"></i></div><span class="n">${n}명<small>${Math.round(p)}%</small></span></div>`;}).join('')
+    +(etc.length?`<div class="sr-h">기타로 쓴 내용</div>${list(etc)}`:'');
+}
+function render(rows){
+  box.innerHTML=`<div class="sr-top"><div><b>${rows.length.toLocaleString()}명</b> <span>참여</span></div><button type="button" id="sr-re">새로고침</button></div>`
+    +QS.map((q,i)=>{
+      const t=q.multi?null:texts(rows,a=>a[q.id]);
+      return `<section class="sr-q"><h2>${i+1}. ${dbEsc(q.t)}<small>${q.multi?'여러 개 선택':t.length+'개'}</small></h2>${q.multi?choice(q,rows):t.length?list(t):'<div class="sr-none">아직 답변이 없어요.</div>'}</section>`;
+    }).join('');
+  document.getElementById('sr-re').onclick=load;
+}
+async function load(){
+  const b=document.getElementById('sr-re');if(b){b.disabled=true;b.textContent='불러오는 중...';}
+  try{
+    if(!await ChamAccess.isAdmin()){box.innerHTML='<div class="sr-msg">관리자만 볼 수 있어요.</div>';return;}
+    render(await fetchAll());
+  }catch(e){
+    box.innerHTML=`<div class="sr-msg">불러오지 못했어요. (${dbEsc(e.message)})<br><br><button type="button" class="u-btn" onclick="load()">다시 시도</button></div>`;
+  }
+}
+load();
+</script>
+<script>(function(){var link=document.getElementById('theme-css');if(!link)return;var sync=function(){var c=document.getElementById('custom-theme-style');if(c&&c.textContent&&c.textContent.length>0){document.documentElement.removeAttribute('data-theme');return;}var m=String(link.href||'').match(/theme-(dark|light|beige)\.css/);document.documentElement.setAttribute('data-theme',m?m[1]:'dark');};sync();new MutationObserver(sync).observe(link,{attributes:true,attributeFilter:['href']});new MutationObserver(sync).observe(document.head,{childList:true,subtree:true,characterData:true});})();
+</script>
+</main>
+</div>
+<script src="./ui.js"></script>
+<script>UI.shell({page:'admin_survey',title:'설문 결과',sub:'메인 화면 설문조사'});</script>
+</body>
+</html>

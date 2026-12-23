@@ -18,6 +18,7 @@
     {id:'q4',t:'다음에 뭐가 나오면 제일 좋을까요?',ph:'있으면 좋겠는 기능을 자유롭게 적어주세요'},
     {id:'q5',t:'하고 싶은 말이나 버그 제보',ph:'버그는 어느 페이지에서 생겼는지도 적어주시면 좋아요'}
   ];
+  w.DBSurvey={ID,ETC,QS};   // 결과 페이지(admin_survey.html)도 같은 질문 목록을 쓴다
   const CSS=`
 .sv-open{position:absolute;right:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;background:none;border:0;color:var(--text);cursor:pointer;font-family:inherit}
 .sv-open img{width:132px;height:auto;display:block;transition:transform .2s}

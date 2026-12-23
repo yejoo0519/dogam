@@ -325,7 +325,7 @@ const dexStatMap = {
 381: { hp:[239,10], atk:[24,4], def:[23,4] }, // 칼라빈카 / Kalavinka
 382: { hp:[147,14], atk:[49,4], def:[22,3] }, // 직소 드래곤 / Jigsaw Dragon
 385: { hp:[221,10], atk:[59,4], def:[24,3] }, // 렉몰 리버스 / Rekmall Reverse
-386: { hp:[206,12], atk:[53,4], def:[21,3] }, // 앳지버 / Edgever
+386: { hp:[206,12], atk:[53,4], def:[21,3] }, // 엣지버 / Edgever
 387: { hp:[243,11], atk:[27,3], def:[42,4] }, // 센투라 / Centura
 388: { hp:[187,9], atk:[39,4], def:[28,4] }, // 아프리트 / Afrit
 389: { hp:[203,11], atk:[40,4], def:[44,3] }, // 에트왈 드래곤 / Etoile Dragon

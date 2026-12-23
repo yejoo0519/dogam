@@ -514,7 +514,7 @@ const AW_ROWS=DB.records.filter(r=>r.stages.awakening&&AW_BASE[r.type]).map(r=>(
   ko:r.name.ko,did:r.id,elem:r.element,type:r.type,aliases:r.aliases.ko||[]}));
 const KINDS={aw:'각성',reg:'초월',ss:'중립'};
 // 예전 '초월 · 성체' 저장값 중 초월이 없는 드래곤 → 중립(성체 버전)
-const migKind=q=>{if(q&&q.kind==='reg'&&q.name&&!REG_ROWS.some(d=>d.ko===q.name&&d.elem===q.attr)){q.kind='ss';q.ssLv=45;}return q;};
+const migKind=q=>{if(q&&q.name==='앳지버')q.name='엣지버';if(q&&q.kind==='reg'&&q.name&&!REG_ROWS.some(d=>d.ko===q.name&&d.elem===q.attr)){q.kind='ss';q.ssLv=45;}return q;};
 
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -38283,15 +38283,15 @@
       },
     },
 
-    // 386 앳지버
+    // 386 엣지버
     {
       id: 386,
       name: {
-        ko: "앳지버",
+        ko: "엣지버",
         en: "Edgever",
       },
       aliases: {
-        ko: [],
+        ko: ["앳지버"],
       },
       element: "악몽",
       type: "중립",
@@ -38330,7 +38330,7 @@
       },
       rankingProfiles: [
         {
-          name: "앳지버",
+          name: "엣지버",
           element: "악몽",
           skill: null,
           statsRef: "regular",

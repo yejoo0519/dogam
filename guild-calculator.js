@@ -325,7 +325,9 @@ const FALLBACK_GEM_LV=36;
 const FALLBACK_GEM_COUNT=999;
 // 뉴비 모드 부가 옵션: 35·36젬 포함 (모자라면 34젬)
 const LOW_GEM_KEY='dv1_noob_lowgem';
-function lowGemOn(){if(GUILD_MODE!=='noob')return false;try{return localStorage.getItem(LOW_GEM_KEY)==='1';}catch(e){return false;}}
+// 오리지널 길드전: 내 스펙에서 '뉴비용 젬'을 켠 사람은 35·36젬 보유량을 쓰고 모자라면 34젬으로 채움
+const SPEC_LOW_GEM_KEY='dv1_spec_lowgem';
+function lowGemOn(){try{if(GUILD_MODE==='noob')return localStorage.getItem(LOW_GEM_KEY)==='1';if(location.pathname.endsWith('/pvp.html'))return localStorage.getItem(SPEC_LOW_GEM_KEY)==='1';}catch(e){}return false;}
 function ownGemLvs(){return lowGemOn()?[35,36,37,38,39,40]:[37,38,39,40];}
 function fallbackGemLv(){return lowGemOn()?34:FALLBACK_GEM_LV;}
 

@@ -1,0 +1,31 @@
+/* guild-draw.css — 길드 뽑기(메달 상점) 시뮬 (sim-luck.css의 .lk-* 스테이지 위에 덧씀) */
+.gd-stage button,.gd-stage a{position:absolute;padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit}
+.gd-tab{left:31.2px;width:203px;height:63px}
+.gd-tab img{width:100%;height:100%}
+.gd-tab img.on,.gd-tab.on img.off{display:none}
+.gd-tab.on img.on{display:block}
+.gd-buy{top:348.9px;width:174px;height:80px;transition:transform .08s}
+.gd-buy:active,.gd-btn:active{transform:scale(.96)}
+.gd-buy img{position:absolute;inset:0;width:100%;height:100%}
+.gd-buy img.t{inset:auto;left:50%;top:7.1px;width:auto;height:auto;transform:translateX(-50%)}
+.gd-buy img.m{inset:auto;left:15.4px;top:33.2px;width:33px;height:34px}
+.gd-buy span{position:absolute;left:47px;width:100px;top:35.6px;height:30px;display:flex;align-items:center;justify-content:center;font-size:22px;
+  text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 -1.5px 0 #000,0 1.5px 0 #000,-1.5px 0 0 #000,1.5px 0 0 #000}
+.gd-x{left:750.2px;top:44.9px;width:50px;height:52px}
+
+/* 결과 */
+.gd-res{position:absolute;inset:0;background:rgba(0,0,0,.7);z-index:3}
+.gd-res[hidden]{display:none}
+.gd-cell{position:absolute;width:0;height:0}
+.gd-cell img{position:absolute;max-width:none}
+.gd-tile{left:-53.5px;top:-52px;width:107px;height:104px;z-index:1}
+.gd-item{left:-27.5px;top:-27.5px;width:55px;height:55px;object-fit:contain;z-index:2}
+.gd-item.s{left:-22.5px;top:-22.5px;width:45px;height:45px}
+.gd-cell b{position:absolute;right:-25.5px;top:10.5px;height:18px;line-height:18px;font-weight:400;font-size:15.5px;white-space:nowrap;z-index:3;
+  text-shadow:0 0 2px #000a,0 1px 1px #0008}
+.gd-cell img.gd-glow{left:-96px;top:-96px;width:192px;height:192px;z-index:0;animation:gd-pulse 1.4s ease-in-out infinite}
+@keyframes gd-pulse{50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.gd-cell img.gd-glow{animation:none}}
+.gd-btn{top:390.2px;width:120px;height:40px;z-index:4;transition:transform .08s}
+.gd-btn img{position:absolute;inset:0;width:100%;height:100%}
+.gd-rare{color:#e879f9;font-weight:700}

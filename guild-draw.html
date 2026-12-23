@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>길드 뽑기 시뮬</title>
+<link id="theme-css" rel="stylesheet" href="./theme-dark.css">
+<link rel="stylesheet" href="./ui.css">
+<link rel="stylesheet" href="./spirit-sim.css?v=20261206p">
+<link rel="stylesheet" href="./sim-luck.css?v=20261209a">
+<link rel="stylesheet" href="./guild-draw.css?v=20261224b">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./theme.js"></script>
+<script src="./sb_config.js?v=20261126c"></script>
+<script src="./cham-access.js"></script>
+</head>
+<body class="u">
+<div class="u-app">
+<main class="u-wrap">
+  <div class="u-page-t"><h1>길드 뽑기 시뮬</h1><span class="s">메달 상점</span></div>
+
+  <div class="sp-noaccess" id="sp-noaccess" hidden>관리자만 볼 수 있는 페이지입니다.</div>
+
+  <div id="lb-main" class="lb lb-wide" hidden>
+    <p class="lb-draft" id="gd-draft" hidden>초안 · 관리자에게만 보임 · 확률표는 12/16 업데이트 전 기준 (스킬 강화석·변환석 없음)</p>
+    <div class="lk-wrap" id="gd-wrap"><div class="lk-stage gd-stage" id="gd-stage">
+      <img class="lk-abs" src="./assets/guild-draw/bg.webp" style="left:0px;top:0px;width:800px;height:480px" alt="">
+      <img class="lk-abs" src="./assets/guild-draw/panel.webp" style="left:14.5px;top:56px;width:771px;height:413px" alt="">
+      <img class="lk-abs" src="./assets/guild-draw/title.webp" style="left:280px;top:60.9px;width:240px;height:53px" alt="">
+      <img class="lk-abs" src="./assets/guild-draw/inner.webp" style="left:247.6px;top:120.3px;width:514px;height:324px" alt="">
+      <button class="gd-tab on" style="top:119px" type="button" aria-pressed="true"><img class="on" src="./assets/guild-draw/tab1_on.webp" alt="길드 뽑기 [샤흐]"><img class="off" src="./assets/guild-draw/tab1_off.webp" alt=""></button>
+      <button class="gd-tab" style="top:185.5px" type="button" aria-pressed="false"><img class="on" src="./assets/guild-draw/tab2_on.webp" alt="길드 뽑기 [바르그]"><img class="off" src="./assets/guild-draw/tab2_off.webp" alt=""></button>
+      <button class="gd-tab" style="top:252.0px" type="button" aria-pressed="false"><img class="on" src="./assets/guild-draw/tab3_on.webp" alt="길드 뽑기 [마그나스]"><img class="off" src="./assets/guild-draw/tab3_off.webp" alt=""></button>
+      <img class="lk-abs" id="gd-banner" src="./assets/guild-draw/banner1.webp" style="left:260.9px;top:130.8px;width:488px;height:204px" alt="">
+      <button class="gd-buy" data-n="1" style="left:304px" type="button" aria-label="1회 뽑기"><img src="./assets/guild-draw/bt1.webp" alt=""><img class="t" src="./assets/guild-draw/txt1.webp" alt=""><img class="m" src="./assets/guild-draw/medal.webp" alt=""><span>100</span></button>
+      <button class="gd-buy" data-n="10" style="left:533.7px" type="button" aria-label="10회 뽑기"><img src="./assets/guild-draw/bt10.webp" alt=""><img class="t" src="./assets/guild-draw/txt10.webp" alt=""><img class="m" src="./assets/guild-draw/medal.webp" alt=""><span>1000</span></button>
+      <a class="gd-x" href="./index.html" aria-label="닫기"><img src="./assets/guild-draw/exit.webp" alt=""></a>
+
+      <div class="gd-res" id="gd-res" hidden>
+        <img class="lk-abs" src="./assets/guild-draw/reward.webp" style="left:257.8px;top:20.9px;width:285px;height:84px" alt="">
+        <div id="gd-grid"></div>
+        <button class="gd-btn" id="gd-again" style="left:220px" type="button" aria-label="계속 뽑기"><img src="./assets/guild-draw/bt_go.webp" alt=""><img src="./assets/guild-draw/txt_go.webp" alt=""></button>
+        <button class="gd-btn" id="gd-stop" style="left:460px" type="button" aria-label="그만 뽑기"><img src="./assets/guild-draw/bt_stop.webp" alt=""><img src="./assets/guild-draw/txt_stop.webp" alt=""></button>
+      </div>
+    </div></div>
+
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label">뽑기 횟수</div><div class="stat-value" id="gd-count">0회</div></div>
+      <div class="stat-card"><div class="stat-label">사용 메달</div><div class="stat-value" id="gd-cost">0개</div></div>
+    </div>
+    <div class="history-title">최근 뽑기 기록</div>
+    <div class="history-list" id="gd-history"></div>
+    <button class="reset-btn" id="gd-reset" type="button">초기화</button>
+  </div>
+</main>
+</div>
+<script src="./guild-draw-data.js?v=20261224a"></script>
+<script src="./guild-draw.js?v=20261224b"></script>
+<script>
+(async function () {
+  var ok = GUILD_DRAW.ready;
+  if (!ok) {
+    try { ok = !!(typeof getUser === 'function' && getUser()) && await ChamAccess.isAdmin(); } catch (_) {}
+    if (!ok) { document.getElementById('sp-noaccess').hidden = false; return; }
+    var dr = document.getElementById('gd-draft'); if (dr) dr.hidden = false;
+  }
+  document.getElementById('lb-main').hidden = false;
+  window.dispatchEvent(new Event('resize'));
+})();
+</script>
+<script src="./ui.js"></script>
+<script>UI.shell({page:'guild-draw',title:'길드 뽑기 시뮬',sub:'뽑기 시뮬레이터'});</script>
+</body>
+</html>

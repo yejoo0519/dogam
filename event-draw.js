@@ -37,7 +37,7 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
   }
   function renderVers() {
     $('ed-ver').innerHTML = ev.versions.map(function (v) {
-      return '<button class="u-btn' + (v === ver ? ' on' : '') + '" data-ver="' + v.key + '">' + v.year + '</button>';
+      return '<button class="u-btn' + (v === ver ? ' on' : '') + '" data-ver="' + v.key + '">' + esc(v.label || v.year) + '</button>';
     }).join('');
     $('ed-src').innerHTML = esc(ver.title) + (ver.notice ? ' · <a href="https://www.dragonvillage.net/notice/' + ver.notice + '" target="_blank" rel="noopener">공지 확률표</a>' : '');
   }

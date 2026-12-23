@@ -20,7 +20,7 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
     for (i = 0; i < pool.length; i++) { r -= pool[i][2]; if (r < 0) return pool[i]; }
     return pool[pool.length - 1];
   }
-  function fresh() { return { own: { N: 0, H: 0, B: 0 }, used: 0, gotH: 0, gotB: 0, lv: 0, acc: [], stop: false, ok: false, lastIt: null, tries: 0, ten: 0, hist: [] }; }
+  function fresh() { return { own: { N: 0, H: 0, B: 0 }, used: 0, gotH: 0, gotB: 0, lv: 0, acc: [], stop: false, ok: false, lastIt: null, tries: 0, ten: 0, bOpen: 0, l10: 0, hist: [] }; }
   function icon(name, cls) {
     var src = IMG[name];
     return src ? '<img class="' + (cls || 'es-ic') + '" src="' + __DVR + src + '" alt="">' : '<span class="' + (cls || 'es-ic') + ' es-noimg">' + esc(name) + '</span>';
@@ -52,6 +52,7 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
     $('es-stage').className = 'es es-' + ev.id;
     $('es-stage').innerHTML = STAGE[ev.id]() + mainHTML() + '<div class="es-toast" id="es-toast"></div><div class="es-pop" id="es-pop" hidden></div>';
     $('ed-tierbtn').hidden = ev.kind !== 'tier';
+    $('ed-lvbtn').hidden = ev.kind === 'tier';
     update();
   }
 
@@ -166,6 +167,7 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
         ver.H.forEach(function (pool, li) { var it = roll(pool); got.push(it); if (li === 0 && it === pool[0]) { st.own.B++; st.gotB++; } });
       } else {
         if (!gm) st.own.B--;
+        st.bOpen++;
         got.push(roll(ver.B));
       }
     }
@@ -178,17 +180,18 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
   }
 
   /* ── 복주머니·포춘 쿠키 ── */
-  function tryLevel() {
+  function tryLevel(quiet) {
     if ($('ed-last').checked) {
-      st.tries++; st.ten++;
+      st.tries++; st.ten++; st.l10++;
       var it0 = roll(ver.L[9]);
       st.hist.unshift({ tag: 'Lv.10', it: it0 });
       st.ok = true; st.lastIt = it0;
-      toast(it0[0] + qty(it0));
-      update(); return;
+      if (!quiet) { toast(it0[0] + qty(it0)); update(); }
+      return it0;
     }
     if (st.lv >= 10) return;
     st.tries++;
+    if (st.lv === 9) st.l10++;
     var p = ver.succ[st.lv];
     if (Math.random() * 100 < p) {
       var it = roll(ver.L[st.lv]);
@@ -196,19 +199,37 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
       st.acc.push({ lv: st.lv, it: it });
       if (st.lv === 10) st.ten++;
       st.ok = true;
-      toast(it[0] + qty(it));
+      if (!quiet) toast(it[0] + qty(it));
     } else if (st.lv >= 7) {
       st.ok = false;
-      toast('Lv.' + (st.lv + 1) + ' 개봉 실패! 누적된 보상이 모두 사라졌습니다.');
+      if (!quiet) toast('Lv.' + (st.lv + 1) + ' 개봉 실패! 누적된 보상이 모두 사라졌습니다.');
       st.acc = []; st.lv = 0;
     } else {
       // Lv7 이하 실패: 모은 보상은 바로 받고 Lv.1부터 다시
       st.ok = false;
       var n = st.acc.length;
       st.acc.forEach(function (a) { st.hist.unshift({ tag: 'Lv.' + a.lv, it: a.it }); });
-      toast('Lv.' + (st.lv + 1) + ' 개봉 실패!' + (n ? ' 누적 보상 ' + n + '개 수령' : ''));
+      if (!quiet) toast('Lv.' + (st.lv + 1) + ' 개봉 실패!' + (n ? ' 누적 보상 ' + n + '개 수령' : ''));
       st.acc = []; st.lv = 0;
     }
+    if (!quiet) update();
+  }
+  // 10회 열기: 최대 단계만 열기면 10단계 보상 10개, 아니면 10번 연속 시도
+  function tryLevel10() {
+    if ($('ed-last').checked) {
+      var got = [];
+      for (var k = 0; k < 10; k++) got.push(tryLevel(true));
+      popup(merge(got), { again: false });
+      update(); return;
+    }
+    var ok = 0, fail = 0, lost = 0, n = 0;
+    for (var i = 0; i < 10 && st.lv < 10; i++) {
+      var before = st.lv, had = st.acc.length;
+      tryLevel(true); n++;
+      if (st.lv > before) ok++;
+      else { fail++; if (before >= 7) lost += had; }
+    }
+    toast(n + '회 열기 · 성공 ' + ok + ' · 실패 ' + fail + (lost ? ' (보상 ' + lost + '개 소멸)' : '') + ' · 현재 Lv.' + st.lv);
     update();
   }
   function takeLevel() {
@@ -234,6 +255,7 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
       document.querySelectorAll('#ed-ctl [data-open="B"]').forEach(function (b) { b.disabled = !gm && !st.own.B; });
       $('ed-s1l').textContent = '사용한 ' + TIER_NAME[ev.id][0]; $('ed-s1').textContent = st.used.toLocaleString() + '개';
       $('ed-s2l').textContent = '고급 / 최고급 획득'; $('ed-s2').textContent = st.gotH + ' / ' + st.gotB;
+      $('ed-s3l').textContent = '최고급 개봉'; $('ed-s3').textContent = st.bOpen.toLocaleString() + '회';
     } else {
       var lastL = $('ed-last').checked;
       var nx = lastL ? 10 : Math.min(st.lv + 1, 10);
@@ -250,6 +272,7 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
       $('es-acc').innerHTML = (lastL ? (st.lastIt ? [{ lv: 10, it: st.lastIt }] : []) : st.acc).map(function (a) { return '<span title="Lv.' + a.lv + ' ' + esc(a.it[0]) + qty(a.it) + '">' + icon(a.it[0]) + '</span>'; }).join('');
       $('ed-s1l').textContent = '열기 시도'; $('ed-s1').textContent = st.tries.toLocaleString() + '회';
       $('ed-s2l').textContent = 'Lv.10 달성'; $('ed-s2').textContent = st.ten + '회';
+      $('ed-s3l').textContent = '10단계 개봉 (시도)'; $('ed-s3').textContent = st.l10.toLocaleString() + '회';
     }
     $('ed-hist').innerHTML = st.hist.slice(0, 200).map(function (h) {
       return '<div class="history-item"><span><span class="num">' + esc(h.tag) + '</span>' + esc(h.it[0]) + '</span><span>' + h.it[1].toLocaleString() + '개</span></div>';
@@ -259,6 +282,7 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
   /* ── 이벤트 ── */
   $('ed-ev').addEventListener('click', function (e) { var b = e.target.closest('[data-ev]'); if (b && !b.disabled) pickEvent(b.dataset.ev); });
   $('ed-ver').addEventListener('click', function (e) { var b = e.target.closest('[data-ver]'); if (b) pickVer(b.dataset.ver); });
+  $('ed-lv10').addEventListener('click', tryLevel10);
   $('ed-ctl').addEventListener('click', function (e) {
     var b = e.target.closest('[data-open]'); if (!b || b.disabled) return;
     openTier(b.dataset.open, b.dataset.n === 'all' ? 'all' : +b.dataset.n);

@@ -590,7 +590,7 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
 </style>
 <script>globalThis.DV1_COLO=true;</script>
 <script src="../spirit-input.js"></script>
-<script src="../guild-calculator.js"></script>
+<script src="../guild-calculator.js?v=20261224"></script>
 <script>if(!globalThis.DV1_GUILD_READY){document.addEventListener("DOMContentLoaded",function(){var e=document.createElement("div");e.setAttribute("role","alert");e.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#171b25;color:white;padding:48px";e.textContent="계산기를 불러오지 못했습니다. 새로고침해 주세요.";document.body.appendChild(e);});}</script>
 <script>
 if (!globalThis.DV1_GUILD_READY) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
@@ -785,8 +785,9 @@ function runColoSim(){
   const attrs=COLO_CFG.attrs.slice();
   if(tg==='attr'&&!attrs.length){alert('계산할 속성을 1개 이상 골라주세요.');return;}
   if(tg==='pick'&&!COLO_CFG.picked.length){alert('계산할 드래곤을 골라주세요.');return;}
-  const encMode=document.querySelector('input[name="enc-mode"]:checked')?.value||'fixed';
-  const ownedAcc=S.accCards
+  const feather=accFeatherOn(); // 회깃/크발 고정
+  const encMode=feather?'infinite':document.querySelector('input[name="enc-mode"]:checked')?.value||'fixed';
+  const ownedAcc=feather?accFeatherList():S.accCards
     .map((c,i)=>({...ACC_DB.find(a=>a.n===c.name),_accId:i,_enc:encMode==='infinite'?'none':c.enchant}))
     .filter(a=>a.n);
   if(!ownedAcc.length){alert('내 스펙에서 장신구를 1개 이상 추가하세요.');return;}
@@ -813,14 +814,14 @@ function runColoSim(){
       const tot=d=>!solo&&guildDistMode()==='focus'?[...d.map(o=>score(o)).sort((x,y)=>y-x),d.reduce((t,o)=>t+o.bv,0)]:[d.reduce((t,o)=>t+score(o),0),d.reduce((t,o)=>t+o.bv,0)];
       const lexGt=(x,y)=>{for(let i=0;i<x.length;i++){if(x[i]>y[i])return true;if(x[i]<y[i])return false;}return false;};
       let deck;
-      if(encMode==='infinite'){
+      if(encMode==='infinite'&&!feather){
         // 승계 가능은 보유 인챈트를 그대로 쓰는 경우도 포함한다 — 보유 인챈트 결과도 계산해 더 높은 쪽을 쓴다
         const owned=ownedAcc.map(a=>({...a,_enc:S.accCards[a._accId]?.enchant||'none'}));
         const fixedDeck=await doSimDeck(owned,list,false,(p,stage)=>CalcProgress.update(p*0.3,stage),'fixed');
         const infDeck=await doSimDeck(ownedAcc,list,false,(p,stage)=>CalcProgress.update(30+p*0.7,stage),'infinite');
         deck=infDeck.length<need||(fixedDeck.length>=need&&lexGt(tot(fixedDeck),tot(infDeck)))?fixedDeck:infDeck;
       }else{
-        deck=await doSimDeck(ownedAcc,list,false,(p,stage)=>CalcProgress.update(p,stage),'fixed');
+        deck=await doSimDeck(ownedAcc,list,false,(p,stage)=>CalcProgress.update(p,stage),encMode);
       }
       if(deck.length<need)throw new Error(solo?'계산 가능한 세팅을 찾지 못했습니다.':'장신구/펜던트/젬 중복 제한을 만족하는 3마리 조합을 찾지 못했습니다.');
       if(tg==='slot'&&!solo){ // 자리 순서대로 (그대로 맞으면 순서 유지)

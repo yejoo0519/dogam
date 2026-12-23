@@ -3767,5 +3767,10 @@ Object.assign(window.EN_MESSAGES,{
 "바람의 스킬 변환석": "Wind Skill Conversion Stone",
 "불의 스킬 변환석": "Fire Skill Conversion Stone",
 "물의 스킬 변환석": "Water Skill Conversion Stone",
-"땅의 스킬 변환석": "Earth Skill Conversion Stone"
+"땅의 스킬 변환석": "Earth Skill Conversion Stone",
+"회깃/크발": "Arha's Feather/Claw",
+"회깃/크발 사용": "Use Arha's Feather/Claw",
+"내 스펙 장신구": "My Spec accessories",
+"내 스펙 장신구와 상관없이 모든 드래곤이 회깃/크발을 낀 걸로 계산해요. (장신구 옵션 없이 체/공/방 21% 중 가장 좋은 인챈트만 적용)": "Every dragon is calculated as wearing Arha's Feather/Claw, regardless of the accessories in My Spec (no accessory stats, only the best 21% HP/ATK/DEF enchant).",
+"내 스펙에 등록한 장신구를 겹치지 않게 배분해요.": "Assigns the accessories registered in My Spec without overlap."
 });

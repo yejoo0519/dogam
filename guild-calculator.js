@@ -1912,10 +1912,11 @@ const RSV_TIME_LIMIT_MS=20000; // 예비 정령 조합 탐색 시간 제한
 function runSim(){
   if(document.getElementById('sim-btn').disabled)return;
   {const _e=document.getElementById('res-sec-empty');if(_e)_e.style.display='none';}
-  const admPick=admAccActive();
+  const feather=accFeatherOn();
+  const admPick=!feather&&admAccActive();
   if(admPick){const r=document.querySelector('input[name="enc-mode"][value="infinite"]');if(r)r.checked=true;}
-  const encMode=document.querySelector('input[name="enc-mode"]:checked')?.value||'fixed';
-  const ownedAcc=admPick?admAccList():S.accCards
+  const encMode=feather?'infinite':document.querySelector('input[name="enc-mode"]:checked')?.value||'fixed';
+  const ownedAcc=feather?accFeatherList():admPick?admAccList():S.accCards
     .map((c,i)=>({...ACC_DB.find(a=>a.n===c.name),_accId:i,_enc:encMode==='infinite'?'none':c.enchant}))
     .filter(a=>a.n);
   if(!ownedAcc.length){alert(admPick?'직접 선택한 장신구가 없습니다.':'내 스펙 탭에서 장신구를 1개 이상 추가하세요.');return;}
@@ -1938,7 +1939,7 @@ function runSim(){
       const lexGt=(x,y)=>{for(let i=0;i<x.length;i++){if(x[i]>y[i])return true;if(x[i]<y[i])return false;}return false;};
       const runDeck=async(list,p0,p1,seed=null)=>{
         const span=(p1-p0)/100;
-        if(encMode==='infinite'){
+        if(encMode==='infinite'&&!feather){
           // 승계 가능은 보유 인챈트를 그대로 쓰는 경우도 포함한다. 보유 인챈트 기준 결과도 함께 계산해
           // 더 높은 쪽을 고르므로, 승계 가능 결과가 보유 인챈트 결과보다 낮게 나오지 않는다.
           const owned=ownedAcc.map(a=>({...a,_enc:S.accCards[a._accId]?.enchant||'none'}));
@@ -1946,7 +1947,7 @@ function runSim(){
           const infDeck=await doSimDeck(ownedAcc,list,excSun,(p,stage)=>CalcProgress.update(p0+(30+p*0.7)*span,stage),'infinite',false,seed);
           return infDeck.length<3||(fixedDeck.length>=3&&lexGt(tot(fixedDeck),tot(infDeck)))?fixedDeck:infDeck;
         }
-        return doSimDeck(ownedAcc,list,excSun,(p,stage)=>CalcProgress.update(p0+p*span,stage),null,false,seed);
+        return doSimDeck(ownedAcc,list,excSun,(p,stage)=>CalcProgress.update(p0+p*span,stage),feather?'infinite':null,false,seed);
       };
       const deck=await runDeck(filtered,0,baseEnd);
       if(deck.length<3)throw new Error('장신구/펜던트/젬 중복 제한을 만족하는 3마리 조합을 찾지 못했습니다.');
@@ -3240,6 +3241,30 @@ async function rsvCloudPull(){
 }
 document.addEventListener('DOMContentLoaded',function(){setTimeout(rsvCloudPull,300);});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')rsvCloudPull();});
+
+/* ── 장신구: 내 스펙 장신구 / 회깃·크발 고정 (길드전 오리지널·뉴비 공용, 콜로세움은 따로 저장) ──
+   회깃/크발은 장신구 옵션 없이 체/공/방 21% 인챈트만 붙고 개수 제한이 없다 (챔대 자동 계산기와 같은 기준) */
+const ACC_MODE_KEY=LS_PRE+(COLO?'_colo':'_guild')+'_acc_mode';
+let _accMode='spec';
+try{if(localStorage.getItem(ACC_MODE_KEY)==='feather')_accMode='feather';}catch(_){}
+function accFeatherOn(){return _accMode==='feather';}
+// 3마리가 모두 낄 수 있게 3개로 넘긴다
+function accFeatherList(){return [0,1,2].map(()=>({n:'회깃/크발',hp:0,atk:0,def:0,_accId:-1,_enc:'none'}));}
+function setAccMode(m){
+  _accMode=m==='feather'?'feather':'spec';
+  try{localStorage.setItem(ACC_MODE_KEY,_accMode);}catch(_){}
+  renderAccMode();
+}
+function renderAccMode(){
+  const enc=document.querySelector('input[name="enc-mode"]')?.closest('.radio-opts')?.parentElement;
+  if(!enc)return;
+  let box=document.getElementById('acc-mode');
+  if(!box){box=document.createElement('div');box.id='acc-mode';enc.before(box);}
+  const on=accFeatherOn();
+  box.innerHTML=`<div class="cfg-lbl">장신구</div><div class="sp-priority" role="group" aria-label="장신구" style="margin-top:0">${[['spec','내 스펙 장신구'],['feather','회깃/크발 사용']].map(([m,l])=>`<button type="button" style="padding:9px 4px;font-weight:700" aria-pressed="${_accMode===m}" onclick="setAccMode('${m}')">${l}</button>`).join('')}</div><p class="sp-help">${on?'내 스펙 장신구와 상관없이 모든 드래곤이 회깃/크발을 낀 걸로 계산해요. (장신구 옵션 없이 체/공/방 21% 중 가장 좋은 인챈트만 적용)':'내 스펙에 등록한 장신구를 겹치지 않게 배분해요.'}</p>`;
+  enc.style.display=on?'none':'';
+}
+document.addEventListener('DOMContentLoaded',renderAccMode);
 
 globalThis.DV1_GUILD_READY=true;
 

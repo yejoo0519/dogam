@@ -3774,3 +3774,4 @@ Object.assign(window.EN_MESSAGES,{
 "내 스펙 장신구와 상관없이 모든 드래곤이 회깃/크발을 낀 걸로 계산해요. (장신구 옵션 없이 체/공/방 21% 중 가장 좋은 인챈트만 적용)": "Every dragon is calculated as wearing Arha's Feather/Claw, regardless of the accessories in My Spec (no accessory stats, only the best 21% HP/ATK/DEF enchant).",
 "내 스펙에 등록한 장신구를 겹치지 않게 배분해요.": "Assigns the accessories registered in My Spec without overlap."
 });
+Object.assign(window.EN_MESSAGES,{"뒷라인 필수 조합(어둠 5 · 공격형 5)을 맞출 수 없습니다.":"Can’t fill the required back line (5 Dark + 5 ATK-type).","지금 어둠":"You have Dark:","· 공격형":"· ATK-type:","— 드래곤을 추가해 주세요.":"— please add more dragons."});

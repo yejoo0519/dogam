@@ -11,8 +11,9 @@
 <script src="../dragons.js"></script>
 <script src="../cham-rules.js"></script>
 <script src="../dragon-views.js"></script>
+<script src="../rookie-preset.js?v=20261225a"></script>
 <script>
-if (!globalThis.DV1_DRAGON_VIEWS) {
+if (!globalThis.DV1_DRAGON_VIEWS || !globalThis.RookiePreset) {
   document.addEventListener('DOMContentLoaded', function () {
     var warning = document.createElement('div');
     warning.setAttribute('role', 'alert');
@@ -444,6 +445,7 @@ input[type=number]{width:100%}
 <div class="pane-top"><span class="save-msg" id="save-msg"></span></div>
   <div id="page-dragon">
     <div class="sec"><div class="sec-bd" style="font-size:12px;color:var(--dim);line-height:1.7">루키대전에 쓸 드래곤을 팀별로 등록해두는 곳이에요. 챔대 계산기와는 <b>별도로 저장</b>되고, 4성 정령 옵션까지 입력해두면 자동 계산에 그대로 반영돼요.<br>루키 제한: 각성 · 초월 · 중립만 사용 가능</div></div>
+    <div id="rk-note"></div>
     <div id="dragon-teams"></div>
   </div>
   <div id="page-calc" style="display:none">
@@ -454,12 +456,11 @@ input[type=number]{width:100%}
 
 <script>
 'use strict';
-if (!globalThis.DV1_DRAGON_VIEWS) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
+if (!globalThis.DV1_DRAGON_VIEWS || !globalThis.RookiePreset) throw new Error("드래곤 데이터 로드 실패: 초기화 중단");
 const D=window.CHAM_DATA;
 const DB=window.DV1_DRAGONS;
 const ASSET='../';
 const SPEC_KEY='dv1simEN_spec';
-const SAVE_KEY='dv1simEN_rookie_auto';
 const MANUAL_KEY='dv1simEN_rookie_manual';
 const ATTRS=['땅','물','불','바람','빛','어둠','황혼','여명','악몽'];
 const STATS=['hp','atk','def'];
@@ -574,11 +575,10 @@ function normGemInv(raw){
   });
   return out;
 }
-let S=mkState();
-(function(){
-  const p=rd(SAVE_KEY);if(!p)return;
+// 저장값을 화면에서 쓰는 모양으로 맞춘다
+function normState(p){
   const base=mkState();
-  S={...base,...p};
+  const S={...base,...p};
   S.rounds=base.rounds.map((r,i)=>{const q=(p.rounds||[])[i]||{};return {name:String(q.name||r.name).slice(0,12),buff:{...r.buff,...(q.buff||{})}};});
   if(!(S.round>=0&&S.round<ROUND_N))S.round=0;
   if(S.metric!=='eval')S.metric='bv';
@@ -589,13 +589,19 @@ let S=mkState();
   S.minst=base.minst.map((m,i)=>{const q=(p.minst||[])[i]||{};return {on:q.on?1:0,hp:minClamp(q.hp),atk:minClamp(q.atk),def:minClamp(q.def)};});
   S.gemInv=normGemInv(p.gemInv);
   S.teams=base.teams.map((_,ti)=>((p.teams&&p.teams[ti])||[]).filter(q=>q&&ATTRS.includes(q.attr)).map(normEntry));
-})();
+  return S;
+}
+// 용·젬·최소 스탯은 지금 프리셋 것을 불러온다 (rookie-preset.js)
+let S=normState(RookiePreset.load());
 let saveT=null;
 function save(){
   clearTimeout(saveT);
+  RookiePreset.note();
   saveT=setTimeout(()=>{
-    try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));
-      const el=document.getElementById('save-msg');el.textContent='저장됨';clearTimeout(el._t);el._t=setTimeout(()=>el.textContent='',1500);}catch(e){}
+    saveT=null;
+    const el=document.getElementById('save-msg'),err=RookiePreset.store();   // 이 화면이 불러온 프리셋에 저장
+    clearTimeout(el._t);el.textContent=err||'저장됨';el.style.color=err?'var(--red)':'';
+    if(!err)el._t=setTimeout(()=>el.textContent='',1500);
   },500);
 }
 const curBuff=()=>(S.rounds[S.round]||S.rounds[0]).buff;
@@ -1364,6 +1370,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   renderSetting();
   renderSpecLine();
   setPage(S.page);
+  RookiePreset.start();
 });
 </script>
 <script>

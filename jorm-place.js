@@ -1,6 +1,7 @@
 var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
 (function(){
  'use strict';
+var __accHit=function(n,q){q=String(q||'').trim().toLowerCase();if(!q)return true;n=String(n||'');if(n.toLowerCase().includes(q))return true;var L=window.EnLocale||window.JaLocale;return !!(L&&L.text&&String(L.text(n)).toLowerCase().includes(q));};
  const D=JormData,$=id=>document.getElementById(id),names={hp:'체력',atk:'공격',def:'방어',none:'없음'};
  const STORE='jorm-place-settings-v1',PEN=[13,14,15,16];
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -193,7 +194,7 @@ var __DVR=/\/(en|ja)\//.test(location.pathname)?'../':'./';
  function renderAccList(){
   if(!$('accList').children.length)$('accList').innerHTML=accOrder.map(i=>[D.accessories[i],i]).map(([a,i])=>`<div class="acc-item jp-acc" data-item="${i}">${accImg(a)?`<img src="${esc(accImg(a))}" alt="" loading="lazy">`:''}<span>${esc(a.n)}<small>${accPct(a)}</small></span><div class="jp-qty"><button type="button" data-acc="${i}" data-d="-1" aria-label="수량 줄이기">−</button><b data-accn="${i}">0</b><button type="button" data-acc="${i}" data-d="1" aria-label="수량 늘리기">+</button></div></div>`).join('');
   const q=v('accSearch').trim(),lv=v('accLevel'),own=$('accOwned').checked;
-  $('accList').querySelectorAll('[data-item]').forEach(el=>{const a=D.accessories[Number(el.dataset.item)],n=accStock[a.n]||0;el.hidden=!((!q||a.n.includes(q))&&(!lv||accLevel(a)===lv)&&(!own||n>0));el.classList.toggle('on',n>0);el.querySelector('[data-accn]').textContent=n;});
+  $('accList').querySelectorAll('[data-item]').forEach(el=>{const a=D.accessories[Number(el.dataset.item)],n=accStock[a.n]||0;el.hidden=!((!q||__accHit(a.n,q))&&(!lv||accLevel(a)===lv)&&(!own||n>0));el.classList.toggle('on',n>0);el.querySelector('[data-accn]').textContent=n;});
   const t=Object.values(accStock).reduce((a,b)=>a+b,0);$('accCount').textContent=t?`${t}개`:'';
  }
  $('accList').onclick=e=>{const b=e.target.closest('[data-acc]');if(!b)return;const a=D.accessories[Number(b.dataset.acc)],n=Math.max(0,Math.min(20,(accStock[a.n]||0)+Number(b.dataset.d)));if(n)accStock[a.n]=n;else delete accStock[a.n];renderAccList();changed();};

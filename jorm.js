@@ -1,5 +1,6 @@
 (function(){
  'use strict';
+var __accHit=function(n,q){q=String(q||'').trim().toLowerCase();if(!q)return true;n=String(n||'');if(n.toLowerCase().includes(q))return true;var L=window.EnLocale||window.JaLocale;return !!(L&&L.text&&String(L.text(n)).toLowerCase().includes(q));};
  const D=JormData,$=id=>document.getElementById(id),names={hp:'체력',atk:'공격',def:'방어',none:'없음'},chosen=new Set();
  const STORE='jorm-settings-v1';
  let pendants=[{name:'미착용',options:[]}],worker=null,dirty=false,restoring=false;
@@ -29,7 +30,7 @@
  });
  renderSpirit();
  const pctText=a=>[...['hp','atk','def'].filter(k=>a[k]).map(k=>`<span class="${k}">${names[k]} ${Math.round(a[k]*100)}%</span>`),...(a.crit?[`<span class="prob">크리 ${a.crit}%</span>`]:[]),...(a.eva?[`<span class="prob">회피 ${a.eva}%</span>`]:[])].join(' · ')||'—';
- function visible(){return D.accessories.map((a,i)=>({a,i})).filter(({a})=>a.n.includes(v('accSearch'))&&(!v('accLevel')||accLevel(a)===v('accLevel')));}
+ function visible(){return D.accessories.map((a,i)=>({a,i})).filter(({a})=>__accHit(a.n,v('accSearch'))&&(!v('accLevel')||accLevel(a)===v('accLevel')));}
  function syncAcc(){
   $('accCount').textContent=`${chosen.size}개 선택`;
   $('accessories').querySelectorAll('[data-acc]').forEach(el=>{el.checked=chosen.has(Number(el.dataset.acc))});

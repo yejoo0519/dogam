@@ -955,7 +955,7 @@ function calcPendPct(pend){
 function chamStat(base,gem,pot,accP,spPct,spPlus,pendP,bonus,coll,buffP){
   const s1=INT((base+gem+pot)*(1+accP));
   const s2=INT(s1*(1+SPIRIT_W*spPct)+(SPIRIT_W*spPlus)*(1+SPIRIT_W*spPct));
-  const s3=INT(s2*(1+pendP))+bonus+coll;
+  const s3=INT((s2+bonus)*(1+pendP))+coll;   // 정령 부가옵도 펜던트 %를 받음 (인게임 검증)
   return INT(s3*(1+buffP));
 }
 function calcOption(cand,acc,pend,gemHAD,force){

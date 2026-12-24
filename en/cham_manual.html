@@ -319,7 +319,7 @@ function calcSlot(ti,slot){
     if(buffP)out.buffs.push(st);
     const s1=INT((statSum+potion)*(1+accP+encP));
     const s2=INT(s1*(1+SPIRIT_W*spP)+(SPIRIT_W*spF)*(1+SPIRIT_W*spP));
-    const s3=INT(s2*(1+pendP))+bonus+coll;
+    const s3=INT((s2+bonus)*(1+pendP))+coll;   // 정령 부가옵도 펜던트 %를 받음 (인게임 검증)
     out[st]=INT(s3*(1+buffP));
   });
   out.eval=out.hp+out.atk*4+out.def*4;

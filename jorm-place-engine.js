@@ -42,6 +42,11 @@
     const bossAtk=!pen?0:measured?E.penetrationAttack(pen.damage,pen.def,lightOf(pen.light)):PEN_ATK;
     const tough=(hp,def,light)=>hp*(def*(lightOf(light)||16)/16+22);
     const equip=input.mode==='equip';
+    const isAtkD=d=>d&&d.type==='공격형',isDarkD=d=>!!(d&&d.dark);
+    const comboCount=list=>({atk:list.filter(isAtkD).length,dark:list.filter(isDarkD).length});
+    const allFree=!equip&&Array.isArray(input.units)?input.units.filter(u=>u&&u.dragon).map(u=>u.dragon):[];
+    const needAtk=Math.min(5,allFree.filter(isAtkD).length),needDark=Math.min(5,allFree.filter(isDarkD).length);
+    const comboOk=list=>{const c=comboCount(list);return c.atk>=needAtk&&c.dark>=needDark;};
     const normSp=s=>{const sp={opts:(s&&s.opts||[]).slice(0,4).map(o=>({stat:o.stat||'none',type:o.type||'%'})),bonus:(s&&s.bonus)||'none'};while(sp.opts.length<4)sp.opts.push({stat:'none',type:'%'});sp.key=spiritKey(sp);return sp.opts.every(o=>o.stat==='none')&&sp.bonus==='none'?noSpirit:sp;};
     // 정령 해제 모드: 칸에 놓인 드래곤에 보유 정령을 배분. 정령 장착 모드: 드래곤+정령 묶음을 자리에 배치.
     // 해제 모드 + 보유 드래곤 목록(input.units): 자리는 아래 규칙으로 계산기가 정합니다(20마리 초과 시 20마리 선택).
@@ -124,6 +129,26 @@
       if(front.length<10)front=front.concat(left.filter(i=>!front.includes(i)).sort(by(fr)).slice(0,10-front.length));
       const rest=left.filter(i=>!front.includes(i));
       const {dealers,pens}=splitBack(rest,i=>freeUnits[i],()=>noSpirit.key);
+      // 필수 조합: 배치한 드래곤 중 공격형 5마리 + 어둠 5마리(어둠 공격형은 양쪽 모두로 셈). 보유 수가 모자라면 가진 만큼.
+      // 모자라면 제외된 드래곤 중 그 조건을 채우는 드래곤을, 같은 자리에서 손해가 가장 적은 드래곤과 바꿔 넣습니다.
+      {
+        const used=()=>[...front,...dealers,...pens],roleList=[[front,'front'],[dealers,'dealer'],[pens,'pen']];
+        const valIn=(role,i)=>{if(role==='front')return frontOf(freeUnits[i],noSpirit.key);if(role==='dealer')return dealtOf(freeUnits[i],noSpirit.key);
+          const r=evaluate({role:'pen',dragon:freeUnits[i]},noSpirit.key);return r?(r.pass?1e6+r.dealt:(r.penLeft??0)*1e-3):-1e9;};
+        for(let guard=0;guard<40;guard++){
+          const c=comboCount(used().map(i=>freeUnits[i]));
+          const lackAtk=c.atk<needAtk,lackDark=c.dark<needDark;if(!lackAtk&&!lackDark)break;
+          const bench=left.filter(i=>!used().includes(i));let best=null;
+          for(const bi of bench){const d=freeUnits[bi],gA=isAtkD(d),gD=isDarkD(d);
+            if(!((lackAtk&&gA)||(lackDark&&gD)))continue;
+            for(const [list,role] of roleList)list.forEach((ui,li)=>{const o=freeUnits[ui];
+              const na=c.atk-(isAtkD(o)?1:0)+(gA?1:0),nd=c.dark-(isDarkD(o)?1:0)+(gD?1:0);
+              const gain=(Math.min(na,needAtk)+Math.min(nd,needDark))-(Math.min(c.atk,needAtk)+Math.min(c.dark,needDark));if(gain<=0)return;
+              const vo=valIn(role,ui),vi=valIn(role,bi),loss=(vo-vi)/Math.max(Math.abs(vo),1);
+              if(!best||gain>best.gain||(gain===best.gain&&loss<best.loss))best={gain,loss,list,li,bi};});}
+          if(!best)break;best.list[best.li]=best.bi;
+        }
+      }
       const POS={front:[0,1,2,3,4,5,6,7,8,9],dealer:pen?[10,11,12,17,18,19]:[10,11,12,13,14,15,16,17,18,19],pen:[13,14,15,16]};
       front.forEach((i,j)=>slots.push({pos:POS.front[j],dragon:freeUnits[i],role:'front'}));
       dealers.forEach((i,j)=>slots.push({pos:POS.dealer[j],dragon:freeUnits[i],role:'dealer'}));
@@ -197,9 +222,9 @@
     // 목표(관통 통과 > 앞라인 > 뒷라인 딜 합)가 좋아지면 바꿉니다. 더 좋아지지 않을 때까지 반복(최대 20회).
     if(freeUnits&&pen){
       const backI=rows.map((_,i)=>i).filter(i=>rows[i].role!=='front');
-      let cur=objective(results);
+      let cur=objective(results); const keepCombo=comboOk(rows.map(x=>x.dragon));
       for(let it=0;it<20;it++){let best=null;
-        const tryIt=(apply,undo,tag)=>{apply();const r=assign(rowPid,rowAid),o=objective(r);undo();if(cmpObj(o,best?best.o:cur)>0)best={r,o,tag};};
+        const tryIt=(apply,undo,tag)=>{apply();if(keepCombo&&!comboOk(rows.map(x=>x.dragon))){undo();return;}const r=assign(rowPid,rowAid),o=objective(r);undo();if(cmpObj(o,best?best.o:cur)>0)best={r,o,tag};};
         for(const i of backI)for(const j of backI){if(i>=j||rows[i].role===rows[j].role)continue;
           const a=rows[i].dragon,b=rows[j].dragon;if(a.type===b.type&&!!a.light===!!b.light&&!!a.dark===!!b.dark)continue;
           tryIt(()=>{rows[i].dragon=b;rows[j].dragon=a;},()=>{rows[i].dragon=a;rows[j].dragon=b;},{k:'swap',i,j});}
